@@ -23,7 +23,7 @@ func TestSingleAnnex_Annex(t *testing.T) {
 
 	t.Logf("Investigating loaded annex...")
 	test.AssertEQ(annex.GetIntrinsicID(), "a0")
-	test.AssertEQ(annex.Title, "Whatever")
+	test.AssertEQ(annex.GetTitle(), "Whatever")
 	test.AssertEQ(annex.GetCreateDate().GetYear(), 2026)
 	test.AssertEQ(annex.GetCreateDate().IsUnknown(), false)
 	test.AssertEQ(annex.GetCreateDate().IsAmbiguous(), true)

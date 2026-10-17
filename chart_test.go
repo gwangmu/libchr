@@ -135,9 +135,9 @@ func TestLinkedObjects_Chart(t *testing.T) {
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("e1").(*Event).ContinuedTo.Get()), 1)
 	test.AssertEQ(chart.GetObjectByQualifiedID("e1").(*Event).ContinuedTo.Get()[0].GetTitle(), "Event0")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("e0").(*Event).Attached.Get()), 1)
-	test.AssertEQ(chart.GetObjectByQualifiedID("e0").(*Event).Attached.Get()[0].Title, "Annex0")
+	test.AssertEQ(chart.GetObjectByQualifiedID("e0").(*Event).Attached.Get()[0].GetTitle(), "Annex0")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("e0").(*Event).ExtraNote.Get()), 1)
-	test.AssertEQ(chart.GetObjectByQualifiedID("e0").(*Event).ExtraNote.Get()[0].Title, "Annex1")
+	test.AssertEQ(chart.GetObjectByQualifiedID("e0").(*Event).ExtraNote.Get()[0].GetTitle(), "Annex1")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("a0").(*Annex).AttachTo.Get()), 1)
 	test.AssertEQ(chart.GetObjectByQualifiedID("a0").(*Annex).AttachTo.Get()[0].(*Event).GetTitle(), "Event0")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("a1").(*Annex).ExtraNoteOf.Get()), 2)
@@ -333,7 +333,7 @@ func TestLinkedObjects_Chart(t *testing.T) {
 	a0.AttachTo.Link(nev3, true)
 	test.AssertEQ(len(a0.AttachTo.Get()), 2)
 	test.AssertEQ(len(nev3.Attached.Get()), 1)
-	test.AssertEQ(nev3.Attached.Get()[0].Title, "Annex0")
+	test.AssertEQ(nev3.Attached.Get()[0].GetTitle(), "Annex0")
 	test.AssertEQ(a0.AttachTo.Get()[1].(*Event).GetTitle(), "New event 2")
 
 	a0.AttachTo.Unreserve("e0")
@@ -343,17 +343,17 @@ func TestLinkedObjects_Chart(t *testing.T) {
 	// Create ExtraNoteOf.
 	a1 := chart.GetObjectByQualifiedID("a1").(*Annex)
 	nax1 := CreateEmptyAnnex()
-	nax1.Title = "New annex"
+	nax1.SetTitle("New annex")
 	if err := chart.AddObject(nax1); err != nil {
 		t.Fatal(err)
 		return
 	}
 	test.AssertEQ(nax1.GetIntrinsicID(), "a2")
 	test.AssertEQ(len(a1.ExtraNoteOf.Get()), 2)
-	test.AssertEQ(e0.ExtraNote.Get()[0].Title, "Annex1")
+	test.AssertEQ(e0.ExtraNote.Get()[0].GetTitle(), "Annex1")
 	test.AssertEQ(a1.ExtraNoteOf.Get()[0].(*Event).GetTitle(), "Event0")
-	test.AssertEQ(a1.ExtraNoteOf.Get()[1].(*Annex).Title, "New annex")
-	test.AssertEQ(nax1.ExtraNote.Get()[0].Title, "Annex1")
+	test.AssertEQ(a1.ExtraNoteOf.Get()[1].(*Annex).GetTitle(), "New annex")
+	test.AssertEQ(nax1.ExtraNote.Get()[0].GetTitle(), "Annex1")
 
 	chart.RemoveObject(nax1)
 	test.AssertEQ(a1.ExtraNoteOf.Get()[1].IsUnresolved(), true)
@@ -388,8 +388,8 @@ func TestSimpleSubchartEmbedding_Chart(t *testing.T) {
 	test.PrintAllWarnings(wsc2)
 
 	t.Logf("Investigating loaded subchart...")
-	test.AssertEQ(sc2.GetObjectByIntrinsicID("a0").(*Annex).Title, "Whatever")
-	test.AssertEQ(chart.GetObjectByQualifiedID("e3/a0").(*Annex).Title, "Whatever")
+	test.AssertEQ(sc2.GetObjectByIntrinsicID("a0").(*Annex).GetTitle(), "Whatever")
+	test.AssertEQ(chart.GetObjectByQualifiedID("e3/a0").(*Annex).GetTitle(), "Whatever")
 
 	e3a0 := chart.GetObjectByQualifiedID("e3/a0").(*Annex)
 	test.AssertEQ(e3a0.IsUnresolved(), false)
@@ -429,9 +429,9 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 	test.AssertEQ(e0e2e0.GetRelQualifiedID(sc1), "e2/e0")
 	test.AssertEQ(e0e2e0.GetRelQualifiedID(chart), "e0/e2/e0")
 
-	test.AssertEQ(ssc2.GetObjectByIntrinsicID("a0").(*Annex).Title, "Whatever")
-	test.AssertEQ(sc1.GetObjectByQualifiedID("e3/a0").(*Annex).Title, "Whatever")
-	test.AssertEQ(chart.GetObjectByQualifiedID("e0/e3/a0").(*Annex).Title, "Whatever")
+	test.AssertEQ(ssc2.GetObjectByIntrinsicID("a0").(*Annex).GetTitle(), "Whatever")
+	test.AssertEQ(sc1.GetObjectByQualifiedID("e3/a0").(*Annex).GetTitle(), "Whatever")
+	test.AssertEQ(chart.GetObjectByQualifiedID("e0/e3/a0").(*Annex).GetTitle(), "Whatever")
 
 	e0e3a0 := chart.GetObjectByQualifiedID("e0/e3/a0").(*Annex)
 	test.AssertEQ(e0e3a0.IsUnresolved(), false) 
@@ -455,9 +455,9 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 	test.AssertEQ(len(sc2.GetObjectByQualifiedID("e1").(*Event).ContinuedTo.Get()), 1)
 	test.AssertEQ(sc2.GetObjectByQualifiedID("e1").(*Event).ContinuedTo.Get()[0].GetTitle(), "Event0")
 	test.AssertEQ(len(sc2.GetObjectByQualifiedID("e0").(*Event).Attached.Get()), 1)
-	test.AssertEQ(sc2.GetObjectByQualifiedID("e0").(*Event).Attached.Get()[0].Title, "Annex0")
+	test.AssertEQ(sc2.GetObjectByQualifiedID("e0").(*Event).Attached.Get()[0].GetTitle(), "Annex0")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("e1/e0").(*Event).ExtraNote.Get()), 1)
-	test.AssertEQ(chart.GetObjectByQualifiedID("e1/e0").(*Event).ExtraNote.Get()[0].Title, "Annex1")
+	test.AssertEQ(chart.GetObjectByQualifiedID("e1/e0").(*Event).ExtraNote.Get()[0].GetTitle(), "Annex1")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("e1/a0").(*Annex).AttachTo.Get()), 1)
 	test.AssertEQ(chart.GetObjectByQualifiedID("e1/a0").(*Annex).AttachTo.Get()[0].(*Event).GetTitle(), "Event0")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("e1/a1").(*Annex).ExtraNoteOf.Get()), 2)
@@ -468,7 +468,7 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 
 	nax1 := CreateEmptyAnnex()
 	e1e1 := sc2.GetObjectByIntrinsicID("e1").(*Event)
-	nax1.Title = "New annex"
+	nax1.SetTitle("New annex")
 	chart.AddObject(nax1)
 
 	// Cross-subchart 'forward' refs should be possible.
@@ -478,7 +478,7 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 	test.AssertEQ(len(nax1.AttachTo.Get()), 1)
 	test.AssertEQ(nax1.AttachTo.Get()[0].(*Event).GetTitle(), "Event1")
 	test.AssertEQ(len(e1e1.Attached.Get()), 1)
-	test.AssertEQ(e1e1.Attached.Get()[0].Title, "New annex")
+	test.AssertEQ(e1e1.Attached.Get()[0].GetTitle(), "New annex")
 
 	// Unreserving an ID should erase the ref altogether. 
 	nax1.AttachTo.Unreserve("e1/e1")

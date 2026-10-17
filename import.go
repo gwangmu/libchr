@@ -12,6 +12,8 @@ type Import struct {
 
 	Note Note
 
+	localTitle *string
+
 	link string
 	loadedChart *Chart
 	offsetDate *Time			// Unfortunately, using it assumes Gregorian calendars.
@@ -149,6 +151,16 @@ func (this *Import) DiagnoseNonLocal() (warns warning.Warnings) {
 
 //-- method (getters)
 
+func (this *Import) GetTitle() string {
+	if this.localTitle != nil {
+		return *this.localTitle
+	} else if this.IsLoaded() {
+		return this.loadedChart.GetStringifiedSubjectName()
+	} else {
+		return "(untitled)"
+	}
+}
+
 func (this *Import) GetLink() string {
 	return this.link
 }
@@ -246,6 +258,14 @@ func (this *Import) IsLoaded() bool {
 }
 
 //-- method (setters)
+
+func (this *Import) SetTitle(t string) {
+	this.localTitle = &t
+}
+
+func (this *Import) UnsetLocalTitle() {
+	this.localTitle = nil
+}
 
 func (this *Import) SetLink(v string) (warns warning.Warnings) {
 	var moreWarns warning.Warnings
@@ -600,6 +620,11 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 	note, moreWarns := CreateNoteFromString(o.Note)
 	warns.Concat(moreWarns)
 	cimport.Note = note
+
+	if o.Title != nil {
+		title := *o.Title
+		cimport.localTitle = &title
+	}
 
 	cimport.link = o.Link
 

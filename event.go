@@ -210,7 +210,7 @@ func (this *Event) GetTitle() string {
 		if sc, _ := this.GetSubchart(); sc != nil {
 			return sc.GetStringifiedSubjectName()
 		} else {
-			return "(unloaded subchart name)"
+			return "(unloadable subchart name)"
 		}
 	} else {
 		return ""

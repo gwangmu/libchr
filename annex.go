@@ -13,8 +13,8 @@ type Annex struct {
 	MajorCommon
 
 	Note Note
-	Title string
 
+	title string
 	createDate Time
 
 	timeOffed bool
@@ -55,8 +55,8 @@ func (this *Annex) unresolveReferenceTo(c *Chart) {
 //-- interface IWarningObj
 
 func (this *Annex) Summary() (ret string) {
-	if this.Title != "" {
-		ret = "the annex '" + this.Title + "'"
+	if this.title != "" {
+		ret = "the annex '" + this.title + "'"
 	} else {
 		ret = "a untitled annex"
 	}
@@ -81,7 +81,7 @@ func (this *Annex) Summary() (ret string) {
 }
 
 func (this Annex) IsUnknown() bool {
-	return this.Title == "" && this.GetIntrinsicID() == "" &&
+	return this.title == "" && this.GetIntrinsicID() == "" &&
 		this.format == "" && this.encoding == ""
 }
 
@@ -186,6 +186,10 @@ func (this *Annex) DiagnoseNonLocal() (warns warning.Warnings) {
 
 //-- method (getters)
 
+func (this *Annex) GetTitle() string {
+	return this.title
+}
+
 func (this *Annex) GetCreateDate() Time {
 	return this.createDate.Clone()
 }
@@ -236,6 +240,10 @@ func (this *Annex) IsIndirect() bool {
 }
 
 //-- method (setters)
+
+func (this *Annex) SetTitle(t string) {
+	this.title = t
+}
 
 func (this *Annex) SetCreateDate(t Time) {
 	oldCreateDate := this.createDate
@@ -308,7 +316,7 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 	warns.Concat(moreWarns)
 	annex.Note = note
 
-	annex.Title = o.Title
+	annex.title = o.Title
 	annex.format = o.Format
 
 	if o.CreateDate != nil {
@@ -357,8 +365,8 @@ func CreateEmptyAnnex() *Annex {
 		MajorCommon: *CreateEmptyMajorCommon(),
 
 		Note: Note{},
-		Title: "",
 
+		title: "",
 		createDate: CreateEmptyTime(TUK_General),
 
 		format: "",

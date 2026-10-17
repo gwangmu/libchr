@@ -13,6 +13,8 @@ type IMajor interface {
 	GetCommon() *MajorCommon
 	GetEnclosingObject() IMajor
 
+	GetTitle() string
+
 	GetChart() *Chart
 	setChart(c *Chart)
 
@@ -94,6 +96,20 @@ func (this *MajorCommon) GetCommon() *MajorCommon {
 
 func (this *MajorCommon) GetEnclosingObject() IMajor {
 	return this.enclosing
+}
+
+func (this *MajorCommon) GetTitle() string {
+	if this.enclosing != nil {
+		switch mobj := this.enclosing.(type) {
+		case *Event:
+			return mobj.GetTitle()
+		case *Annex:
+			return mobj.GetTitle()
+		case *Import:
+			return mobj.GetTitle()
+		}
+	}
+	return "(unknown)"
 }
 
 // Relationship Taxonomy:

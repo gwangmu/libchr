@@ -163,7 +163,7 @@ func (this Event) Summary() (ret string) {
 	if this.Title != nil {
 		ret = "the event '" + *this.Title + "'"
 	} else {
-		ret = "the untitled event"
+		ret = "an untitled event"
 	}
 
 	extraStr := ""
@@ -237,7 +237,7 @@ func (this Annex) Summary() (ret string) {
 	if this.Title != "" {
 		ret = "the annex '" + this.Title + "'"
 	} else {
-		ret = "the untitled annex"
+		ret = "an untitled annex"
 	}
 
 	extraStr := warning.BuildSummaryString(
@@ -278,6 +278,7 @@ func (this *Annex) Diagnose() warning.Warnings {
 type Import struct {
 	ID string					`toml:"ID"`
 	Link string 				`toml:"Link"`
+	Title *string				`toml:"Title,omitempty"`
 	MaskStartDate *Time			`toml:"MaskStartDate,omitempty"`
 	MaskEndDate *Time			`toml:"MaskEndDate,omitempty"`
 	MaskCategories *[]string	`toml:"MaskCategories,omitempty"`
@@ -289,7 +290,11 @@ type Import struct {
 //-- struct Import: interface IWarningObj
 
 func (this Import) Summary() (ret string) {
-	ret = "an import"
+	if this.Title != nil {
+		ret = "the import '" + *this.Title + "'"
+	} else {
+		ret = "an untitled import"
+	}
 
 	extraStr := warning.BuildSummaryString(
 		wse{"ID", this.ID},
