@@ -114,23 +114,9 @@ The note object is _sliced_ along time tag boundaries, meaning any formatting el
 
 The header object specifies basic information about the LTC file. Fields below:
 
- - `Version`: (string) The format version of this LTC file. (default: the lowest version)
- - `Note`: (note object) The file edit history. (default: empty)
-
-`Note` should contain only _file-edit-related_ records (e.g., category refurbishment or the change of the subject's name); consider using [event objects `Note`s](#Event) for _event-related_ records.
-
-#### Setting
-
- - TOML object: `Setting` table
-
-The setting object specifies basic LTC file settings. Fields below:
-
+ - `FormatVersion`: (string) The format version of this LTC file. (default: the lowest version)
  - `CalendarSystem`: (string) The calendar system that the [time objects](#Time) will use. (default: `"Gregorian"`)
  - `NoteFormat`: (string) The format of notes for [chart-local events](#Event). (default: `"Markdown"`)
- - `Categories`: (array of strings) All categories that appear at least once in any [non-subchart events](#Event). This field is auto-corrected when loading/saving the LTC file. Categories without events are also preserved.
- - `Attrs`: (attribute list object) List of attributes.
-
-The time tags in event notes are agnostic to `NoteFormat`.
 
 #### Subject
 

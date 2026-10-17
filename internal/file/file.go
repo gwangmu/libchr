@@ -11,7 +11,7 @@ import (
 type wse = warning.SummaryElement
 
 type IFileObject interface {
-	File | Setting | Subject | Event | Annex | Import | Name | Time
+	File | Subject | Event | Annex | Import | Name | Time
 }
 
 type IDiagnosable interface {
@@ -26,14 +26,14 @@ type IDiagnosablePtr[T any] interface {
 //-- struct File
 
 type File struct {
-	Filepath string 	`toml:"-"`
-	Version string 		`toml:"FormatVersion"`
-	Note string 		`toml:"Note,omitempty"`
-	Setting Setting 	`toml:"Setting"`
-	Subject Subject 	`toml:"Subject"`
-	Event []Event		`toml:"Event,omitempty"`
-	Annex []Annex		`toml:"Annex,omitempty"`
-	Import []Import		`toml:"Import,omitempty"`
+	Filepath string 		`toml:"-"`
+	Version string 			`toml:"FormatVersion"`
+	CalendarSystem string	`toml:"CalendarSystem"`
+	NoteFormat string		`toml:"NoteFormat"`
+	Subject Subject 		`toml:"Subject"`
+	Event []Event			`toml:"Event,omitempty"`
+	Annex []Annex			`toml:"Annex,omitempty"`
+	Import []Import			`toml:"Import,omitempty"`
 }
 
 //-- struct File: interface IWarningObj
@@ -57,8 +57,6 @@ func (this File) IsUnknown() bool {
 func (this *File) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
 
-	warns.Concat(this.Setting.Diagnose())
-
 	if this.Subject.IsUnknown() {
 		warns.Add("@0@ has an unknown subject.", this)
 	}
@@ -79,31 +77,6 @@ func (this *File) Diagnose() warning.Warnings {
 	// NOTE: check duplicate ID --> chart side
 
 	return warns
-}
-
-//-- struct Setting
-
-type Setting struct {
-	CalendarSystem string	`toml:"CalendarSystem"`
-	NoteFormat string		`toml:"NoteFormat"`
-	Categories []string		`toml:"Categories,omitempty"`
-	Attrs []string 			`toml:"Attrs,omitempty"`
-}
-
-//-- struct Setting: interface IWarningObj
-
-func (this Setting) Summary() string {
-	return "the LTC setting"
-}
-
-func (this Setting) IsUnknown() bool {
-	return false
-}
-
-//-- struct Setting: interface IDiagnosable
-
-func (this *Setting) Diagnose() warning.Warnings {
-	return warning.Warnings{}
 }
 
 //-- struct Subject

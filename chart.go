@@ -13,10 +13,11 @@ import (
 
 type Chart struct {
 	Filepath string
-	Version Version
-	Note Note
 
-	Setting Setting
+	Version Version
+	CalendarSystem string
+	NoteFormat string
+
 	Subject Subject
 
 	// `events`, `annexs`, and `imports` will contain imported objects, too.
@@ -569,21 +570,8 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	// Load small preamble objects.
 	chart.Filepath = o.Filepath
 	chart.Version = GetVersion(o.Version)
-
-	note, moreWarns := CreateNoteFromString(o.Note)
-	warns.Concat(moreWarns)
-	chart.Note = note
-
-	// Load setting object.
-	setting, moreWarns := createSettingFromParsed(o.Setting)
-	warns.Concat(moreWarns)
-	chart.Setting = setting
-
-	// Pre-register categories.
-	// We need this to save (potentially) empty categories, too.
-	for _, category := range o.Setting.Categories {
-		chart.ReserveEventCategory(category)
-	}
+	chart.CalendarSystem = o.CalendarSystem
+	chart.NoteFormat = o.NoteFormat
 
 	// Load subject object.
 	subject, moreWarns := createSubjectFromParsed(o.Subject)
@@ -650,10 +638,11 @@ func CreateChart(uri string) (*Chart, warning.Warnings) {
 func CreateEmptyChart() *Chart {
 	return &Chart{
 		Filepath: "",
-		Version: VER_26_09_1,
-		Note: Note{},
 
-		Setting: Setting{},
+		Version: VER_26_09_1,
+		CalendarSystem: "",
+		NoteFormat: "",
+
 		Subject: Subject{},
 
 		events: map[string][]*Event{},
@@ -811,76 +800,6 @@ func removeMajorFromSlice[T any, TPtr iMajorPtr[T]](objs []TPtr, obj TPtr) []TPt
 	} else {
 		return objs
 	}
-}
-
-//-- struct Setting 
-
-type Setting struct {
-	CalendarSystem string
-	NoteFormat string
-	Attrs map[string][]string
-}
-
-//-- struct Setting: interface IWarningObj
-
-func (this Setting) Summary() string {
-	return warning.BuildSummaryString(
-		wse{"calendar", this.CalendarSystem},
-		wse{"note", this.NoteFormat},
-	)
-}
-
-func (this Setting) IsUnknown() bool {
-	return false
-}
-
-//-- struct Setting: interface IDiagnosable
-
-func (this *Setting) DiagnoseLocal() (warns warning.Warnings) {
-	// For now, any `CalendarSystem` or `NoteFormat` is valid,
-	// assuming that the front-end tool will generate warnings if they
-	// don't support it. Since any `CalendarSystem` is fine in libLTC,
-	// the time object should implement local logic to compare times,
-	// not relying on the GO's time package.
-
-	if this.CalendarSystem == "" {
-		this.CalendarSystem = "Gregorian"
-		warns.Add("unspecified calendar system in @0@. setting to 'Gregorian'...", this)
-	}
-
-	if this.NoteFormat == "" {
-		this.NoteFormat = "Markdown"
-		warns.Add("unspecified note format in @0@. setting to 'Markdown'...", this)
-	}
-	
-	if len(this.Attrs) != 0 {
-		for akey, _ := range this.Attrs {
-			warns.Add("unrecognized attribute '%s' in @0@.", akey, this)
-		}
-	}
-	return
-}
-
-func (this *Setting) DiagnoseNonLocal() warning.Warnings {
-	return warning.Warnings{}
-}
-
-//-- struct Setting: method (creation)
-
-func createSettingFromParsed(o file.Setting) (Setting, warning.Warnings) {
-	setting := Setting{
-		CalendarSystem: "",
-		NoteFormat: "",
-		Attrs: map[string][]string{},
-	}
-
-	setting.CalendarSystem = o.CalendarSystem
-	setting.NoteFormat = o.NoteFormat
-	setting.Attrs = convAttrsFileToChart(o.Attrs)
-
-	warns := setting.DiagnoseLocal()
-
-	return setting, warns
 }
 
 //-- struct Subject

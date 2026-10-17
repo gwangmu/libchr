@@ -1,6 +1,4 @@
 FormatVersion = "26.09.1"
-
-[Setting]
 CalendarSystem = "Gregorian"
 NoteFormat = "Markdown"
 
