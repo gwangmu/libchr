@@ -196,3 +196,43 @@ func TestTimes_Common(t *testing.T) {
 
 	t.Log("End test.")
 }
+
+func TestTimeComparison_Common(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading 'times.ltc'...")
+	file, _, err := file.LoadFromURI[file.File]("times.ltc")
+	if err != nil {
+		t.Fatal(err)
+		return
+	}
+
+	t.Logf("Loading times...")
+	te0s := createTimeFromParsed(file.Event[0].StartDate, TUK_Start)
+	te0e := createTimeFromParsed(file.Event[0].EndDate, TUK_End)
+	te1s := createTimeFromParsed(file.Event[1].StartDate, TUK_Start)
+	te1e := createTimeFromParsed(file.Event[1].EndDate, TUK_End)
+	te2s := createTimeFromParsed(file.Event[2].StartDate, TUK_Start)
+	te2e := createTimeFromParsed(file.Event[2].EndDate, TUK_End)
+	te6s := createTimeFromParsed(file.Event[6].StartDate, TUK_Start)
+	te7e := createTimeFromParsed(file.Event[7].EndDate, TUK_Start)
+	ta0c := createTimeFromParsed(file.Annex[0].CreateDate, TUK_General)
+
+	t.Log("Dumping loaded times...")
+	t.Log("te0s: " + te0s.Summary())
+	t.Log("te0e: " + te0e.Summary())
+	t.Log("te1s: " + te1s.Summary())
+	t.Log("te1e: " + te1e.Summary())
+	t.Log("te2s: " + te2s.Summary())
+	t.Log("te2e: " + te2e.Summary())
+	t.Log("te6s: " + te6s.Summary())
+	t.Log("te7e: " + te7e.Summary())
+	t.Log("ta0c: " + ta0c.Summary())
+
+	t.Log("Comparing loaded times...")
+	test.AssertEQ(te0s.IsAfter(te0e), false)
+	test.AssertEQ(te0s.IsAfter(te1s), true)
+	test.AssertEQ(te0s.IsAfter(te1e), false)
+
+	t.Log("End test.")
+}

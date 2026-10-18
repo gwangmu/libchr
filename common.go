@@ -137,8 +137,51 @@ func (this Time) String() (ret string) {
 
 //-- struct Time: interface WarningObj
 
-func (this Time) Summary() string {
-	return this.String()
+// Dump inner details without simplification.
+func (this Time) Summary() (ret string) {
+	if this.IsUnknown() {
+		if this.IsInfiniteFuture() {
+			return "(inf)"
+		} else if this.IsInfinitePast() {
+			return "(-inf)"
+		}
+		return "(unknown)"
+	}
+
+	stime := []string{
+		this.GetYearString(),
+		this.GetMonthString(),
+		this.GetDayString(),
+		this.GetHourString(),
+		this.GetMinuteString(),
+		this.GetSecondString(),
+	}
+
+	sextra := []string{}
+	if this.timezone != nil {
+		sextra = append(sextra, this.timezone.String())
+	}
+	if len(this.Attrs) != 0 {
+		sextra = append(sextra, convAttrsChartToFile(this.Attrs)...)
+	}
+
+	ret += strings.Join(stime[0:3], "-")
+	ret += " " + strings.Join(stime[3:6], ":")
+
+	switch this.usage {
+	case TUK_Start:
+		ret += ".___"
+	case TUK_End:
+		ret += ".***"
+	case TUK_General:
+		ret += ".000"
+	}
+
+	if len(sextra) != 0 {
+		ret += " (" + strings.Join(sextra, ", ") + ")"
+	}
+
+	return
 }
 
 func (this Time) IsUnknown() bool {

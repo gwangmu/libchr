@@ -31,7 +31,22 @@ StartDate = { Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2 }
 EndDate = {}
 
 [[Event]]
-ID = "e4"
+ID = "e5"
 Title = "Non-Gregorian dates (by value)"
 StartDate = { Year = 1991, Month = 13, Day = 40 }
 EndDate = { Year = 1991, Month = 12, Day = 10 }
+
+[[Event]]
+ID = "e6"
+Title = "Ambiguous start date"
+StartDate = { Month = 3, Hour = 4 }
+
+[[Event]]
+ID = "e7"
+Title = "Ambiguous end date"
+EndDate = { Day = 29 }
+
+[[Annex]]
+ID = "a0"
+Title = "Ambiguous create date"
+CreateDate = { Day = 29 }
