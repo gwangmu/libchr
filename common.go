@@ -784,6 +784,15 @@ func (this Time) Add(that Time) Time {
 				thatv[i] = -thatv[i]
 			}
 		}
+		
+		// Make go.time happy by adding one month if both are 0.
+		// (Same for days)
+		if thisv[1] == 0 && thatv[1] == 0 {
+			thisv[1] += 1
+		}
+		if thisv[2] == 0 && thatv[2] == 0 {
+			thisv[2] += 1
+		}
 
 		retd := time.Date(thisv[0], time.Month(thisv[1]), thisv[2], thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
 
@@ -795,15 +804,8 @@ func (this Time) Add(that Time) Time {
 
 		// Add date portion.
 		retd = retd.AddDate(thatv[0], thatv[1], thatv[2])
-		
-		// Make go.time happy by adding one month if both are 0.
-		// (Same for days)
-		if thisv[1] == 0 && thatv[1] == 0 {
-			retd = retd.AddDate(0, 1, 0)
-		}
-		if thisv[2] == 0 && thatv[2] == 0 {
-			retd = retd.AddDate(0, 0, 1)
-		}
+
+		fmt.Println(retd)
 
 		// Migrate results.
 		ret.SetYear(retd.Year())
@@ -821,18 +823,25 @@ func (this Time) Add(that Time) Time {
 			ret.SetDay(ret.GetDay() - 1)
 		}
 
+		//// DEBUG
+		//fmt.Println(retd)
+		//fmt.Println(ret.Summary())
+		//// DEBUG
+
+		retv := ret.getPseudoGregonianTimeValue()
+
 		// Unset unwanted fields. (two directions)
-		if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) {
+		if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && ret.GetSecond() == thisv[5] {
 			ret.UnsetSecond()
-			if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) {
+			if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && ret.GetMinute() == thisv[4] {
 				ret.UnsetMinute()
-				if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) {
+				if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && ret.GetHour() == thisv[3] {
 					ret.UnsetHour()
-					if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) {
+					if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && ret.GetDay() == thisv[2] {
 						ret.UnsetDay()
-						if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) {
+						if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && ret.GetMonth() == thisv[1] {
 							ret.UnsetMonth()
-							if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) {
+							if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && ret.GetYear() == thisv[0] {
 								ret.UnsetYear()
 							}
 						}
@@ -841,17 +850,17 @@ func (this Time) Add(that Time) Time {
 			}
 		}
 
-		if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) {
+		if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && retv[0] == thisv[0] {
 			ret.UnsetYear()
-			if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) {
+			if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && retv[1] == thisv[1] {
 				ret.UnsetMonth()
-				if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) {
+				if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && retv[2] == thisv[2] {
 					ret.UnsetDay()
-					if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) {
+					if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && ret.GetHour() == thisv[3] {
 						ret.UnsetHour()
-						if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) {
+						if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && ret.GetMinute() == thisv[4] {
 							ret.UnsetMinute()
-							if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) {
+							if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && ret.GetSecond() == thisv[5] {
 								ret.UnsetSecond()
 							}
 						}

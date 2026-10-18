@@ -422,10 +422,10 @@ func (this *Import) SetOffsetDate(t Time) (warns warning.Warnings) {
 
 // Convenience wrapper that combines '{Get,Set}OffsetDate'.
 func (this *Import) ShiftOffsetDate(t Time) (warns warning.Warnings) {
-	fmt.Println(this.GetOffsetDate().Summary())
-	fmt.Println(t.Summary())
+	fmt.Printf("this.GetOffsetDate(): %s\n", this.GetOffsetDate().Summary())
+	fmt.Printf("t: %s\n", t.Summary())
 	tt := this.GetOffsetDate().Add(t)
-	fmt.Println(tt.Summary())
+	fmt.Printf("tt: %s\n", tt.Summary())
 	return this.SetOffsetDate(tt)
 }
 
