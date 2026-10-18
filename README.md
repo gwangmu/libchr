@@ -56,12 +56,24 @@ By default, the `Attrs` field of any major object is considered an attribute lis
 
 A time object consists of six optional integer-typed fields (`Year`, `Month`, `Day`, `Hour`, `Minute`, and `Second`) and one optional string-typed field (`Timezone`). If no field is specified, the time is considered _unknown_, and the corresponding field in the enclosing object may be omitted in the LTC file. If `Year` or `Month` is unspecified even after considering the `Incremental` attribute (see below), the time is considered _ambiguous_.
 
-`Timezone` is a TZ identifier or abbreviation defined in the IANA Time Zone database. Although `Timezone` is `"UTC"` by default, if `Timezone` is unspecified, chart readers may assume the time to be the local time of the subject in the context of the enclosing object. `Attrs` is an attribute list. Recognized attributes below:
+`Timezone` is a TZ identifier or abbreviation defined in the IANA Time Zone database. Although `Timezone` is `"UTC"` by default, if `Timezone` is unspecified, chart readers may assume the time to be the local time of the subject in the context of the enclosing object. `Attrs` is an attribute list.
+
+Times have two primary kinds; date and amount. A date kind specifies a valid date in the specified calendar system, while an amount kind specifies a length of time. Below defines the addition and subtraction behavior by operand time types.
+
+ - Between amount kinds: a month and a year are defined as 30 and 365 days, respectively, and zero month and year are legal. The resulting type is an amount kind.
+ - Between a date kind and an amount kind: the month and the year length of the amount kind depends on the valid calendare of the date kind. the resulting type is a date kind.
+ - Between date kinds: for addition, the right-hand-side operand time is assumed as an amount kind, but it's generally **discouraged**. For subtraction, the resulting type is an amount kind.
+
+Recognized attributes below:
 
  - `Approx`: The time is approximate.
  - `Untracked`: At the boundary of a certain period, the time outside this period is untracked.
  - `Emphasized`: The time should be emphasized.
- - `Infinite`: The time is infinitely past (if the usage is the start of a period) or future (otherwise).
+ - `InfinitePast`: The time is infinitely past.
+ - `InfiniteFuture`: The time is infinitely future.
+ - `Negative`: The specified `Year`, `Month`, `Day`, `Hour`, `Minute`, and `Second` are negated.
+ - `Amount`: The time is an amount kind. 
+ - `Date`: The time is a date kind.
 
 #### Name
 
@@ -150,8 +162,8 @@ Event objects have three _types_: plain and embedding. Plain event objects have 
  - `ID`: (ID object) The ID of the event. Must be "e[0-9]+". (default: ID object default)
  - `Title`: (string) The descriptive summary ("title") of the event. (default: empty)
  - `Category`: (string) The category of the event. (default: empty)
- - `StartDate`: (time object) The start date of the event. (default: time object default)
- - `EndDate`: (time object) The end date of the event. (default: time object default)
+ - `StartDate`: (time object) The start date of the event. (default: time object default, _date kind_)
+ - `EndDate`: (time object) The end date of the event. (default: time object default, _date kind_)
  - `EmbedChart`: (string) The URI to an embed-target LTC file as a "subchart". See [referencing](#Referencing) for a valid URI. (default: empty)
  - `EmbedEvent`: (string) The URI to an embed-target event. See [referencing](#Referencing) for a valid URI. (default: empty)
  - `Note`: (note object) The note of the event. (default: note object default)
@@ -181,6 +193,7 @@ An annex object represents data attached to the LTC file: photos, text snippets,
 
  - `ID`: (ID object) The ID of the annex. Must be "a[0-9]+". (default: ID object default)
  - `Title`: (string) The descriptive title of the annex. (default: empty)
+ - `CreateDate`: (time object) The creation time of the annex. (default: time object default, _date kind_)
  - `Format`: (string) The data Format of the annex. (default: "txt")
  - `Encoding`: (string) The data encoding of the annex. (default: "none")
  - `Data`: (string) The encoded data of the annex. (default: empty)
@@ -204,21 +217,21 @@ An import object declares an external LTC file to merge into the current LTC fil
 
  - `ID`: (ID object) The ID of the import. Must be "i[0-9]+". (default: ID object default)
  - `Link`: (string) The URI to an import-target LTC file. See [referencing](#Referencing) for a valid URI. (default: empty)
- - `StartDate`: (time object) The start date of the import. (default: time object default)
- - `EndDate`: (time object) The end date of the import. (default: time object default)
- - `OffsetDate`: (time object) The offset date applied to all imported event objects' dates. (default: time object default)
- - `Categories`: (array of strings) Categories to import. (default: all)
+ - `MaskStartDate`: (time object) The mask start date of the import. (default: time object default)
+ - `MaskEndDate`: (time object) The mask end date of the import. (default: time object default)
+ - `MaskCategories`: (array of strings) Mask categories to import. (default: all)
+ - `Offset`: (time object) The offset date applied to all imported event objects' dates. (default: time object default, _amount kind_)
  - `Note`: (note object) The note of the import. (default: note object default)
 
-`StartDate` and `EndDate` act as a _period mask_ for imported events. Specifically, after treating unknown or ambiguous `StartDate` and `EndDate` the same way as other [event objects](#Event),
+`MaskStartDate` and `MaskEndDate` act as a _period mask_ for imported events. Specifically, after treating unknown or ambiguous `MaskStartDate` and `MaskEndDate` the same way as other [event objects](#Event),
 
- - For the event objects with unknown or ambiguous `StartDate` and `EndDate`, they are imported unconditionally. 
- - For the event objects that ended before `StartDate` or started after `EndDate`, they are not imported.
- - For the event objects that started after `StartDate` and ended before `EndDate` (inclusive), they are imported as they are.
- - For the event objects that started between `StartDate` and `EndDate` (exclusive) but ended after `EndDate`, their `EndDate` is corrected to the import object's `EndDate` with an `Untracked` attribute.
- - For the event objects that ended between `StartDate` and `EndDate` (exclusive) but started before `StartDate`, their `StartDate` is corrected to the import object's `StartDate` with an `Untracked` attribute.
+ - For the event objects with unknown or ambiguous `MaskStartDate` and `MaskEndDate`, they are imported unconditionally. 
+ - For the event objects that ended before `MaskStartDate` or started after `MaskEndDate`, they are not imported.
+ - For the event objects that started after `MaskStartDate` and ended before `MaskEndDate` (inclusive), they are imported as they are.
+ - For the event objects that started between `MaskStartDate` and `MaskEndDate` (exclusive) but ended after `MaskEndDate`, their `MaskEndDate` is corrected to the import object's `MaskEndDate` with an `Untracked` attribute.
+ - For the event objects that ended between `MaskStartDate` and `MaskEndDate` (exclusive) but started before `MaskStartDate`, their `MaskStartDate` is corrected to the import object's `MaskStartDate` with an `Untracked` attribute.
  
-The `StartDate` or `EndDate` that remains unknown or ambiguous even after treatment is treated as infinitely past or future, respectively. `Categories` also acts as a _category mask_ for imported events, meaning only the event objects in specified categories are imported. `OffsetDate` is applied after all masking. Recognized attributes below:
+The `MaskStartDate` or `MaskEndDate` that remains unknown or ambiguous even after treatment is treated as infinitely past or future, respectively. `MaskCategories` also acts as a _category mask_ for imported events, meaning only the event objects in specified categories are imported. `OffsetDate` is applied after all masking. Recognized attributes below:
 
  - `ExcludeCategory:<name>`: don't import the events in the category `<name>`. This category will not be imported even if it is specified in `Categories`.
 
