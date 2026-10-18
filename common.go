@@ -174,7 +174,7 @@ func (this Time) Summary() (ret string) {
 	case TUK_End:
 		ret += ".***"
 	case TUK_General:
-		ret += ".000"
+		ret += ".???"
 	}
 
 	if len(sextra) != 0 {
@@ -575,38 +575,13 @@ func (this Time) IsAfter(that Time) bool {
 	} else if this.IsInfinitePast() || that.IsInfiniteFuture() {
 		return false 
 	} else {
-		thisv := []int{
-			this.GetYear(),
-			this.GetMonth(),
-			this.GetDay(),
-			this.GetHour(),
-			this.GetMinute(),
-			this.GetSecond(),
-		}
-
-		thatv := []int {
-			that.GetYear(),
-			that.GetMonth(),
-			that.GetDay(),
-			that.GetHour(),
-			that.GetMinute(),
-			that.GetSecond(),
-		}
+		thisv := this.getPseudoGregonianTimeValue() 
+		thatv := that.getPseudoGregonianTimeValue()
 
 		// If the timezone is different, assume Gregorian calendars.
 		if this.GetTimezone() != that.GetTimezone() {
-			//// DEBUG
-			fmt.Println(thisv)
-			fmt.Println(thatv)
-			//// DEBUG
-
-			correctGregorianDate(thisv, this.GetTimezone())
-			correctGregorianDate(thatv, that.GetTimezone())
-
-			//// DEBUG
-			fmt.Println(thisv)
-			fmt.Println(thatv)
-			//// DEBUG
+			correctPseudoGregorianTimeValue(thisv, this.GetTimezone())
+			correctPseudoGregorianTimeValue(thatv, that.GetTimezone())
 
 			_, tzoff1 := time.Now().In(this.GetTimezone()).Zone()
 			_, tzoff2 := time.Now().In(that.GetTimezone()).Zone()
@@ -614,19 +589,8 @@ func (this Time) IsAfter(that Time) bool {
 			
 			thatv[5] += tzoff
 
-			//// DEBUG
-			fmt.Println(tzoff)
-			fmt.Println(thisv)
-			fmt.Println(thatv)
-			//// DEBUG
-
-			correctGregorianDate(thisv, this.GetTimezone())
-			correctGregorianDate(thatv, that.GetTimezone())
-
-			//// DEBUG
-			fmt.Println(thisv)
-			fmt.Println(thatv)
-			//// DEBUG
+			correctPseudoGregorianTimeValue(thisv, this.GetTimezone())
+			correctPseudoGregorianTimeValue(thatv, that.GetTimezone())
 		}
 
 		if thisv[0] > thatv[0] {
@@ -666,55 +630,73 @@ func (this Time) IsAfter(that Time) bool {
 	}
 }
 
-func correctGregorianDate(tv []int, tz *time.Location) {
-	ntv := tv
-	
-	switch ntv[1] {
-	case TKValue_Max:
-		ntv[1] = 12
+func (this Time) getPseudoGregonianTimeValue() []int {
+	tv := []int{
+		this.GetYear(),
+		this.GetMonth(),
+		this.GetDay(),
+		this.GetHour(),
+		this.GetMinute(),
+		this.GetSecond(),
+	}
+
+	switch tv[0] {
 	case TKValue_Unknown:
 		fallthrough
 	case TKValue_Min:
-		ntv[1] = 1
+		tv[0] = 0
 	}
 
-	switch ntv[2] {
+	switch tv[1] {
 	case TKValue_Max:
-		ntv[2] = 31
+		tv[1] = 12
+	case TKValue_Unknown:
+		tv[1] = 0
+	case TKValue_Min:
+		tv[1] = 1
+	}
+
+	switch tv[2] {
+	case TKValue_Max:
+		tv[2] = 31
+	case TKValue_Unknown:
+		tv[2] = 0
+	case TKValue_Min:
+		tv[2] = 1
+	}
+
+	switch tv[3] {
+	case TKValue_Max:
+		tv[3] = 23 
 	case TKValue_Unknown:
 		fallthrough
 	case TKValue_Min:
-		ntv[2] = 1
+		tv[3] = 0 
 	}
 
-	switch ntv[3] {
+	switch tv[4] {
 	case TKValue_Max:
-		ntv[3] = 23 
+		tv[4] = 59
 	case TKValue_Unknown:
 		fallthrough
 	case TKValue_Min:
-		ntv[3] = 0 
+		tv[4] = 0 
 	}
 
-	switch ntv[4] {
+	switch tv[5] {
 	case TKValue_Max:
-		ntv[4] = 59
+		tv[5] = 59
 	case TKValue_Unknown:
 		fallthrough
 	case TKValue_Min:
-		ntv[4] = 0 
+		tv[5] = 0 
 	}
 
-	switch ntv[5] {
-	case TKValue_Max:
-		ntv[5] = 59
-	case TKValue_Unknown:
-		fallthrough
-	case TKValue_Min:
-		ntv[5] = 0 
-	}
+	return tv
+}
 
-	gotime := time.Date(ntv[0], time.Month(ntv[1]), ntv[2], ntv[3], ntv[4], ntv[5], 0, tz)
+func correctPseudoGregorianTimeValue(tv []int, tz *time.Location) {
+	gotime := time.Date(tv[0], time.Month(tv[1]), tv[2], tv[3], tv[4], tv[5], 0, tz)
 
 	tv[0] = gotime.Year()
 	tv[1] = int(gotime.Month())
@@ -794,58 +776,86 @@ func (this Time) Add(that Time) Time {
 		ret.Attrs = this.Attrs
 		ret.timezone = this.timezone
 
-		ntc_s, ntv_s, tset_s := sumTimeValues(this.GetSecond(), that.GetSecond(), 0, 60, negate)
-		if tset_s {
-			ret.SetSecond(ntv_s)
-		}
-		ntc_m, ntv_m, tset_m := sumTimeValues(this.GetMinute(), that.GetMinute(), ntc_s, 60, negate)
-		if tset_m {
-			ret.SetMinute(ntv_m)
-		}
-		ntc_h, ntv_h, tset_h := sumTimeValues(this.GetHour(), that.GetHour(), ntc_m, 24, negate)
-		if tset_h {
-			ret.SetHour(ntv_h)
-		}
-		ntc_d, ntv_d, tset_d := sumTimeValues(this.GetDay(), that.GetDay(), ntc_h, 31, negate)
-		if tset_d {
-			ret.SetDay(ntv_d)
-		}
-		ntc_M, ntv_M, tset_M := sumTimeValues(this.GetMonth(), that.GetMonth(), ntc_d, 12, negate)
-		if tset_M {
-			ret.SetMonth(ntv_M)
-		}
-		_, ntv_y, tset_y := sumTimeValues(this.GetYear(), that.GetYear(), ntc_M, TKValue_Max, negate)
-		if tset_y {
-			ret.SetYear(ntv_y)
+		thisv := this.getPseudoGregonianTimeValue()
+		thatv := that.getPseudoGregonianTimeValue()
+
+		if negate {
+			for i, _ := range thatv {
+				thatv[i] = -thatv[i]
+			}
 		}
 
-		// TODO: handle negative correction
-		if ret.GetDay() != TKValue_Unknown {
-			for {
-				lastdayofmonth := time.Date(0, time.Month(ret.GetMonth()+1), 0, 0, 0, 0, 0, this.GetTimezone()).Day()
-				if ret.GetDay() > lastdayofmonth {
-					if ret.GetMonth() == TKValue_Unknown {
-						ret.SetMonth(0)
+		retd := time.Date(thisv[0], time.Month(thisv[1]), thisv[2], thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
+
+		// Add time portion.
+		timeref := time.Date(2026, time.Month(1), 1, 0, 0, 0, 0, this.GetTimezone())
+		timed := time.Date(2026, time.Month(1), 1, thatv[3], thatv[4], thatv[5], 0, this.GetTimezone())
+		dur := timed.Sub(timeref)
+		retd = retd.Add(dur)
+
+		// Add date portion.
+		retd = retd.AddDate(thatv[0], thatv[1], thatv[2])
+		
+		// Make go.time happy by adding one month if both are 0.
+		// (Same for days)
+		if thisv[1] == 0 && thatv[1] == 0 {
+			retd = retd.AddDate(0, 1, 0)
+		}
+		if thisv[2] == 0 && thatv[2] == 0 {
+			retd = retd.AddDate(0, 0, 1)
+		}
+
+		// Migrate results.
+		ret.SetYear(retd.Year())
+		ret.SetMonth(int(retd.Month()))
+		ret.SetDay(retd.Day())
+		ret.SetHour(retd.Hour())
+		ret.SetMinute(retd.Minute())
+		ret.SetSecond(retd.Second())
+		
+		// Cancel go.time appeasing. 
+		if thisv[1] == 0 && thatv[1] == 0 {
+			ret.SetMonth(ret.GetMonth() - 1)
+		}
+		if thisv[2] == 0 && thatv[2] == 0 {
+			ret.SetDay(ret.GetDay() - 1)
+		}
+
+		// Unset unwanted fields. (two directions)
+		if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) {
+			ret.UnsetSecond()
+			if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) {
+				ret.UnsetMinute()
+				if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) {
+					ret.UnsetHour()
+					if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) {
+						ret.UnsetDay()
+						if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) {
+							ret.UnsetMonth()
+							if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) {
+								ret.UnsetYear()
+							}
+						}
 					}
-					ret.SetMonth(ret.GetMonth() + 1)
-					ret.SetDay(ret.GetDay() - lastdayofmonth)
-				} else {
-					break
 				}
 			}
 		}
 
-		// TODO: handle negative correction
-		if ret.GetMonth() != TKValue_Unknown {
-			for {
-				if ret.GetMonth() > 12 {
-					if ret.GetYear() == TKValue_Unknown {
-						ret.SetYear(0)
+		if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) {
+			ret.UnsetYear()
+			if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) {
+				ret.UnsetMonth()
+				if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) {
+					ret.UnsetDay()
+					if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) {
+						ret.UnsetHour()
+						if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) {
+							ret.UnsetMinute()
+							if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) {
+								ret.UnsetSecond()
+							}
+						}
 					}
-					ret.SetYear(ret.GetYear() + 1)
-					ret.SetMonth(ret.GetMonth() - 12)
-				} else {
-					break
 				}
 			}
 		}
@@ -1072,6 +1082,14 @@ func TimeAt(vs ...int) Time {
 		}
 	}
 	return t
+}
+
+func isSpecialTimeValue(v int) bool {
+	return v == TKValue_Max || v == TKValue_Min || v == TKValue_Unknown
+}
+
+func isUnknownTimeValueOrZero(v int) bool {
+	return v == TKValue_Unknown || v == 0
 }
 
 //-- struct NoteSnippet

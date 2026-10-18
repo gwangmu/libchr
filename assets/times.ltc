@@ -50,3 +50,8 @@ EndDate = { Day = 29 }
 ID = "a0"
 Title = "Ambiguous create date"
 CreateDate = { Day = 29 }
+
+[[Annex]]
+ID = "a1"
+Title = "Ambiguous create date (2)"
+CreateDate = { Day = 4 }

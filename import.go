@@ -1,6 +1,7 @@
 package libltc
 
 import (
+	"fmt"
 	"slices"
 
 	"github.com/gwangmu/libltc/warning"
@@ -421,7 +422,11 @@ func (this *Import) SetOffsetDate(t Time) (warns warning.Warnings) {
 
 // Convenience wrapper that combines '{Get,Set}OffsetDate'.
 func (this *Import) ShiftOffsetDate(t Time) (warns warning.Warnings) {
-	return this.SetOffsetDate(this.GetOffsetDate().Add(t))
+	fmt.Println(this.GetOffsetDate().Summary())
+	fmt.Println(t.Summary())
+	tt := this.GetOffsetDate().Add(t)
+	fmt.Println(tt.Summary())
+	return this.SetOffsetDate(tt)
 }
 
 func (this *Import) UnsetOffsetDate() (warns warning.Warnings) {

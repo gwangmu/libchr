@@ -217,6 +217,7 @@ func TestTimeComparison_Common(t *testing.T) {
 	te6s := createTimeFromParsed(file.Event[6].StartDate, TUK_Start)
 	te7e := createTimeFromParsed(file.Event[7].EndDate, TUK_Start)
 	ta0c := createTimeFromParsed(file.Annex[0].CreateDate, TUK_General)
+	ta1c := createTimeFromParsed(file.Annex[1].CreateDate, TUK_General)
 
 	t.Log("Dumping loaded times...")
 	t.Log("te0s: " + te0s.Summary())
@@ -228,11 +229,18 @@ func TestTimeComparison_Common(t *testing.T) {
 	t.Log("te6s: " + te6s.Summary())
 	t.Log("te7e: " + te7e.Summary())
 	t.Log("ta0c: " + ta0c.Summary())
+	t.Log("ta1c: " + ta0c.Summary())
 
 	t.Log("Comparing loaded times...")
 	test.AssertEQ(te0s.IsAfter(te0e), false)
 	test.AssertEQ(te0s.IsAfter(te1s), true)
 	test.AssertEQ(te0s.IsAfter(te1e), false)
+	test.AssertEQ(te0e.IsAfter(te1e), true)
+
+	t.Log(te2s.Add(te2e).Summary())
+	t.Log(te6s.Add(te2e).Summary())
+	t.Log(te2e.Add(te7e).Summary())
+	t.Log(ta1c.Add(ta1c).Summary())
 
 	t.Log("End test.")
 }

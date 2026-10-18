@@ -303,12 +303,12 @@ func TestImportOffsetDate_Import(t *testing.T) {
 	test.AssertEQ(chart.GetObjectByQualifiedID("i1/a0").(*Annex).GetCreateDate().String(), "2026-01-10 01:??:??")
 	test.AssertEQ(chart.GetObjectByQualifiedID("i1/a1").(*Annex).GetCreateDate().String(), "2026-01-12 01:??:??")
 
-	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e0").(*Event).GetStartDate().String(), "2026-01-11")
-	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e0").(*Event).GetEndDate().String(), "2026-01-11")
-	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e1").(*Event).GetStartDate().String(), "2026-01-13")
-	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e1").(*Event).GetEndDate().String(), "2026-01-14")
-	test.AssertEQ(chart.GetObjectByQualifiedID("i2/a0").(*Annex).GetCreateDate().String(), "2026-01-11")
-	test.AssertEQ(chart.GetObjectByQualifiedID("i2/a1").(*Annex).GetCreateDate().String(), "2026-01-13")
+	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e0").(*Event).GetStartDate().String(), "2026-01-11 00:__:__")
+	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e0").(*Event).GetEndDate().String(), "2026-01-11 23:**:**")
+	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e1").(*Event).GetStartDate().String(), "2026-01-13 00:__:__")
+	test.AssertEQ(chart.GetObjectByQualifiedID("i2/e1").(*Event).GetEndDate().String(), "2026-01-14 23:**:**")
+	test.AssertEQ(chart.GetObjectByQualifiedID("i2/a0").(*Annex).GetCreateDate().String(), "2026-01-11 00:??:??")
+	test.AssertEQ(chart.GetObjectByQualifiedID("i2/a1").(*Annex).GetCreateDate().String(), "2026-01-13 00:??:??")
 
 	test.AssertEQ(chart.GetObjectByQualifiedID("i3/e0").(*Event).GetStartDate().String(), "2026-01-11 01:__:__")
 	test.AssertEQ(chart.GetObjectByQualifiedID("i3/e0").(*Event).GetEndDate().String(), "2026-01-12 00:**:**")
