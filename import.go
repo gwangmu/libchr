@@ -630,10 +630,7 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 	cimport.link = o.Link
 
 	if o.MaskStartDate != nil {
-		startDate := createTimeFromParsed(o.MaskStartDate, TUK_Start, TK_Date)
-		if _, tsa := startDate.Attrs["Amount"]; tsa {
-			startDate.kind = TK_Amount
-		}
+		startDate := createTimeFromParsed(o.MaskStartDate, TUK_Start)
 		if startDate.IsFloating() {
 			startDate = InfinitePast
 			startDate.SetUsage(TUK_Start)
@@ -642,10 +639,7 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 	}
 
 	if o.MaskEndDate != nil {
-		endDate := createTimeFromParsed(o.MaskEndDate, TUK_End, TK_Date)
-		if _, tea := endDate.Attrs["Amount"]; tea {
-			endDate.kind = TK_Amount
-		}
+		endDate := createTimeFromParsed(o.MaskEndDate, TUK_End)
 		if endDate.IsFloating() {
 			endDate = InfiniteFuture
 			endDate.SetUsage(TUK_End)
@@ -654,7 +648,7 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 	}
 
 	if o.Offset != nil {
-		off := createTimeFromParsed(o.Offset, TUK_General, TK_Amount)
+		off := createTimeFromParsed(o.Offset, TUK_Amount)
 		cimport.offset = &off
 	}
 

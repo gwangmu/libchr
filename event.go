@@ -411,18 +411,12 @@ func createEventFromParsed(o file.Event) (*Event, warning.Warnings) {
 	}
 
 	if o.StartDate != nil {
-		startDate := createTimeFromParsed(o.StartDate, TUK_Start, TK_Date)
-		if _, tsa := startDate.Attrs["Amount"]; tsa {
-			startDate.kind = TK_Amount
-		}
+		startDate := createTimeFromParsed(o.StartDate, TUK_Start)
 		event.localStartDate = &startDate
 	}
 
 	if o.EndDate != nil {
-		endDate := createTimeFromParsed(o.EndDate, TUK_End, TK_Date)
-		if _, tea := endDate.Attrs["Amount"]; tea {
-			endDate.kind = TK_Amount
-		}
+		endDate := createTimeFromParsed(o.EndDate, TUK_End)
 		event.localEndDate = &endDate
 	}
 

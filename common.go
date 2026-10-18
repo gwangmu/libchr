@@ -76,6 +76,7 @@ const (
 	TUK_General TimeUsageKind = iota
 	TUK_Start
 	TUK_End
+	TUK_Amount
 )
 
 type Time struct {
@@ -93,8 +94,6 @@ type Time struct {
 
 	// Time usages are never considered in unknown-ness or ambiguity.
 	usage TimeUsageKind
-
-	kind TimeKind
 }
 
 //-- struct Time: interface IStringifiable
@@ -739,6 +738,66 @@ func (this Time) IsAmbiguous() bool {
 	return this.year == nil || this.month == nil
 }
 
+func (this Time) IsAmount() bool {
+	return this.usage == TUK_Amount
+}
+
+func (this Time) Add(that Time) Time {
+	if !this.IsAmount() && that.IsAmount() {
+		return timeAddDateAmount(this, that)
+	} else if this.IsAmount() && !that.IsAmount() {
+		return timeAddDateAmount(that, this)
+	} else if !this.IsAmount() && !that.IsAmount() {
+		return timeAddDateDate(this, that)
+	} else if this.IsAmount() && that.IsAmount() {
+		return timeAddAmountAmount(this, that)
+	} else {
+		// Shouldn't reach here. Go for the most generic way.
+		return UnknownTime
+	}
+}
+
+func (this Time) Sub(that Time) Time {
+	if !this.IsAmount() && that.IsAmount() {
+		return timeAddDateAmount(this, that.Negate())
+	} else if this.IsAmount() && !that.IsAmount() {
+		return timeAddDateAmount(that.Negate(), this)
+	} else if !this.IsAmount() && !that.IsAmount() {
+		return timeSubDateDate(this, that)
+	} else if this.IsAmount() && that.IsAmount() {
+		return timeAddAmountAmount(this, that.Negate())
+	} else {
+		// Shouldn't reach here. Go for the most generic way.
+		return UnknownTime
+	}
+}
+
+func (this Time) Negate() (ret Time) {
+	ret = this.Clone()
+
+	if ret.year != nil {
+		*ret.year = -*ret.year
+	}
+	if ret.month != nil {
+		*ret.month = -*ret.month
+	}
+	if ret.day != nil {
+		*ret.day = -*ret.day
+	}
+	if ret.hour != nil {
+		*ret.hour = -*ret.hour
+	}
+	if ret.minute != nil {
+		*ret.minute = -*ret.minute
+	}
+	if ret.second != nil {
+		*ret.second = -*ret.second
+	}
+		
+	return ret 
+}
+
+/*
 // Limitation 1: this method assumes Gregorian calendars.
 // Supporting non-Gregorian calendars is future work.
 // Limitation 2: the timezone of RHS is ignored. (i.e., UTC assumed)
@@ -923,18 +982,7 @@ func sumTimeValues(tv1 int, tv2 int, tc int, tmax int, negate bool) (ntc int, nt
 func (this Time) Sub(that Time) Time {
 	return this.Add(that.Negate())
 }
-
-func (this Time) Negate() (ret Time) {
-	ret = this.Clone()
-
-	if _, ok := this.Attrs["Negative"]; ok {
-		delete(this.Attrs, "Negative")
-	} else {
-		this.Attrs["Negative"] = []string{""}
-	}
-		
-	return this
-}
+*/
 
 //-- struct NoteSnippet: method
 
@@ -950,7 +998,7 @@ func (this *Time) ToTimeTag() string {
 
 //-- struct Time: method (creation)
 
-func createTimeFromParsed(optr *file.Time, usage TimeUsageKind, kind TimeKind) (ret Time) {
+func createTimeFromParsed(optr *file.Time, usage TimeUsageKind) (ret Time) {
 	if optr == nil {
 		return
 	} 
@@ -1007,7 +1055,11 @@ func createTimeFromParsed(optr *file.Time, usage TimeUsageKind, kind TimeKind) (
 
 	ret.Attrs = convAttrsFileToChart(o.Attrs)
 	ret.usage = usage
-	ret.kind = kind
+
+	if _, ok := ret.Attrs["Negative"]; ok {
+		delete(ret.Attrs, "Negative")
+		ret = ret.Negate()
+	}
 
 	return
 }
@@ -1103,10 +1155,6 @@ func isSpecialTimeValue(v int) bool {
 
 func isUnknownTimeValueOrZero(v int) bool {
 	return v == TKValue_Unknown || v == 0
-}
-
-func (this Time) GetKind() TimeKind {
-	return this.kind
 }
 
 //-- struct NoteSnippet
@@ -1382,15 +1430,156 @@ func correctStartEndDatePair(ts Time, te Time) (nts Time, nte Time, ambiguous bo
 	return
 }
 
+func timeAddDateAmount(this Time, that Time) Time {
+	if this.GetUsage() == TUK_Amount || that.GetUsage() != TUK_Amount {
+		return UnknownTime
+	}
+
+	ret := this.Clone()
+	thisv := this.getPseudoGregonianTimeValue()
+	thatv := that.getPseudoGregonianTimeValue()
+
+	retd := time.Date(thisv[0], time.Month(thisv[1]), thisv[2], thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
+
+	// Add time portion.
+	timeref := time.Date(2026, time.Month(1), 1, 0, 0, 0, 0, this.GetTimezone())
+	timed := time.Date(2026, time.Month(1), 1, thatv[3], thatv[4], thatv[5], 0, this.GetTimezone())
+	dur := timed.Sub(timeref)
+	retd = retd.Add(dur)
+
+	// Add date portion.
+	retd = retd.AddDate(thatv[0], thatv[1], thatv[2])
+
+	// Migrate results.
+	ret.SetYear(retd.Year())
+	ret.SetMonth(int(retd.Month()))
+	ret.SetDay(retd.Day())
+	ret.SetHour(retd.Hour())
+	ret.SetMinute(retd.Minute())
+	ret.SetSecond(retd.Second())
+
+	// Unset unknown fields.
+	return unsetUnwantedTimeField(this, that, ret)	
+}
+
+func timeAddDateDate(this Time, that Time) Time {
+	if this.GetUsage() == TUK_Amount || that.GetUsage() == TUK_Amount {
+		return UnknownTime
+	}
+
+	// TODO
+	panic("Unimplemented")
+}
+
+func timeAddAmountAmount(this Time, that Time) Time {
+	if this.GetUsage() != TUK_Amount || that.GetUsage() != TUK_Amount {
+		return UnknownTime
+	}
+
+	ret := this.Clone()
+	thisv := this.getPseudoGregonianTimeValue()
+	thatv := that.getPseudoGregonianTimeValue()
+
+	fmt.Println(thisv)
+	fmt.Println(thatv)
+
+	for i := 0; i < 6; i++ {
+		thisv[i] += thatv[i]
+	}
+
+	// Sanitize time values.
+	thisvc := []int{ 0, 0, 0, 0, 0, 0 }
+	thisvc[4], thisv[5] = ((thisv[5] + thisvc[5]) / 60), ((thisv[5] + thisvc[5]) % 60)
+	if thisv[5] < 0 {
+		thisvc[4] -= 1
+		thisv[5] += 60
+	}
+	thisvc[3], thisv[4] = ((thisv[4] + thisvc[4]) / 60), ((thisv[4] + thisvc[4]) % 60)
+	if thisv[4] < 0 {
+		thisvc[3] -= 1
+		thisv[4] += 60
+	}
+	thisvc[2], thisv[3] = ((thisv[3] + thisvc[3]) / 24), ((thisv[3] + thisvc[3]) % 24)
+	if thisv[3] < 0 {
+		thisvc[2] -= 1
+		thisv[3] += 24
+	}
+	thisvc[1], thisv[2] = ((thisv[2] + thisvc[2]) / 30), ((thisv[2] + thisvc[2]) % 30)
+	if thisv[2] < 0 {
+		thisvc[1] -= 1
+		thisv[2] += 30
+	}
+	thisvc[0], thisv[1] = ((thisv[1] + thisvc[1]) / 12), ((thisv[1] + thisvc[1]) % 12)
+	if thisv[1] < 0 {
+		thisvc[0] -= 1
+		thisv[1] += 12
+	}
+	_        , thisv[0] = ((thisv[0] + thisvc[0]) / 12), ((thisv[0] + thisvc[0]) % 12)
+
+	fmt.Println(thisv)
+
+	panic("Unimplemented")
+	return ret
+}
+
+func timeSubDateDate(this Time, that Time) Time {
+	if this.GetUsage() == TUK_Amount || that.GetUsage() == TUK_Amount {
+		return UnknownTime
+	}
+
+	// TODO
+	panic("Unimplemented")
+}
+
+func unsetUnwantedTimeField(this Time, that Time, ret Time) Time {
+	thisv := this.getPseudoGregonianTimeValue()
+	retv := ret.getPseudoGregonianTimeValue()
+
+	// Unset unwanted fields. (two directions)
+	if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && retv[5] == thisv[5] {
+		ret.UnsetSecond()
+		if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && retv[4] == thisv[4] {
+			ret.UnsetMinute()
+			if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && retv[3] == thisv[3] {
+				ret.UnsetHour()
+				if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && retv[2] == thisv[2] {
+					ret.UnsetDay()
+					if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && retv[1] == thisv[1] {
+						ret.UnsetMonth()
+						if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && retv[0] == thisv[0] {
+							ret.UnsetYear()
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && retv[0] == thisv[0] {
+		ret.UnsetYear()
+		if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && retv[1] == thisv[1] {
+			ret.UnsetMonth()
+			if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && retv[2] == thisv[2] {
+				ret.UnsetDay()
+				if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && retv[3] == thisv[3] {
+					ret.UnsetHour()
+					if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && retv[4] == thisv[4] {
+						ret.UnsetMinute()
+						if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && retv[5] == thisv[5] {
+							ret.UnsetSecond()
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return ret
+}
+
 //-- vvv Constants vvv
 
 //-- type mTimeKind
-
-type TimeKind int
-const (
-	TK_Date TimeKind = iota
-	TK_Amount
-)
 
 const TKValue_Max int = math.MaxInt
 const TKValue_Min int = math.MinInt 

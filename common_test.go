@@ -116,8 +116,8 @@ func TestTimes_Common(t *testing.T) {
 	}
 
 	t.Logf("Loading the note '%s'...", *file.Event[0].Title)
-	t0s := createTimeFromParsed(file.Event[0].StartDate, TUK_Start, TK_Date)
-	t0e := createTimeFromParsed(file.Event[0].EndDate, TUK_End, TK_Date)
+	t0s := createTimeFromParsed(file.Event[0].StartDate, TUK_Start)
+	t0e := createTimeFromParsed(file.Event[0].EndDate, TUK_End)
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(t0s.String(), "1991-03-29 01:02:03 (UTC)")
@@ -129,8 +129,8 @@ func TestTimes_Common(t *testing.T) {
 	test.AssertEQ(t0e.IsAfter(t0s), true)
 
 	t.Logf("Loading the note '%s'...", *file.Event[1].Title)
-	t1s := createTimeFromParsed(file.Event[1].StartDate, TUK_Start, TK_Date)
-	t1e := createTimeFromParsed(file.Event[1].EndDate, TUK_End, TK_Date)
+	t1s := createTimeFromParsed(file.Event[1].StartDate, TUK_Start)
+	t1e := createTimeFromParsed(file.Event[1].EndDate, TUK_End)
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(t1s.String(), "1991-03-29 01:__:__")
@@ -142,8 +142,8 @@ func TestTimes_Common(t *testing.T) {
 	test.AssertEQ(t1e.IsAfter(t1s), true)
 
 	t.Logf("Loading the note '%s'...", *file.Event[2].Title)
-	t2s := createTimeFromParsed(file.Event[2].StartDate, TUK_Start, TK_Date)
-	t2e := createTimeFromParsed(file.Event[2].EndDate, TUK_End, TK_Date)
+	t2s := createTimeFromParsed(file.Event[2].StartDate, TUK_Start)
+	t2e := createTimeFromParsed(file.Event[2].EndDate, TUK_End)
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(t2s.String(), "1991-__-__")
@@ -154,8 +154,8 @@ func TestTimes_Common(t *testing.T) {
 	test.AssertEQ(t2e.IsAmbiguous(), true)
 
 	t.Logf("Loading the note '%s'...", *file.Event[3].Title)
-	t3s := createTimeFromParsed(file.Event[3].StartDate, TUK_Start, TK_Date)
-	t3e := createTimeFromParsed(file.Event[3].EndDate, TUK_End, TK_Date)
+	t3s := createTimeFromParsed(file.Event[3].StartDate, TUK_Start)
+	t3e := createTimeFromParsed(file.Event[3].EndDate, TUK_End)
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(t3s.String(), "(unknown)")
@@ -168,8 +168,8 @@ func TestTimes_Common(t *testing.T) {
 	test.AssertEQ(t3e.IsAfter(t3s), false)
 
 	t.Logf("Loading the note '%s'...", *file.Event[4].Title)
-	t4s := createTimeFromParsed(file.Event[4].StartDate, TUK_Start, TK_Date)
-	t4e := createTimeFromParsed(file.Event[4].EndDate, TUK_End, TK_Date)
+	t4s := createTimeFromParsed(file.Event[4].StartDate, TUK_Start)
+	t4e := createTimeFromParsed(file.Event[4].EndDate, TUK_End)
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(t4s.String(), "1991-03-29 01:02:__")
@@ -182,8 +182,8 @@ func TestTimes_Common(t *testing.T) {
 	test.AssertEQ(t4e.IsAfter(t4s), false)
 
 	t.Logf("Loading the note '%s'...", *file.Event[5].Title)
-	t5s := createTimeFromParsed(file.Event[5].StartDate, TUK_Start, TK_Date)
-	t5e := createTimeFromParsed(file.Event[5].EndDate, TUK_End, TK_Date)
+	t5s := createTimeFromParsed(file.Event[5].StartDate, TUK_Start)
+	t5e := createTimeFromParsed(file.Event[5].EndDate, TUK_End)
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(t5s.String(), "1991-13-40")
@@ -208,16 +208,16 @@ func TestTimeComparison_Common(t *testing.T) {
 	}
 
 	t.Logf("Loading times...")
-	te0s := createTimeFromParsed(file.Event[0].StartDate, TUK_Start, TK_Date)
-	te0e := createTimeFromParsed(file.Event[0].EndDate, TUK_End, TK_Date)
-	te1s := createTimeFromParsed(file.Event[1].StartDate, TUK_Start, TK_Date)
-	te1e := createTimeFromParsed(file.Event[1].EndDate, TUK_End, TK_Date)
-	te2s := createTimeFromParsed(file.Event[2].StartDate, TUK_Start, TK_Date)
-	te2e := createTimeFromParsed(file.Event[2].EndDate, TUK_End, TK_Date)
-	te6s := createTimeFromParsed(file.Event[6].StartDate, TUK_Start, TK_Date)
-	te7e := createTimeFromParsed(file.Event[7].EndDate, TUK_Start, TK_Date)
-	ta0c := createTimeFromParsed(file.Annex[0].CreateDate, TUK_General, TK_Date)
-	ta1c := createTimeFromParsed(file.Annex[1].CreateDate, TUK_General, TK_Date)
+	te0s := createTimeFromParsed(file.Event[0].StartDate, TUK_Start)
+	te0e := createTimeFromParsed(file.Event[0].EndDate, TUK_End)
+	te1s := createTimeFromParsed(file.Event[1].StartDate, TUK_Start)
+	te1e := createTimeFromParsed(file.Event[1].EndDate, TUK_End)
+	te2s := createTimeFromParsed(file.Event[2].StartDate, TUK_Start)
+	te2e := createTimeFromParsed(file.Event[2].EndDate, TUK_End)
+	te6s := createTimeFromParsed(file.Event[6].StartDate, TUK_Start)
+	te7e := createTimeFromParsed(file.Event[7].EndDate, TUK_Start)
+	ta0c := createTimeFromParsed(file.Annex[0].CreateDate, TUK_General)
+	ta1c := createTimeFromParsed(file.Annex[1].CreateDate, TUK_General)
 
 	t.Log("Dumping loaded times...")
 	t.Log("te0s: " + te0s.Summary())
@@ -237,9 +237,13 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.AssertEQ(te0s.IsAfter(te1e), false)
 	test.AssertEQ(te0e.IsAfter(te1e), true)
 
+	te2e.usage = TUK_Amount
 	test.AssertEQ(te2s.Add(te2e).Summary(), "1991-01-05 __:__:__.___")
 	test.AssertEQ(te6s.Add(te2e).Summary(), "????-03-04 04:__:__.___")
+
+	te7e.usage = TUK_Amount
 	test.AssertEQ(te2e.Add(te7e).Summary(), "????-01-02 **:**:**.***")
+
 	test.AssertEQ(ta1c.Add(ta1c).Summary(), "????-??-08 ??:??:??.???")
 
 	t.Log("End test.")
