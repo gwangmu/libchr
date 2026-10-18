@@ -748,7 +748,8 @@ func (this Time) Add(that Time) Time {
 	} else if this.IsAmount() && !that.IsAmount() {
 		return timeAddDateAmount(that, this)
 	} else if !this.IsAmount() && !that.IsAmount() {
-		return timeAddDateDate(this, that)
+		that.usage = TUK_Amount
+		return timeAddDateAmount(this, that)
 	} else if this.IsAmount() && that.IsAmount() {
 		return timeAddAmountAmount(this, that)
 	} else {
@@ -1466,15 +1467,6 @@ func timeAddDateAmount(this Time, that Time) Time {
 	return ret
 }
 
-func timeAddDateDate(this Time, that Time) Time {
-	if this.GetUsage() == TUK_Amount || that.GetUsage() == TUK_Amount {
-		return UnknownTime
-	}
-
-	// TODO
-	panic("Unimplemented")
-}
-
 func timeAddAmountAmount(this Time, that Time) Time {
 	if this.GetUsage() != TUK_Amount || that.GetUsage() != TUK_Amount {
 		return UnknownTime
@@ -1484,43 +1476,12 @@ func timeAddAmountAmount(this Time, that Time) Time {
 	thisv := this.getPseudoGregonianTimeValue()
 	thatv := that.getPseudoGregonianTimeValue()
 
-	fmt.Println(thisv)
-	fmt.Println(thatv)
-
 	for i := 0; i < 6; i++ {
 		thisv[i] += thatv[i]
 	}
 
-	// Sanitize time values.
-	thisvc := []int{ 0, 0, 0, 0, 0, 0 }
-	thisvc[4], thisv[5] = ((thisv[5] + thisvc[5]) / 60), ((thisv[5] + thisvc[5]) % 60)
-	if thisv[5] < 0 {
-		thisvc[4] -= 1
-		thisv[5] += 60
-	}
-	thisvc[3], thisv[4] = ((thisv[4] + thisvc[4]) / 60), ((thisv[4] + thisvc[4]) % 60)
-	if thisv[4] < 0 {
-		thisvc[3] -= 1
-		thisv[4] += 60
-	}
-	thisvc[2], thisv[3] = ((thisv[3] + thisvc[3]) / 24), ((thisv[3] + thisvc[3]) % 24)
-	if thisv[3] < 0 {
-		thisvc[2] -= 1
-		thisv[3] += 24
-	}
-	thisvc[1], thisv[2] = ((thisv[2] + thisvc[2]) / 30), ((thisv[2] + thisvc[2]) % 30)
-	if thisv[2] < 0 {
-		thisvc[1] -= 1
-		thisv[2] += 30
-	}
-	thisvc[0], thisv[1] = ((thisv[1] + thisvc[1]) / 12), ((thisv[1] + thisvc[1]) % 12)
-	if thisv[1] < 0 {
-		thisvc[0] -= 1
-		thisv[1] += 12
-	}
-	_        , thisv[0] = ((thisv[0] + thisvc[0]) / 365), ((thisv[0] + thisvc[0]) % 365)
-
-	fmt.Println(thisv)
+	// Regularlize time values.
+	regularlizeTimeAmount(thisv)
 
 	// Migrate results.
 	ret.SetYear(thisv[0])
@@ -1537,12 +1498,41 @@ func timeAddAmountAmount(this Time, that Time) Time {
 }
 
 func timeSubDateDate(this Time, that Time) Time {
+	// FIXME
+	panic("Unimplemented")
+
 	if this.GetUsage() == TUK_Amount || that.GetUsage() == TUK_Amount {
 		return UnknownTime
 	}
 
-	// TODO
-	panic("Unimplemented")
+	that.usage = TUK_Amount
+	that = that.Negate()
+
+	ret := timeAddDateAmount(this, that)
+	ret.usage = TUK_Amount
+
+	return ret
+}
+
+func regularlizeTimeAmount(thisv []int) {
+	carry := 0
+	fmt.Println(thisv, carry)
+	carry, thisv[5] = ((thisv[5] + carry) / 60), ((thisv[5] + carry) % 60)
+	fmt.Println(thisv, carry)
+	carry, thisv[4] = ((thisv[4] + carry) / 60), ((thisv[4] + carry) % 60)
+	fmt.Println(thisv, carry)
+	carry, thisv[3] = ((thisv[3] + carry) / 24), ((thisv[3] + carry) % 24)
+
+	thisv[2] = thisv[2] + 30*thisv[1] + 365*thisv[0]
+	thisv[1] = 0
+	thisv[0] = 0
+
+	fmt.Println(thisv, carry)
+	thisv[0], thisv[2] = ((thisv[2] + carry) / 365), ((thisv[2] + carry) % 365)
+	fmt.Println(thisv, carry)
+	thisv[1], thisv[2] = ((thisv[2] + carry) / 30), ((thisv[2] + carry) % 30)
+	fmt.Println(thisv, carry)
+	return
 }
 
 // FIXME: optimize this.
