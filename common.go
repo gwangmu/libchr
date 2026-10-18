@@ -787,14 +787,17 @@ func (this Time) Add(that Time) Time {
 		
 		// Make go.time happy by adding one month if both are 0.
 		// (Same for days)
+		appeaseMonth := 0 
 		if thisv[1] == 0 && thatv[1] == 0 {
-			thisv[1] += 1
-		}
-		if thisv[2] == 0 && thatv[2] == 0 {
-			thisv[2] += 1
+			appeaseMonth = 1 
 		}
 
-		retd := time.Date(thisv[0], time.Month(thisv[1]), thisv[2], thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
+		appeaseDay := 0 
+		if thisv[2] == 0 && thatv[2] == 0 {
+			appeaseDay = 1 
+		}
+
+		retd := time.Date(thisv[0], time.Month(thisv[1] + appeaseMonth), thisv[2] + appeaseDay, thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
 
 		// Add time portion.
 		timeref := time.Date(2026, time.Month(1), 1, 0, 0, 0, 0, this.GetTimezone())
@@ -805,8 +808,6 @@ func (this Time) Add(that Time) Time {
 		// Add date portion.
 		retd = retd.AddDate(thatv[0], thatv[1], thatv[2])
 
-		fmt.Println(retd)
-
 		// Migrate results.
 		ret.SetYear(retd.Year())
 		ret.SetMonth(int(retd.Month()))
@@ -816,11 +817,11 @@ func (this Time) Add(that Time) Time {
 		ret.SetSecond(retd.Second())
 		
 		// Cancel go.time appeasing. 
-		if thisv[1] == 0 && thatv[1] == 0 {
-			ret.SetMonth(ret.GetMonth() - 1)
+		if appeaseMonth > 0 {
+			ret.SetMonth(ret.GetMonth() - appeaseMonth)
 		}
-		if thisv[2] == 0 && thatv[2] == 0 {
-			ret.SetDay(ret.GetDay() - 1)
+		if appeaseDay > 0 {
+			ret.SetDay(ret.GetDay() - appeaseDay)
 		}
 
 		//// DEBUG
