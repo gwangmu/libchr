@@ -75,6 +75,8 @@ Recognized attributes below:
  - `Amount`: The time is an amount kind. 
  - `Date`: The time is a date kind.
 
+Note on subtracting two date kinds: the interval end is the latest of the specified time (e.g., if only `Minute` is specified to `0`, `Second` is equivalent as `59.999...`), which may result in a confusing result from the date substraction with one more spurious second. To avoid this, keep the usage of both date-kind times the same.
+
 #### Name
 
  - TOML object: inline table

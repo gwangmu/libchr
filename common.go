@@ -1521,7 +1521,7 @@ func timeSubDateDate(this Time, that Time) Time {
 
 	thisv := this.getPseudoGregonianTimeValue()
 	thatv := that.getPseudoGregonianTimeValue()
-	if that.usage == TUK_End {
+	if that.usage == TUK_End && this.usage != TUK_End {
 		thatv[5] += 1
 	}
 	thisd := time.Date(thisv[0], time.Month(thisv[1]), thisv[2], thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
@@ -1569,8 +1569,12 @@ func timeSubDateDate(this Time, that Time) Time {
 		ret.SetSecond,
 	}
 
-	for i := sidx; i < eidx; i++ {
-		setters[i](retv[i])
+	if eidx > sidx {
+		for i := sidx; i < eidx; i++ {
+			setters[i](retv[i])
+		}
+	} else {
+		ret.SetSecond(0)
 	}
 
 	return ret

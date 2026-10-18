@@ -258,7 +258,7 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.AssertEQ(ta1c.Add(ta1c).Summary(), "????-??-08 ??:??:??.???")
 
 	test.AssertEQ(te1e.Sub(te1s).Summary(), "????-??-?? 01:??:??.???")
-	t.Log(te0e.Sub(te1s).Summary())
+	t.Log(te0e.Sub(te0e).Summary())
 	t.Log(te0s.Sub(te1s).Summary())
 	t.Log(te0e.Sub(te0s).Summary())
 
