@@ -838,6 +838,19 @@ func (this *Subject) DiagnoseLocal() (warns warning.Warnings) {
 	if this.Name.IsUnknown() {
 		warns.Add("unknown subject.")
 	}
+
+	if _, tsa := this.StartDate.Attrs["Amount"]; tsa {
+		if _, tsd := this.StartDate.Attrs["Date"]; tsd {
+			warns.Add("The start date specifies both 'Amount' and 'Date'. Favoring 'Amount'...")
+		}
+	}
+
+	if _, tsa := this.EndDate.Attrs["Amount"]; tsa {
+		if _, tsd := this.EndDate.Attrs["Date"]; tsd {
+			warns.Add("The end date specifies both 'Amount' and 'Date'. Favoring 'Amount'...")
+		}
+	}
+
 	return
 }
 
@@ -856,9 +869,16 @@ func createSubjectFromParsed(o file.Subject) (Subject, warning.Warnings) {
 	}
 
 	subject.Name = createNameFromParsed(o.Name)
-	subject.StartDate = createTimeFromParsed(o.StartDate, TUK_Start)
-	subject.EndDate = createTimeFromParsed(o.EndDate, TUK_End)
+	subject.StartDate = createTimeFromParsed(o.StartDate, TUK_Start, TK_Date)
+	subject.EndDate = createTimeFromParsed(o.EndDate, TUK_End, TK_Date)
 	subject.Sex = o.Sex
+
+	if _, tsa := subject.StartDate.Attrs["Amount"]; tsa {
+		subject.StartDate.kind = TK_Amount
+	}
+	if _, tea := subject.EndDate.Attrs["Amount"]; tea {
+		subject.EndDate.kind = TK_Amount
+	}
 
 	warns := subject.DiagnoseLocal()
 

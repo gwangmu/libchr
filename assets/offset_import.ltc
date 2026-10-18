@@ -9,45 +9,45 @@ Sex = "Male"
 
 [[Import]]
 ID = "i0"
-OffsetDate = { Month = 1 }
+Offset = { Month = 1 }
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i1"
-OffsetDate = { Hour = 1 }
+Offset = { Hour = 1 }
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i2"
-OffsetDate = { Hour = 24 }
+Offset = { Hour = 24 }
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i3"
-OffsetDate = { Hour = 25 }
+Offset = { Hour = 25 }
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i4"
-OffsetDate = { Hour = 1, Attrs = [ "Negative" ] }
+Offset = { Hour = 1, Attrs = [ "Negative" ] }
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i5"
-OffsetDate = { Hour = -1 }
+Offset = { Hour = -1 }
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i6"
-OffsetDate = {}
+Offset = {}
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i7"
-OffsetDate = { Attrs = [ "??" ] }
+Offset = { Attrs = [ "??" ] }
 Link = "./linked_objs.ltc"
 
 [[Import]]
 ID = "i8"
-OffsetDate = { Attrs = [ "InfiniteFuture" ] }
+Offset = { Attrs = [ "InfiniteFuture" ] }
 Link = "./linked_objs.ltc"

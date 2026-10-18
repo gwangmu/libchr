@@ -320,7 +320,10 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 	annex.format = o.Format
 
 	if o.CreateDate != nil {
-		annex.createDate = createTimeFromParsed(o.CreateDate, TUK_General)
+		annex.createDate = createTimeFromParsed(o.CreateDate, TUK_General, TK_Date)
+		if _, tea := annex.createDate.Attrs["Amount"]; tea {
+			annex.createDate.kind = TK_Amount
+		}
 	}
 
 	annex.encoding = o.Encoding

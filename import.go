@@ -16,7 +16,7 @@ type Import struct {
 
 	link string
 	loadedChart *Chart
-	offsetDate *Time			// Unfortunately, using it assumes Gregorian calendars.
+	offset *Time			// Unfortunately, using it assumes Gregorian calendars.
 	cache importChartCache
 	mask importChartMask
 }
@@ -102,10 +102,10 @@ func (this *Import) DiagnoseLocal() (warns warning.Warnings) {
 		this.SetMaskStartDate(InfinitePast)
 	}
 
-	if this.offsetDate != nil {
-		t := *this.offsetDate
+	if this.offset != nil {
+		t := *this.offset
 		if t.IsInfinite() || t.IsFloating() {
-			this.offsetDate = nil
+			this.offset = nil
 			warns.Add("@0@ had a wrong offset date '%s'. changed to no offset.", this, t.String())
 		}
 	}
@@ -181,8 +181,8 @@ func (this *Import) GetMaskEndDate() Time {
 	}
 }
 func (this *Import) GetOffsetDate() Time {
-	if this.offsetDate != nil {
-		return this.offsetDate.Clone()
+	if this.offset != nil {
+		return this.offset.Clone()
 	} else {
 		return CreateEmptyTime(TUK_General) 
 	}
@@ -396,7 +396,7 @@ func (this *Import) UnsetMaskEndDate() (warns warning.Warnings) {
 func (this *Import) SetOffsetDate(t Time) (warns warning.Warnings) {
 	var moreWarns warning.Warnings
 
-	if this.offsetDate != nil && this.offsetDate.Equal(t) {
+	if this.offset != nil && this.offset.Equal(t) {
 		return
 	}
 		
@@ -409,8 +409,8 @@ func (this *Import) SetOffsetDate(t Time) (warns warning.Warnings) {
 	moreWarns = this.unoffsetLoadedObjects()
 	warns.Concat(moreWarns)
 
-	// Update 'offsetDate'.
-	this.offsetDate = &t
+	// Update 'offset'.
+	this.offset = &t
 
 	// Offset all imported objects.
 	moreWarns = this.offsetLoadedObjects()
@@ -428,7 +428,7 @@ func (this *Import) ShiftOffsetDate(t Time) (warns warning.Warnings) {
 func (this *Import) UnsetOffsetDate() (warns warning.Warnings) {
 	var moreWarns warning.Warnings
 
-	if this.offsetDate == nil {
+	if this.offset == nil {
 		return
 	}
 
@@ -436,8 +436,8 @@ func (this *Import) UnsetOffsetDate() (warns warning.Warnings) {
 	moreWarns = this.unoffsetLoadedObjects()
 	warns.Concat(moreWarns)
 
-	// Unset 'offsetDate'.
-	this.offsetDate = nil
+	// Unset 'offset'.
+	this.offset = nil
 
 	// Offset all imported objects.
 	moreWarns = this.offsetLoadedObjects()
@@ -630,7 +630,10 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 	cimport.link = o.Link
 
 	if o.MaskStartDate != nil {
-		startDate := createTimeFromParsed(o.MaskStartDate, TUK_Start)
+		startDate := createTimeFromParsed(o.MaskStartDate, TUK_Start, TK_Date)
+		if _, tsa := startDate.Attrs["Amount"]; tsa {
+			startDate.kind = TK_Amount
+		}
 		if startDate.IsFloating() {
 			startDate = InfinitePast
 			startDate.SetUsage(TUK_Start)
@@ -639,7 +642,10 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 	}
 
 	if o.MaskEndDate != nil {
-		endDate := createTimeFromParsed(o.MaskEndDate, TUK_End)
+		endDate := createTimeFromParsed(o.MaskEndDate, TUK_End, TK_Date)
+		if _, tea := endDate.Attrs["Amount"]; tea {
+			endDate.kind = TK_Amount
+		}
 		if endDate.IsFloating() {
 			endDate = InfiniteFuture
 			endDate.SetUsage(TUK_End)
@@ -647,9 +653,9 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 		cimport.mask.endDate = &endDate
 	}
 
-	if o.OffsetDate != nil {
-		endDate := createTimeFromParsed(o.OffsetDate, TUK_General)
-		cimport.offsetDate = &endDate
+	if o.Offset != nil {
+		off := createTimeFromParsed(o.Offset, TUK_General, TK_Amount)
+		cimport.offset = &off
 	}
 
 	if o.MaskCategories != nil {
@@ -685,7 +691,7 @@ func CreateEmptyImport() *Import {
 
 		link: "",
 		loadedChart: nil,
-		offsetDate: nil,
+		offset: nil,
 		cache: importChartCache{},
 		mask: importChartMask{},
 	}
@@ -726,10 +732,10 @@ func (this *Import) correctStartEndDateMasks(oldMaskStartDate Time) (ambiguous b
 }
 
 func (this *Import) offsetLoadedObjects() (warns warning.Warnings) {
-	if this.loadedChart == nil || this.offsetDate == nil {
+	if this.loadedChart == nil || this.offset == nil {
 		return
 	} else {
-		toff := *this.offsetDate
+		toff := *this.offset
 		
 		if toff.IsInfinite() || toff.IsFloating() {
 			warns.Add("!!!INTERNAL WARN!!! @0@ has a wrong offset date '%s'. cannot offset.", this, toff.String())
@@ -752,7 +758,7 @@ func (this *Import) offsetLoadedObjects() (warns warning.Warnings) {
 }
 
 func (this *Import) unoffsetLoadedObjects() (warns warning.Warnings) {
-	if this.loadedChart == nil || this.offsetDate == nil {
+	if this.loadedChart == nil || this.offset == nil {
 		return
 	} else {
 		evs := slices.Clone(this.loadedChart.GetEvents()) 

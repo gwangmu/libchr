@@ -93,6 +93,8 @@ type Time struct {
 
 	// Time usages are never considered in unknown-ness or ambiguity.
 	usage TimeUsageKind
+
+	kind TimeKind
 }
 
 //-- struct Time: interface IStringifiable
@@ -948,7 +950,7 @@ func (this *Time) ToTimeTag() string {
 
 //-- struct Time: method (creation)
 
-func createTimeFromParsed(optr *file.Time, usage TimeUsageKind) (ret Time) {
+func createTimeFromParsed(optr *file.Time, usage TimeUsageKind, kind TimeKind) (ret Time) {
 	if optr == nil {
 		return
 	} 
@@ -1005,6 +1007,7 @@ func createTimeFromParsed(optr *file.Time, usage TimeUsageKind) (ret Time) {
 
 	ret.Attrs = convAttrsFileToChart(o.Attrs)
 	ret.usage = usage
+	ret.kind = kind
 
 	return
 }
@@ -1100,6 +1103,10 @@ func isSpecialTimeValue(v int) bool {
 
 func isUnknownTimeValueOrZero(v int) bool {
 	return v == TKValue_Unknown || v == 0
+}
+
+func (this Time) GetKind() TimeKind {
+	return this.kind
 }
 
 //-- struct NoteSnippet
@@ -1379,14 +1386,10 @@ func correctStartEndDatePair(ts Time, te Time) (nts Time, nte Time, ambiguous bo
 
 //-- type mTimeKind
 
-type mTimeKind int
+type TimeKind int
 const (
-	mTK_Year mTimeKind = iota
-	mTK_Month
-	mTK_Day
-	mTK_Hour
-	mTK_Minute
-	mTK_Second
+	TK_Date TimeKind = iota
+	TK_Amount
 )
 
 const TKValue_Max int = math.MaxInt

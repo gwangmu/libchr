@@ -255,7 +255,7 @@ type Import struct {
 	MaskStartDate *Time			`toml:"MaskStartDate,omitempty"`
 	MaskEndDate *Time			`toml:"MaskEndDate,omitempty"`
 	MaskCategories *[]string	`toml:"MaskCategories,omitempty"`
-	OffsetDate *Time			`toml:"OffsetDate,omitempty"`
+	Offset *Time				`toml:"Offset,omitempty"`
 	Note string					`toml:"Note,omitempty"`
 	Attrs []string				`toml:"Attrs,omitempty"`
 }
@@ -273,7 +273,7 @@ func (this Import) Summary() (ret string) {
 		wse{"ID", this.ID},
 		wse{"From", this.MaskStartDate},
 		wse{"To", this.MaskEndDate},
-		wse{"Offset", this.OffsetDate},
+		wse{"Offset", this.Offset},
 	)
 	if (len(extraStr) > 0) {
 		ret += " (" + extraStr + ")"
@@ -284,7 +284,7 @@ func (this Import) Summary() (ret string) {
 
 func (this Import) IsUnknown() bool {
 	return this.Link == "" && this.MaskStartDate == nil &&
-			this.MaskEndDate == nil && this.OffsetDate == nil
+			this.MaskEndDate == nil && this.Offset == nil
 }
 
 //-- struct Import: interface IDiagnosable

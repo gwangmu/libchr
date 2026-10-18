@@ -58,10 +58,10 @@ A time object consists of six optional integer-typed fields (`Year`, `Month`, `D
 
 `Timezone` is a TZ identifier or abbreviation defined in the IANA Time Zone database. Although `Timezone` is `"UTC"` by default, if `Timezone` is unspecified, chart readers may assume the time to be the local time of the subject in the context of the enclosing object. `Attrs` is an attribute list.
 
-Times have two primary kinds; date and amount. A date kind specifies a valid date in the specified calendar system, while an amount kind specifies a length of time. Below defines the addition and subtraction behavior by operand time types.
+Times have two primary kinds; date and amount. A date kind specifies a date in the specified calendar system, while an amount kind specifies a length of time. Below defines the addition and subtraction behavior by operand time types.
 
  - Between amount kinds: a month and a year are defined as 30 and 365 days, respectively, and zero month and year are legal. The resulting type is an amount kind.
- - Between a date kind and an amount kind: the month and the year length of the amount kind depends on the valid calendare of the date kind. the resulting type is a date kind.
+ - Between a date kind and an amount kind: the month and the year length of the amount kind depends on the valid calendar of the date kind. the resulting type is a date kind.
  - Between date kinds: for addition, the right-hand-side operand time is assumed as an amount kind, but it's generally **discouraged**. For subtraction, the resulting type is an amount kind.
 
 Recognized attributes below:
@@ -137,8 +137,8 @@ The header object specifies basic information about the LTC file. Fields below:
 The subject object specifies basic information about the LTC file's subject. The subject is primarily a person, but it can also be a non-person, such as a group of people (e.g., race, country, company, friend group, ...) or a time-sensitive event sequence (e.g., global conflict, curriculum, public gathering, ...). Fields below:
 
  - `Name`: (name object) The name of the subject. (default: name object default)
- - `StartDate`: (time object) The start date of this subject. For a human subject, this is considered their birthday. (default: time object default)
- - `EndDate`: (time object) The end date of this subject. For a human subject, this is considered their date of death. (default: time object default)
+ - `StartDate`: (time object) The start date of this subject. For a human subject, this is considered their birthday. (default: time object default, _date kind_)
+ - `EndDate`: (time object) The end date of this subject. For a human subject, this is considered their date of death. (default: time object default, _date kind_)
  - `Sex`: (string) The _congenital_ sex of this subject. (default: empty)
 
 Note on the _identified_ sex: Because the identified gender can change over time, it's better to specify it as a [period](#Event) in a separate category (e.g., "Identified Gender") rather than as a field in the subject object that lacks the representation capability of the passage of time.
