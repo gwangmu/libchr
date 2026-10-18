@@ -3,8 +3,8 @@ FormatVersion = "26.09.1"
 [[Event]]
 ID = "e0"
 Title = "Well-specified dates"
-StartDate = { Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "CET" }
-EndDate = { Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "UTC" }
+StartDate = { Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "UTC" }
+EndDate = { Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "CET" }
 
 [[Event]]
 ID = "e1"

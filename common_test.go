@@ -120,8 +120,8 @@ func TestTimes_Common(t *testing.T) {
 	t0e := createTimeFromParsed(file.Event[0].EndDate, TUK_End)
 
 	t.Log("Investigating loaded file...")
-	test.AssertEQ(t0s.String(), "1991-03-29 01:02:03 (CET)")
-	test.AssertEQ(t0e.String(), "1991-03-29 01:02:03 (UTC)")
+	test.AssertEQ(t0s.String(), "1991-03-29 01:02:03 (UTC)")
+	test.AssertEQ(t0e.String(), "1991-03-29 01:02:03 (CET)")
 	test.AssertEQ(t0s.IsUnknown(), false)
 	test.AssertEQ(t0e.IsUnknown(), false)
 	test.AssertEQ(t0s.IsAmbiguous(), false)

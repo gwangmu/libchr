@@ -575,68 +575,86 @@ func (this Time) IsAfter(that Time) bool {
 	} else if this.IsInfinitePast() || that.IsInfiniteFuture() {
 		return false 
 	} else {
-		_, tzoff1 := time.Now().In(this.GetTimezone()).Zone()
-		_, tzoff2 := time.Now().In(that.GetTimezone()).Zone()
-		tzoff := tzoff2 - tzoff1
-
-		thisy := max(this.GetYear(), 0)
-		thisM := max(this.GetMonth(), 0)
-		thisd := max(this.GetDay(), 0)
-		thish := max(this.GetHour(), 0)
-		thism := max(this.GetMinute(), 0)
-		thiss := max(this.GetSecond(), 0)
-
-		thaty := max(that.GetYear(), 0)
-		thatM := max(that.GetMonth(), 0)
-		thatd := max(that.GetDay(), 0)
-		thath := max(that.GetHour(), 0)
-		thatm := max(that.GetMinute(), 0)
-		thats := max(that.GetSecond(), 0) - tzoff
-
-		for thats < 0 {
-			thats += 60
-			thatm -= 1
+		thisv := []int{
+			this.GetYear(),
+			this.GetMonth(),
+			this.GetDay(),
+			this.GetHour(),
+			this.GetMinute(),
+			this.GetSecond(),
 		}
 
-		for thatm < 0 {
-			thatm += 60
-			thath -= 1
+		thatv := []int {
+			that.GetYear(),
+			that.GetMonth(),
+			that.GetDay(),
+			that.GetHour(),
+			that.GetMinute(),
+			that.GetSecond(),
 		}
 
-		for thath < 0 {
-			thath += 24
-			thatd -= 1
+		// If the timezone is different, assume Gregorian calendars.
+		if this.GetTimezone() != that.GetTimezone() {
+			//// DEBUG
+			fmt.Println(thisv)
+			fmt.Println(thatv)
+			//// DEBUG
+
+			correctGregorianDate(thisv, this.GetTimezone())
+			correctGregorianDate(thatv, that.GetTimezone())
+
+			//// DEBUG
+			fmt.Println(thisv)
+			fmt.Println(thatv)
+			//// DEBUG
+
+			_, tzoff1 := time.Now().In(this.GetTimezone()).Zone()
+			_, tzoff2 := time.Now().In(that.GetTimezone()).Zone()
+			tzoff := tzoff2 - tzoff1
+			
+			thatv[5] += tzoff
+
+			//// DEBUG
+			fmt.Println(tzoff)
+			fmt.Println(thisv)
+			fmt.Println(thatv)
+			//// DEBUG
+
+			correctGregorianDate(thisv, this.GetTimezone())
+			correctGregorianDate(thatv, that.GetTimezone())
+
+			//// DEBUG
+			fmt.Println(thisv)
+			fmt.Println(thatv)
+			//// DEBUG
 		}
 
-		for thatd < 0 {
-			for thatM < 0 {
-				thatM += 12
-				thaty -= 1
-			}
-			lastdayofmonth := time.Date(0, time.Month(thatM+1), 0, 0, 0, 0, 0, this.GetTimezone()).Day()
-			thatd += lastdayofmonth 
-			thatM -= 1
-		}
-
-		//fmt.Println(thisy, thisM, thisd, thish, thism, thiss)
-		//fmt.Println(thaty, thatM, thatd, thath, thatm, thats)
-		if thisy > thaty {
+		if thisv[0] > thatv[0] {
 			return true 
-		} else if thisy == thaty {
-			if thisM > thatM {
+		} else if thisv[0] == thatv[0] {
+			if thisv[1] > thatv[1] {
 				return true 
-			} else if thisM == thatM {
-				if thisd > thatd {
+			} else if thisv[1] == thatv[1] {
+				if thisv[2] > thatv[2] {
 					return true 
-				} else if thisd == thatd {
-					if thish > thath {
+				} else if thisv[2] == thatv[2] {
+					if thisv[3] > thatv[3] {
 						return true 
-					} else if thish == thath { 
-						if thism > thatm {
+					} else if thisv[3] == thatv[3] { 
+						if thisv[4] > thatv[4] {
 							return true
-						} else if thism == thatm {
-							if thiss >= thats {
+						} else if thisv[4] == thatv[4] {
+							if thisv[5] > thatv[5] {
 								return true 
+							} else {
+								// Tie-breaking
+								if this.usage == TUK_End {
+									return true
+								} else if this.usage == TUK_General && that.usage != TUK_End {
+									return true
+								} else if this.usage == TUK_Start && that.usage == TUK_Start {
+									return true
+								}
 							}
 						}
 					}
@@ -646,6 +664,64 @@ func (this Time) IsAfter(that Time) bool {
 
 		return false
 	}
+}
+
+func correctGregorianDate(tv []int, tz *time.Location) {
+	ntv := tv
+	
+	switch ntv[1] {
+	case TKValue_Max:
+		ntv[1] = 12
+	case TKValue_Unknown:
+		fallthrough
+	case TKValue_Min:
+		ntv[1] = 1
+	}
+
+	switch ntv[2] {
+	case TKValue_Max:
+		ntv[2] = 31
+	case TKValue_Unknown:
+		fallthrough
+	case TKValue_Min:
+		ntv[2] = 1
+	}
+
+	switch ntv[3] {
+	case TKValue_Max:
+		ntv[3] = 23 
+	case TKValue_Unknown:
+		fallthrough
+	case TKValue_Min:
+		ntv[3] = 0 
+	}
+
+	switch ntv[4] {
+	case TKValue_Max:
+		ntv[4] = 59
+	case TKValue_Unknown:
+		fallthrough
+	case TKValue_Min:
+		ntv[4] = 0 
+	}
+
+	switch ntv[5] {
+	case TKValue_Max:
+		ntv[5] = 59
+	case TKValue_Unknown:
+		fallthrough
+	case TKValue_Min:
+		ntv[5] = 0 
+	}
+
+	gotime := time.Date(ntv[0], time.Month(ntv[1]), ntv[2], ntv[3], ntv[4], ntv[5], 0, tz)
+
+	tv[0] = gotime.Year()
+	tv[1] = int(gotime.Month())
+	tv[2] = gotime.Day()
+	tv[3] = gotime.Hour()
+	tv[4] = gotime.Minute()
+	tv[5] = gotime.Second()
 }
 
 func (this Time) IsSimultaneous(that Time) bool {
@@ -743,6 +819,7 @@ func (this Time) Add(that Time) Time {
 			ret.SetYear(ntv_y)
 		}
 
+		// TODO: handle negative correction
 		if ret.GetDay() != TKValue_Unknown {
 			for {
 				lastdayofmonth := time.Date(0, time.Month(ret.GetMonth()+1), 0, 0, 0, 0, 0, this.GetTimezone()).Day()
@@ -758,6 +835,7 @@ func (this Time) Add(that Time) Time {
 			}
 		}
 
+		// TODO: handle negative correction
 		if ret.GetMonth() != TKValue_Unknown {
 			for {
 				if ret.GetMonth() > 12 {
