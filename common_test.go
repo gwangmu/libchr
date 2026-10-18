@@ -242,8 +242,9 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.AssertEQ(te6s.Add(te2e).Summary(), "????-03-04 04:__:__.___")
 
 	te7e.usage = TUK_Amount
-	test.AssertEQ(te2e.Add(te7e).Summary(), "????-01-02 **:**:**.***")
+	test.AssertEQ(te2e.Add(te7e).Summary(), "????-01-03 ??:??:??.???")
 
+	ta1c.usage = TUK_Amount
 	test.AssertEQ(ta1c.Add(ta1c).Summary(), "????-??-08 ??:??:??.???")
 
 	t.Log("End test.")

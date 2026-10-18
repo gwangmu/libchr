@@ -174,7 +174,7 @@ func (this Time) Summary() (ret string) {
 		ret += ".___"
 	case TUK_End:
 		ret += ".***"
-	case TUK_General:
+	default:
 		ret += ".???"
 	}
 
@@ -1149,12 +1149,14 @@ func TimeAt(vs ...int) Time {
 	return t
 }
 
-func isSpecialTimeValue(v int) bool {
-	return v == TKValue_Max || v == TKValue_Min || v == TKValue_Unknown
+func TimeAmount(vs ...int) Time {
+	t := TimeAt(vs...)
+	t.usage = TUK_Amount
+	return t
 }
 
-func isUnknownTimeValueOrZero(v int) bool {
-	return v == TKValue_Unknown || v == 0
+func isSpecialTimeValue(v int) bool {
+	return v == TKValue_Max || v == TKValue_Min || v == TKValue_Unknown
 }
 
 //-- struct NoteSnippet
@@ -1459,7 +1461,9 @@ func timeAddDateAmount(this Time, that Time) Time {
 	ret.SetSecond(retd.Second())
 
 	// Unset unknown fields.
-	return unsetUnwantedTimeField(this, that, ret)	
+	unsetUnwantedTimeField(this, that, &ret)
+
+	return ret
 }
 
 func timeAddDateDate(this Time, that Time) Time {
@@ -1514,11 +1518,21 @@ func timeAddAmountAmount(this Time, that Time) Time {
 		thisvc[0] -= 1
 		thisv[1] += 12
 	}
-	_        , thisv[0] = ((thisv[0] + thisvc[0]) / 12), ((thisv[0] + thisvc[0]) % 12)
+	_        , thisv[0] = ((thisv[0] + thisvc[0]) / 365), ((thisv[0] + thisvc[0]) % 365)
 
 	fmt.Println(thisv)
 
-	panic("Unimplemented")
+	// Migrate results.
+	ret.SetYear(thisv[0])
+	ret.SetMonth(thisv[1])
+	ret.SetDay(thisv[2])
+	ret.SetHour(thisv[3])
+	ret.SetMinute(thisv[4])
+	ret.SetSecond(thisv[5])
+
+	// Unset unknown fields.
+	unsetUnwantedTimeField(this, that, &ret)
+
 	return ret
 }
 
@@ -1531,22 +1545,23 @@ func timeSubDateDate(this Time, that Time) Time {
 	panic("Unimplemented")
 }
 
-func unsetUnwantedTimeField(this Time, that Time, ret Time) Time {
+// FIXME: optimize this.
+func unsetUnwantedTimeField(this Time, that Time, ret *Time) {
 	thisv := this.getPseudoGregonianTimeValue()
 	retv := ret.getPseudoGregonianTimeValue()
 
 	// Unset unwanted fields. (two directions)
-	if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && retv[5] == thisv[5] {
+	if isSpecialTimeValue(this.GetSecond()) && isSpecialTimeValue(that.GetSecond()) && retv[5] == thisv[5] {
 		ret.UnsetSecond()
-		if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && retv[4] == thisv[4] {
+		if isSpecialTimeValue(this.GetMinute()) && isSpecialTimeValue(that.GetMinute()) && retv[4] == thisv[4] {
 			ret.UnsetMinute()
-			if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && retv[3] == thisv[3] {
+			if isSpecialTimeValue(this.GetHour()) && isSpecialTimeValue(that.GetHour()) && retv[3] == thisv[3] {
 				ret.UnsetHour()
-				if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && retv[2] == thisv[2] {
+				if isSpecialTimeValue(this.GetDay()) && isSpecialTimeValue(that.GetDay()) && retv[2] == thisv[2] {
 					ret.UnsetDay()
-					if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && retv[1] == thisv[1] {
+					if isSpecialTimeValue(this.GetMonth()) && isSpecialTimeValue(that.GetMonth()) && retv[1] == thisv[1] {
 						ret.UnsetMonth()
-						if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && retv[0] == thisv[0] {
+						if isSpecialTimeValue(this.GetYear()) && isSpecialTimeValue(that.GetYear()) && retv[0] == thisv[0] {
 							ret.UnsetYear()
 						}
 					}
@@ -1555,17 +1570,17 @@ func unsetUnwantedTimeField(this Time, that Time, ret Time) Time {
 		}
 	}
 
-	if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && retv[0] == thisv[0] {
+	if isSpecialTimeValue(this.GetYear()) && isSpecialTimeValue(that.GetYear()) && retv[0] == thisv[0] {
 		ret.UnsetYear()
-		if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && retv[1] == thisv[1] {
+		if isSpecialTimeValue(this.GetMonth()) && isSpecialTimeValue(that.GetMonth()) && retv[1] == thisv[1] {
 			ret.UnsetMonth()
-			if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && retv[2] == thisv[2] {
+			if isSpecialTimeValue(this.GetDay()) && isSpecialTimeValue(that.GetDay()) && retv[2] == thisv[2] {
 				ret.UnsetDay()
-				if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && retv[3] == thisv[3] {
+				if isSpecialTimeValue(this.GetHour()) && isSpecialTimeValue(that.GetHour()) && retv[3] == thisv[3] {
 					ret.UnsetHour()
-					if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && retv[4] == thisv[4] {
+					if isSpecialTimeValue(this.GetMinute()) && isSpecialTimeValue(that.GetMinute()) && retv[4] == thisv[4] {
 						ret.UnsetMinute()
-						if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && retv[5] == thisv[5] {
+						if isSpecialTimeValue(this.GetSecond()) && isSpecialTimeValue(that.GetSecond()) && retv[5] == thisv[5] {
 							ret.UnsetSecond()
 						}
 					}
@@ -1574,7 +1589,7 @@ func unsetUnwantedTimeField(this Time, that Time, ret Time) Time {
 		}
 	}
 
-	return ret
+	return 
 }
 
 //-- vvv Constants vvv
