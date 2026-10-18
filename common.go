@@ -1467,6 +1467,7 @@ func timeAddDateAmount(this Time, that Time) Time {
 	return ret
 }
 
+// Amount times don't recognize the timezone.
 func timeAddAmountAmount(this Time, that Time) Time {
 	if this.GetUsage() != TUK_Amount || that.GetUsage() != TUK_Amount {
 		return UnknownTime
@@ -1498,40 +1499,108 @@ func timeAddAmountAmount(this Time, that Time) Time {
 }
 
 func timeSubDateDate(this Time, that Time) Time {
-	// FIXME
-	panic("Unimplemented")
-
 	if this.GetUsage() == TUK_Amount || that.GetUsage() == TUK_Amount {
 		return UnknownTime
 	}
 
-	that.usage = TUK_Amount
-	that = that.Negate()
+	// If the timezone is different, assume Gregorian calendars.
+	if this.GetTimezone() != that.GetTimezone() {
+		_, tzoff1 := time.Now().In(this.GetTimezone()).Zone()
+		_, tzoff2 := time.Now().In(that.GetTimezone()).Zone()
+		tzoff := tzoff2 - tzoff1
+		
+		that = that.Add(TimeAmount(0, 0, 0, 0, 0, tzoff))
+		that.SetTimezone(this.GetTimezone())
+	}
 
-	ret := timeAddDateAmount(this, that)
-	ret.usage = TUK_Amount
+	if !that.IsAfter(this) {
+		tmpt := that
+		that = this
+		this = tmpt
+	}
+
+	thisv := this.getPseudoGregonianTimeValue()
+	thatv := that.getPseudoGregonianTimeValue()
+	if that.usage == TUK_End {
+		thatv[5] += 1
+	}
+	thisd := time.Date(thisv[0], time.Month(thisv[1]), thisv[2], thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
+	thatd := time.Date(thatv[0], time.Month(thatv[1]), thatv[2], thatv[3], thatv[4], thatv[5], 0, that.GetTimezone())
+
+	// Subtract time portion.
+	time1 := time.Date(2026, time.Month(1), 1, thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
+	time2 := time.Date(2026, time.Month(1), 1, thatv[3], thatv[4], thatv[5], 0, this.GetTimezone())
+	timediff := int(time2.Sub(time1) / 1000000000)
+
+	// Subtract date portion.
+	// Day diff code snippet: https://dev.to/samwho/get-the-number-of-days-between-two-dates-in-go-5bf3
+    days := -thisd.YearDay()
+    for year := thisd.Year(); year < thatd.Year(); year++ {
+        days += time.Date(year, time.December, 31, 0, 0, 0, 0, time.UTC).YearDay()
+    }
+    days += thatd.YearDay()
+
+	// Migrate results.
+	retv := []int{ 0, 0, days, 0, 0, timediff }
+	regularlizeTimeAmount(retv)
+
+	sidx := 0
+	for ; sidx < 6; sidx++ {
+		if retv[sidx] != 0 {
+			break
+		}
+	}
+
+	eidx := 6
+	for ; eidx > 0; eidx-- {
+		if retv[eidx-1] != 0 {
+			break
+		}
+	}
+
+	ret := CreateEmptyTime(TUK_Amount)
+
+	setters := []func(int){
+		ret.SetYear,
+		ret.SetMonth,
+		ret.SetDay,
+		ret.SetHour,
+		ret.SetMinute,
+		ret.SetSecond,
+	}
+
+	for i := sidx; i < eidx; i++ {
+		setters[i](retv[i])
+	}
 
 	return ret
 }
 
 func regularlizeTimeAmount(thisv []int) {
-	carry := 0
-	fmt.Println(thisv, carry)
-	carry, thisv[5] = ((thisv[5] + carry) / 60), ((thisv[5] + carry) % 60)
-	fmt.Println(thisv, carry)
-	carry, thisv[4] = ((thisv[4] + carry) / 60), ((thisv[4] + carry) % 60)
-	fmt.Println(thisv, carry)
-	carry, thisv[3] = ((thisv[3] + carry) / 24), ((thisv[3] + carry) % 24)
-
-	thisv[2] = thisv[2] + 30*thisv[1] + 365*thisv[0]
-	thisv[1] = 0
+	// FIXME: overflow hazard
+	thisv[2] = thisv[2] + 365*thisv[0]
 	thisv[0] = 0
 
-	fmt.Println(thisv, carry)
-	thisv[0], thisv[2] = ((thisv[2] + carry) / 365), ((thisv[2] + carry) % 365)
-	fmt.Println(thisv, carry)
-	thisv[1], thisv[2] = ((thisv[2] + carry) / 30), ((thisv[2] + carry) % 30)
-	fmt.Println(thisv, carry)
+	thisv[2] = thisv[2] + 30*thisv[1]
+	thisv[1] = 0
+
+	thisv[3] = thisv[3] + 24*thisv[2]
+	thisv[2] = 0
+
+	thisv[4] = thisv[4] + 60*thisv[3]
+	thisv[3] = 0
+
+	thisv[5] = thisv[5] + 60*thisv[4]
+	thisv[4] = 0
+
+	carry := 0
+	carry, thisv[5] = ((thisv[5] + carry) / 60), ((thisv[5] + carry) % 60)
+	carry, thisv[4] = ((thisv[4] + carry) / 60), ((thisv[4] + carry) % 60)
+	carry, thisv[3] = ((thisv[3] + carry) / 24), ((thisv[3] + carry) % 24)
+
+	// Years need another treatment because 365 is not divisible by 30.
+	thisv[0], carry = ((thisv[2] + carry) / 365), ((thisv[2] + carry) % 365)
+	thisv[1], thisv[2] = (carry / 30), (carry % 30)
 	return
 }
 
