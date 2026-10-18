@@ -237,10 +237,10 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.AssertEQ(te0s.IsAfter(te1e), false)
 	test.AssertEQ(te0e.IsAfter(te1e), true)
 
-	t.Log(te2s.Add(te2e).Summary())
-	t.Log(te6s.Add(te2e).Summary())
-	t.Log(te2e.Add(te7e).Summary())
-	t.Log(ta1c.Add(ta1c).Summary())
+	test.AssertEQ(te2s.Add(te2e).Summary(), "1991-01-05 __:__:__.___")
+	test.AssertEQ(te6s.Add(te2e).Summary(), "????-03-04 04:__:__.___")
+	test.AssertEQ(te2e.Add(te7e).Summary(), "????-01-02 **:**:**.***")
+	test.AssertEQ(ta1c.Add(ta1c).Summary(), "????-??-08 ??:??:??.???")
 
 	t.Log("End test.")
 }
