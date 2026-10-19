@@ -199,11 +199,11 @@ func (this *Event) DiagnoseNonLocal() (warns warning.Warnings) {
 
 //-- interface IExportable[file.Event]
 
-func (this *Event) export() (ret file.Event, warn warning.Warnings) {
+func (this *Event) export() (ret file.Event, warns warning.Warnings) {
 	ret.ID = this.GetIntrinsicID()
 	
 	if this.localTitle != nil {
-		title = *this.localTitle
+		title := *this.localTitle
 		ret.Title = &title
 	}
 

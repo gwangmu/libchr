@@ -64,7 +64,7 @@ func (this Name) export() (ret file.Name, warn warning.Warnings) {
 	ret.First = this.First
 	ret.Middle = this.Middle
 	ret.Last = this.Last
-	ret.Attrs = convAttrsFileToChart(this.Attrs)
+	ret.Attrs = convAttrsChartToFile(this.Attrs)
 	return
 }
 
@@ -135,6 +135,10 @@ func (this Time) String() (ret string) {
 	} else {
 		stime = slices.DeleteFunc(stime, func (s string) bool { return len(s) > 0 && s[0:1] == "_" })
 		ret += strings.Join(stime, " ")
+	}
+
+	if this.timezone != nil {
+		ret += " (" + this.timezone.String() + ")"
 	}
 
 	return

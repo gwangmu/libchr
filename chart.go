@@ -122,9 +122,8 @@ func (this Chart) IsUnknown() bool {
 
 //-- struct Subject: interface IExportable[file.File]
 
-func (this *Chart) export() (ret file.File, warn warning.Warnings) {
+func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	var moreWarns warning.Warnings
-	warn = this.DiagnoseLocal()
 
 	ret.Filepath = this.Filepath
 	ret.Version = this.Version.Summary()
@@ -137,14 +136,14 @@ func (this *Chart) export() (ret file.File, warn warning.Warnings) {
 	for category, evs := range this.events {
 		for _, eobj := range evs {
 			if category != eobj.GetCategory() {
-				warn.Add("!!!INTERNAL WARN!!! @0@ isn't classified as the same category in the chart.", eobj)
+				warns.Add("!!!INTERNAL WARN!!! @0@ isn't classified as the same category in the chart.", eobj)
 			}
 
 			// Only export chart-local objects.
 			if ipobj, ok := eobj.parent.(*Import); ok && ipobj == this.importingObj {
 				var feobj file.Event
 				feobj, moreWarns = eobj.export()
-				warn.Concat(moreWarns)
+				warns.Concat(moreWarns)
 				ret.Event = append(ret.Event, feobj)
 			}
 		}
@@ -152,20 +151,20 @@ func (this *Chart) export() (ret file.File, warn warning.Warnings) {
 
 	for _, aobj := range this.annexs {
 		// Only export chart-local objects.
-		if ipobj, ok := eobj.parent.(*Import); ok && ipobj == this.importingObj {
+		if ipobj, ok := aobj.parent.(*Import); ok && ipobj == this.importingObj {
 			var faobj file.Annex
 			faobj, moreWarns = aobj.export()
-			warn.Concat(moreWarns)
+			warns.Concat(moreWarns)
 			ret.Annex = append(ret.Annex, faobj)
 		}
 	}
 
 	for _, iobj := range this.imports {
 		// Only export chart-local objects.
-		if ipobj, ok := eobj.parent.(*Import); ok && ipobj == this.importingObj {
+		if ipobj, ok := iobj.parent.(*Import); ok && ipobj == this.importingObj {
 			var fiobj file.Import
 			fiobj, moreWarns = iobj.export()
-			warn.Concat(moreWarns)
+			warns.Concat(moreWarns)
 			ret.Import = append(ret.Import, fiobj)
 		}
 	}
@@ -904,18 +903,22 @@ func (this *Subject) DiagnoseNonLocal() warning.Warnings {
 
 //-- struct Subject: interface IExportable[file.Subject]
 
-func (this *Subject) export() (ret file.Subject, warn warning.Warnings) {
-	warn = this.DiagnoseLocal()
+func (this *Subject) export() (ret file.Subject, warns warning.Warnings) {
+	var moreWarns warning.Warnings
+	warns = this.DiagnoseLocal()
 
-	ret.Name = this.Name.export()
+	ret.Name, moreWarns = this.Name.export()
+	warns.Concat(moreWarns)
 
 	if !this.StartDate.IsFloating() {
-		ft := this.StartDate.export()
+		ft, moreWarns := this.StartDate.export()
+		warns.Concat(moreWarns)
 		ret.StartDate = &ft
 	}
 
 	if !this.EndDate.IsFloating() {
-		ft := this.EndDate.export()
+		ft, moreWarns := this.EndDate.export()
+		warns.Concat(moreWarns)
 		ret.EndDate = &ft
 	}
 

@@ -25,7 +25,7 @@ func TestSingleImport_Import(t *testing.T) {
 
 	ieobj := chart.GetObjectByQualifiedID("i0/e0").(*Event)
 	test.AssertEQ(ieobj.GetTitle(), "Wherever")
-	test.AssertEQ(ieobj.GetStartDate().String(), "1991-03-29 (Attr0)")
+	test.AssertEQ(ieobj.GetStartDate().Summary(), "1991-03-29 __:__:__.___ (Attr0)")
 	test.AssertEQ(ieobj.GetCategory(), "Residence")
 	test.AssertEQ(chart.GetEventsInCategory("Residence")[0], ieobj)
 

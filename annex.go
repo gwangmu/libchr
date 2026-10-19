@@ -186,7 +186,7 @@ func (this *Annex) DiagnoseNonLocal() (warns warning.Warnings) {
 
 //-- interface IExportable[file.Annex]
 
-func (this *Annex) export() (ret file.Annex, warn warning.Warnings) {
+func (this *Annex) export() (ret file.Annex, warns warning.Warnings) {
 	// TODO
 	panic("Unimplemented")
 

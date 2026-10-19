@@ -151,15 +151,12 @@ func (this *Import) DiagnoseNonLocal() (warns warning.Warnings) {
 
 //-- interface IExportable[file.Import]
 
-func (this *Import) export() (ret file.Import, warn warning.Warnings) {
-	// TODO
-	panic("Unimplemented")
-
+func (this *Import) export() (ret file.Import, warns warning.Warnings) {
 	ret.ID = this.GetIntrinsicID()
 	ret.Link = this.link
 	
 	if this.localTitle != nil {
-		title = *this.localTitle
+		title := *this.localTitle
 		ret.Title = &title
 	}
 
@@ -195,7 +192,7 @@ func (this *Import) export() (ret file.Import, warn warning.Warnings) {
 			this.attrs["ExcludedCategory"] = []string{}
 		}
 	}
-	for _, cate := range this.mask.exclCates.Get() {
+	for _, cate := range this.mask.exclCates {
 		this.attrs["ExcludedCategory"] = append(this.attrs["ExcludedCategory"], cate)
 	}
 
