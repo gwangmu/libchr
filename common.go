@@ -806,6 +806,7 @@ func (this Time) Add(that Time) Time {
 	} else if this.IsAmount() && !that.IsAmount() {
 		return timeAddDateAmount(that, this)
 	} else if !this.IsAmount() && !that.IsAmount() {
+		// date + date: DISCOURAGED
 		that.usage = TUK_Amount
 		return timeAddDateAmount(this, that)
 	} else if this.IsAmount() && that.IsAmount() {
@@ -820,7 +821,8 @@ func (this Time) Sub(that Time) Time {
 	if !this.IsAmount() && that.IsAmount() {
 		return timeAddDateAmount(this, that.Negate())
 	} else if this.IsAmount() && !that.IsAmount() {
-		return timeAddDateAmount(that.Negate(), this)
+		// amount - date --> date - amount 
+		return timeAddDateAmount(that, this)
 	} else if !this.IsAmount() && !that.IsAmount() {
 		return timeSubDateDate(this, that)
 	} else if this.IsAmount() && that.IsAmount() {
@@ -831,6 +833,7 @@ func (this Time) Sub(that Time) Time {
 	}
 }
 
+// Only for amount kinds: returns the original if not.
 func (this Time) Negate() (ret Time) {
 	ret = this.Clone()
 
@@ -855,193 +858,6 @@ func (this Time) Negate() (ret Time) {
 		
 	return ret 
 }
-
-/*
-// Limitation 1: this method assumes Gregorian calendars.
-// Supporting non-Gregorian calendars is future work.
-// Limitation 2: the timezone of RHS is ignored. (i.e., UTC assumed)
-// Limitation 3: Adding infinity or adding to infinity result in infinity.
-// Adding infinite future to infinite past is undefined.
-// Hyperreal-style infinity sum is maybe useful, but it's also future work.
-// The usage of the end result will follow 'this'.
-func (this Time) Add(that Time) Time {
-	_, negate := that.Attrs["Negative"]
-
-	orgUsage := this.GetUsage()
-	that.SetUsage(TUK_General)
-	that.SetTimezone(nil)
-
-	infPastThat := false
-	infFutureThat := false
-	if !negate {
-		infPastThat = that.IsInfinitePast()
-		infFutureThat = that.IsInfiniteFuture()
-	} else {
-		infPastThat = that.IsInfiniteFuture()
-		infFutureThat = that.IsInfinitePast()
-	}
-
-	ret := CreateEmptyTime(TUK_General)
-
-	if this.IsFloating() || that.IsFloating() {
-		ret = UnknownTime
-		ret.SetUsage(this.GetUsage())
-	} else if this.IsInfinitePast() || infPastThat {
-		ret = InfinitePast
-		ret.SetUsage(this.GetUsage())
-	} else if this.IsInfiniteFuture() || infFutureThat {
-		ret = InfiniteFuture
-		ret.SetUsage(this.GetUsage())
-	} else {
-		ret.Attrs = this.Attrs
-		ret.timezone = this.timezone
-
-		thisv := this.getPseudoGregonianTimeValue()
-		thatv := that.getPseudoGregonianTimeValue()
-
-		if negate {
-			for i, _ := range thatv {
-				thatv[i] = -thatv[i]
-			}
-		}
-		
-		// Make go.time happy by adding one month if both are 0.
-		// (Same for days)
-		appeaseMonth := 0 
-		if thisv[1] == 0 && thatv[1] == 0 {
-			appeaseMonth = 1 
-		}
-
-		appeaseDay := 0 
-		if thisv[2] == 0 && thatv[2] == 0 {
-			appeaseDay = 1 
-		}
-
-		retd := time.Date(thisv[0], time.Month(thisv[1] + appeaseMonth), thisv[2] + appeaseDay, thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
-
-		// Add time portion.
-		timeref := time.Date(2026, time.Month(1), 1, 0, 0, 0, 0, this.GetTimezone())
-		timed := time.Date(2026, time.Month(1), 1, thatv[3], thatv[4], thatv[5], 0, this.GetTimezone())
-		dur := timed.Sub(timeref)
-		retd = retd.Add(dur)
-
-		// Add date portion.
-		retd = retd.AddDate(thatv[0], thatv[1], thatv[2])
-
-		// Migrate results.
-		ret.SetYear(retd.Year())
-		ret.SetMonth(int(retd.Month()))
-		ret.SetDay(retd.Day())
-		ret.SetHour(retd.Hour())
-		ret.SetMinute(retd.Minute())
-		ret.SetSecond(retd.Second())
-		
-		// Cancel go.time appeasing. 
-		if appeaseMonth > 0 {
-			ret.SetMonth(ret.GetMonth() - appeaseMonth)
-		}
-		if appeaseDay > 0 {
-			ret.SetDay(ret.GetDay() - appeaseDay)
-		}
-
-		//// DEBUG
-		//fmt.Println(retd)
-		//fmt.Println(ret.Summary())
-		//// DEBUG
-
-		retv := ret.getPseudoGregonianTimeValue()
-
-		// Unset unwanted fields. (two directions)
-		if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && ret.GetSecond() == thisv[5] {
-			ret.UnsetSecond()
-			if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && ret.GetMinute() == thisv[4] {
-				ret.UnsetMinute()
-				if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && ret.GetHour() == thisv[3] {
-					ret.UnsetHour()
-					if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && ret.GetDay() == thisv[2] {
-						ret.UnsetDay()
-						if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && ret.GetMonth() == thisv[1] {
-							ret.UnsetMonth()
-							if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && ret.GetYear() == thisv[0] {
-								ret.UnsetYear()
-							}
-						}
-					}
-				}
-			}
-		}
-
-		if isSpecialTimeValue(this.GetYear()) && isUnknownTimeValueOrZero(that.GetYear()) && retv[0] == thisv[0] {
-			ret.UnsetYear()
-			if isSpecialTimeValue(this.GetMonth()) && isUnknownTimeValueOrZero(that.GetMonth()) && retv[1] == thisv[1] {
-				ret.UnsetMonth()
-				if isSpecialTimeValue(this.GetDay()) && isUnknownTimeValueOrZero(that.GetDay()) && retv[2] == thisv[2] {
-					ret.UnsetDay()
-					if isSpecialTimeValue(this.GetHour()) && isUnknownTimeValueOrZero(that.GetHour()) && ret.GetHour() == thisv[3] {
-						ret.UnsetHour()
-						if isSpecialTimeValue(this.GetMinute()) && isUnknownTimeValueOrZero(that.GetMinute()) && ret.GetMinute() == thisv[4] {
-							ret.UnsetMinute()
-							if isSpecialTimeValue(this.GetSecond()) && isUnknownTimeValueOrZero(that.GetSecond()) && ret.GetSecond() == thisv[5] {
-								ret.UnsetSecond()
-							}
-						}
-					}
-				}
-			}
-		}
-
-		ret.usage = orgUsage
-	}	
-
-	//fmt.Printf("%s + %s = %s\n", this.String(), that.String(), ret.String())
-	return ret
-}
-
-func sumTimeValues(tv1 int, tv2 int, tc int, tmax int, negate bool) (ntc int, ntv int, tset bool) {
-	if tc != 0 || tv1 != TKValue_Unknown || tv2 != TKValue_Unknown {
-		ctv1 := tv1 
-		switch ctv1 {
-		case TKValue_Max:
-			ctv1 = tmax-1
-		case TKValue_Unknown:
-			fallthrough
-		case TKValue_Min:
-			ctv1 = 0
-		}
-
-		ctv2 := tv2
-		switch ctv2 {
-		case TKValue_Max:
-			ctv2 = tmax-1
-		case TKValue_Unknown:
-			fallthrough
-		case TKValue_Min:
-			ctv2 = 0
-		}
-
-		if negate {
-			ctv2 = -ctv2
-		}
-
-		ctvsum := ctv1 + ctv2 + tc
-		ntc, ntv = ctvsum / tmax, ctvsum % tmax 
-		for ntv < 0 {
-			ntc -= 1
-			ntv += tmax
-		}
-		//fmt.Printf("%d --> %d, %d --> %d, %d : %d, %d\n", tv1, ctv1, tv2, ctv2, tc, ntc, ntv)
-		if !(tv1 == TKValue_Max && ntv == tmax-1) && 
-			!((tv1 == TKValue_Min || tv1 == TKValue_Unknown) && ntv == 0) {
-			tset = true
-		}
-	}
-	return
-}
-
-func (this Time) Sub(that Time) Time {
-	return this.Add(that.Negate())
-}
-*/
 
 //-- struct NoteSnippet: method
 
@@ -1174,6 +990,36 @@ func CreateTimeFromTag(tagstr string) Time {
 
 func (this Time) Clone() (ret Time) {
 	ret = this
+
+	if this.year != nil {
+		v := *this.year
+		ret.year = &v
+	}
+
+	if this.month != nil {
+		v := *this.month
+		ret.month = &v
+	}
+
+	if this.day != nil {
+		v := *this.day
+		ret.day = &v
+	}
+
+	if this.hour != nil {
+		v := *this.hour
+		ret.hour = &v
+	}
+
+	if this.minute != nil {
+		v := *this.minute
+		ret.minute = &v
+	}
+
+	if this.second != nil {
+		v := *this.second
+		ret.second = &v
+	}
 	
 	ret.Attrs = map[string][]string{}
 	for ak, avs := range this.Attrs {
