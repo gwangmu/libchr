@@ -58,6 +58,16 @@ func (this Name) IsUnknown() bool {
 		len(this.Attrs) == 0
 }
 
+//-- struct Subject: interface IExportable[file.Name]
+
+func (this Name) export() (ret file.Name, warn warning.Warnings) {
+	ret.First = this.First
+	ret.Middle = this.Middle
+	ret.Last = this.Last
+	ret.Attrs = convAttrsFileToChart(this.Attrs)
+	return
+}
+
 //-- struct Name : method (creation)
 
 func createNameFromParsed(o file.Name) Name {
@@ -187,6 +197,51 @@ func (this Time) IsUnknown() bool {
 	return this.year == nil && this.month == nil && this.day == nil &&
 		this.hour == nil && this.minute == nil && this.second == nil &&
 		this.timezone == nil
+}
+
+//-- struct Subject: interface IExportable[file.Time]
+
+func (this Time) export() (ret file.Time, warn warning.Warnings) {
+	if this.year != nil {
+		v := *this.year
+		ret.Year = &v
+	}
+
+	if this.month != nil {
+		v := *this.month
+		ret.Month = &v
+	}
+
+	if this.day != nil {
+		v := *this.day
+		ret.Day = &v
+	}
+
+	if this.hour != nil {
+		v := *this.hour
+		ret.Hour = &v
+	}
+
+	if this.minute != nil {
+		v := *this.minute
+		ret.Minute = &v
+	}
+
+	if this.second != nil {
+		v := *this.second
+		ret.Second = &v
+	}
+
+	if this.timezone != nil {
+		tz := this.timezone.String()
+		ret.Timezone = &tz
+	}
+
+	// NOTE: this.usage is not exported.
+
+	ret.Attrs = convAttrsChartToFile(this.Attrs)
+
+	return
 }
 
 //-- struct Time: methods (getters and setters)

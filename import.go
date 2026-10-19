@@ -843,6 +843,7 @@ func (this *Import) reloadLink() (warns warning.Warnings) {
 	}
 
 	this.loadedChart = chart
+	chart.importingObj = this
 
 	return
 }

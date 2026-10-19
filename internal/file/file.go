@@ -23,6 +23,10 @@ type IDiagnosablePtr[T any] interface {
 	IDiagnosable
 }
 
+type IExportable[T IFileObject] interface {
+	export() (T, warning.Warnings)
+}
+
 //-- struct File
 
 type File struct {

@@ -13,7 +13,6 @@ import (
 
 type Chart struct {
 	Filepath string
-
 	Version Version
 	CalendarSystem string
 	NoteFormat string
@@ -25,7 +24,8 @@ type Chart struct {
 	annexs []*Annex
 	imports []*Import
 
-	embeddingEvent *Event	// Only if this chart embedded as a subchart. 
+	embeddingEvent *Event	// Only if this chart is embedded as a subchart. 
+	importingObj *Import	// Only if this chart is imported.
 }
 
 //-- interface IChart (package internal)
@@ -118,6 +118,63 @@ func (this Chart) Summary() (ret string) {
 
 func (this Chart) IsUnknown() bool {
 	return this.Subject.IsUnknown() && this.Filepath == ""
+}
+
+//-- struct Subject: interface IExportable[file.File]
+
+func (this *Chart) export() (ret file.File, warn warning.Warnings) {
+	panic("Unimplemented")
+
+	var moreWarns warning.Warnings
+	warn = this.DiagnoseLocal()
+
+	ret.Filepath = this.Filepath
+	ret.Version = this.Version.Summary()
+	ret.CalendarSystem = this.CalendarSystem
+	ret.NoteFormat = this.NoteFormat
+
+	ret.Subject, moreWarns = this.Subject.export()
+	warns.Concat(moreWarns)
+
+	for category, evs := range this.events {
+		for _, eobj := range evs {
+			if category != eobj.GetCategory() {
+				warn.Add("!!!INTERNAL WARN!!! @0@ isn't classified as the same category in the chart.", eobj)
+			}
+
+			// Only export chart-local objects.
+			if ipobj, ok := eobj.parent.(*Import); ok && ipobj == this.importingObj {
+				var feobj file.Event
+				feobj, moreWarns = eobj.export()
+				warn.Concat(moreWarns)
+				ret.Event = append(ret.Event, feobj)
+			}
+		}
+	}
+
+	for _, aobj := range this.annexs {
+		// Only export chart-local objects.
+		if ipobj, ok := eobj.parent.(*Import); ok && ipobj == this.importingObj {
+			var faobj file.Annex
+			faobj, moreWarns = aobj.export()
+			warn.Concat(moreWarns)
+			ret.Annex = append(ret.Annex, faobj)
+		}
+	}
+
+	for _, iobj := range this.imports {
+		// Only export chart-local objects.
+		if ipobj, ok := eobj.parent.(*Import); ok && ipobj == this.importingObj {
+			var fiobj file.Import
+			fiobj, moreWarns = iobj.export()
+			warn.Concat(moreWarns)
+			ret.Import = append(ret.Import, fiobj)
+		}
+	}
+
+	// NOTE: `this.embeddingEvent` is not exported.
+
+	return
 }
 
 //-- method (main object association)
@@ -844,6 +901,28 @@ func (this *Subject) DiagnoseLocal() (warns warning.Warnings) {
 
 func (this *Subject) DiagnoseNonLocal() warning.Warnings {
 	return warning.Warnings{}
+}
+
+//-- struct Subject: interface IExportable[file.Subject]
+
+func (this *Subject) export() (ret file.Subject, warn warning.Warnings) {
+	warn = this.DiagnoseLocal()
+
+	ret.Name = this.Name.export()
+
+	if !this.StartDate.IsFloating() {
+		ft := this.StartDate.export()
+		ret.StartDate = &ft
+	}
+
+	if !this.EndDate.IsFloating() {
+		ft := this.EndDate.export()
+		ret.EndDate = &ft
+	}
+
+	ret.Sex = this.Sex
+
+	return
 }
 
 //-- struct Subject: method (creation) 
