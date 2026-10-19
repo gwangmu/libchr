@@ -50,6 +50,33 @@ func (_ NE) String() string {
 	return "!="
 }
 
+type MultilineEQ struct {}
+func (_ MultilineEQ) Test(got any, want any) bool {
+	if sgot, ok := got.(string); ok {
+		if swant, ok := want.(string); ok {
+			gotlines := strings.Split(sgot, "\n")
+			wantlines := strings.Split(swant, "\n")
+			gotlines = slices.DeleteFunc(gotlines, func (s string) bool { return s == "" })
+			wantlines = slices.DeleteFunc(wantlines, func (s string) bool { return s == "" })
+
+			if len(gotlines) != len(wantlines) {
+				return false
+			} else {
+				for i, _ := range gotlines {
+					if gotlines[i] != wantlines[i] {
+						return false
+					}
+				}
+				return true
+			}
+		}
+	}
+	return false
+}
+func (_ MultilineEQ) String() string {
+	return "~="
+}
+
 type Contains struct {}
 func (_ Contains) Test(got any, want any) bool {
 	if sgot, ok := got.(string); ok {
@@ -146,6 +173,10 @@ func AssertEQ[T comparable](got T, want T) {
 
 func AssertNE[T comparable](got T, want T) {
 	Assert[NE](got, want)
+}
+
+func AssertMultilineEQ(got string, want string) {
+	Assert[MultilineEQ](got, want)
 }
 
 func AssertContains(got string, want string) {

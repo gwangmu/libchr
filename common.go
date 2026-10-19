@@ -1150,6 +1150,9 @@ func (this *Note) String() (ret string) {
 		if i == 0 && snippet.Time.IsUnknown() {
 			ret += snippet.Text + "\n"
 		} else {
+			if len(ret) > 0 {
+				ret += "\n"
+			}
 			ret += snippet.String() + "\n"
 		}
 	}

@@ -264,3 +264,44 @@ func TestTimeComparison_Common(t *testing.T) {
 
 	t.Log("End test.")
 }
+
+func TestExportNote_Common(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading 'notes.ltc'...")
+	file, _, err := file.LoadFromURI[file.File]("notes.ltc")
+	if err != nil {
+		t.Fatal(err)
+		return
+	}
+
+	t.Logf("Loading the note '%s'...", *file.Event[0].Title)
+	n0, w0 := CreateNoteFromString(file.Event[0].Note)
+	n1, w1 := CreateNoteFromString(file.Event[1].Note)
+	n2, w2 := CreateNoteFromString(file.Event[2].Note)
+	n3, w3 := CreateNoteFromString(file.Event[3].Note)
+	n4, w4 := CreateNoteFromString(file.Event[4].Note)
+	n5, w5 := CreateNoteFromString(file.Event[5].Note)
+	test.PrintAllWarnings(w0)
+	test.PrintAllWarnings(w1)
+	test.PrintAllWarnings(w2)
+	test.PrintAllWarnings(w3)
+	test.PrintAllWarnings(w4)
+	test.PrintAllWarnings(w5)
+
+	t.Log("Comparing to exports...")
+	ns0 := n0.String()
+	ns1 := n1.String()
+	ns2 := n2.String()
+	ns3 := n3.String()
+	ns4 := n4.String()
+	ns5 := n5.String()
+	test.AssertMultilineEQ(ns0, file.Event[0].Note)
+	test.AssertMultilineEQ(ns1, file.Event[1].Note)
+	t.Log("\n" + ns2)
+	t.Log("\n" + ns3)
+	test.AssertMultilineEQ(ns4, file.Event[4].Note)
+	t.Log("\n" + ns5)
+
+	t.Log("End test.")
+}
