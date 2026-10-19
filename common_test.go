@@ -244,23 +244,23 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.AssertEQ(te1s.Add(TimeAmount(0, 2, 3)).Summary(), "1991-06-01 01:__:__.___")
 
 	te7e.usage = TUK_Amount
-	test.AssertEQ(te2e.Add(te7e).Summary(), "????-01-03 ??:??:??.???")
-	test.AssertEQ(TimeAmount(0, 0, -10).Add(TimeAmount(0, 0, 40)).Summary(), "0000-01-00 ??:??:??.???")
-	test.AssertEQ(TimeAmount(0, 0, -10).Add(TimeAmount(0, 0, -52)).Summary(), "0000--2--2 ??:??:??.???")
-	test.AssertEQ(TimeAmount(0, 0, 359).Add(TimeAmount(0, 0, 2)).Summary(), "0000-12-01 ??:??:??.???")
-	test.AssertEQ(TimeAmount(0, 0, 359).Add(TimeAmount(0, 0, 5)).Summary(), "0000-12-04 ??:??:??.???")
-	test.AssertEQ(TimeAmount(0, 2, 299).Add(TimeAmount(0, 0, 6)).Summary(), "0001-00-00 ??:??:??.???")
+	test.AssertEQ(te2e.Add(te7e).String(), "1M 3d")
+	test.AssertEQ(TimeAmount(0, 0, -10).Add(TimeAmount(0, 0, 40)).String(), "1M")
+	test.AssertEQ(TimeAmount(0, 0, -10).Add(TimeAmount(0, 0, -52)).String(), "-2M -2d")
+	test.AssertEQ(TimeAmount(0, 0, 359).Add(TimeAmount(0, 0, 2)).String(), "12M 1d")
+	test.AssertEQ(TimeAmount(0, 0, 359).Add(TimeAmount(0, 0, 5)).String(), "12M 4d")
+	test.AssertEQ(TimeAmount(0, 2, 299).Add(TimeAmount(0, 0, 6)).String(), "1y")
 	test.AssertEQ(te1s.Add(TimeAmount(0, 2, 28).Negate()).Summary(), "1991-01-01 01:__:__.___")
 	test.AssertEQ(te1s.Add(TimeAmount(0, -3, 3)).Summary(), "1991-01-01 01:__:__.___")
 	test.AssertEQ(te1s.Add(TimeAmount(0, 0, 38).Add(TimeAmount(0, 0, 50)).Negate()).Summary(), "1991-01-01 01:__:__.___")
 
 	ta1c.usage = TUK_Amount
-	test.AssertEQ(ta1c.Add(ta1c).Summary(), "????-??-08 ??:??:??.???")
+	test.AssertEQ(ta1c.Add(ta1c).String(), "8d")
 
-	test.AssertEQ(te1e.Sub(te1s).Summary(), "????-??-?? 01:??:??.???")
-	t.Log(te0e.Sub(te0e).Summary())
-	t.Log(te0s.Sub(te1s).Summary())
-	t.Log(te0e.Sub(te0s).Summary())
+	test.AssertEQ(te1e.Sub(te1s).String(), "1h")
+	test.AssertEQ(te0e.Sub(te0e).String(), "0s")
+	test.AssertEQ(te0s.Sub(te1s).String(), "2m 3s")
+	test.AssertEQ(te0e.Sub(te0s).String(), "2h 0m 1s")
 
 	t.Log("End test.")
 }

@@ -117,20 +117,14 @@ func (this Time) String() (ret string) {
 		this.GetSecondString(),
 	}
 
-	sextra := []string{}
-	if this.timezone != nil {
-		sextra = append(sextra, this.timezone.String())
-	}
-	if len(this.Attrs) != 0 {
-		sextra = append(sextra, convAttrsChartToFile(this.Attrs)...)
-	}
-
-	ret += strings.Join(stime[0:3], "-")
-	if this.hour != nil || this.minute != nil || this.second != nil {
-		ret += " " + strings.Join(stime[3:6], ":")
-	}
-	if len(sextra) != 0 {
-		ret += " (" + strings.Join(sextra, ", ") + ")"
+	if !this.IsAmount() {
+		ret += strings.Join(stime[0:3], "-")
+		if this.hour != nil || this.minute != nil || this.second != nil {
+			ret += " " + strings.Join(stime[3:6], ":")
+		}
+	} else {
+		stime = slices.DeleteFunc(stime, func (s string) bool { return len(s) > 0 && s[0:1] == "_" })
+		ret += strings.Join(stime, " ")
 	}
 
 	return
@@ -158,24 +152,28 @@ func (this Time) Summary() (ret string) {
 		this.GetSecondString(),
 	}
 
+	if !this.IsAmount() {
+		ret += strings.Join(stime[0:3], "-")
+		ret += " " + strings.Join(stime[3:6], ":")
+
+		switch this.usage {
+		case TUK_Start:
+			ret += ".___"
+		case TUK_End:
+			ret += ".***"
+		default:
+			ret += ".???"
+		}
+	} else {
+		ret += strings.Join(stime, " ")
+	}
+
 	sextra := []string{}
 	if this.timezone != nil {
 		sextra = append(sextra, this.timezone.String())
 	}
 	if len(this.Attrs) != 0 {
 		sextra = append(sextra, convAttrsChartToFile(this.Attrs)...)
-	}
-
-	ret += strings.Join(stime[0:3], "-")
-	ret += " " + strings.Join(stime[3:6], ":")
-
-	switch this.usage {
-	case TUK_Start:
-		ret += ".___"
-	case TUK_End:
-		ret += ".***"
-	default:
-		ret += ".???"
 	}
 
 	if len(sextra) != 0 {
@@ -280,15 +278,25 @@ func (this Time) GetYear() int {
 
 func (this Time) GetYearString() string {
 	v := this.GetYear() 
-	switch v {
-	case TKValue_Max:
-		return "****"
-	case TKValue_Min:
-		return "____"
-	case TKValue_Unknown:
-		return "????"
-	default:
-		return fmt.Sprintf("%04d", v)
+
+	if !this.IsAmount() {
+		switch v {
+		case TKValue_Max:
+			return "****"
+		case TKValue_Min:
+			return "____"
+		case TKValue_Unknown:
+			return "????"
+		default:
+			return fmt.Sprintf("%04d", v)
+		}
+	} else {
+		switch v {
+		case TKValue_Unknown:
+			return "_y"
+		default:
+			return fmt.Sprintf("%dy", v)
+		}
 	}
 }
 
@@ -313,15 +321,25 @@ func (this Time) GetMonth() int {
 
 func (this Time) GetMonthString() string {
 	v := this.GetMonth() 
-	switch v {
-	case TKValue_Max:
-		return "**"
-	case TKValue_Min:
-		return "__"
-	case TKValue_Unknown:
-		return "??"
-	default:
-		return fmt.Sprintf("%02d", v)
+
+	if !this.IsAmount() {
+		switch v {
+		case TKValue_Max:
+			return "**"
+		case TKValue_Min:
+			return "__"
+		case TKValue_Unknown:
+			return "??"
+		default:
+			return fmt.Sprintf("%02d", v)
+		}
+	} else {
+		switch v {
+		case TKValue_Unknown:
+			return "_M"
+		default:
+			return fmt.Sprintf("%dM", v)
+		}
 	}
 }
 
@@ -346,15 +364,25 @@ func (this Time) GetDay() int {
 
 func (this Time) GetDayString() string {
 	v := this.GetDay() 
-	switch v {
-	case TKValue_Max:
-		return "**"
-	case TKValue_Min:
-		return "__"
-	case TKValue_Unknown:
-		return "??"
-	default:
-		return fmt.Sprintf("%02d", v)
+
+	if !this.IsAmount() {
+		switch v {
+		case TKValue_Max:
+			return "**"
+		case TKValue_Min:
+			return "__"
+		case TKValue_Unknown:
+			return "??"
+		default:
+			return fmt.Sprintf("%02d", v)
+		}
+	} else {
+		switch v {
+		case TKValue_Unknown:
+			return "_d"
+		default:
+			return fmt.Sprintf("%dd", v)
+		}
 	}
 }
 
@@ -379,15 +407,25 @@ func (this Time) GetHour() int {
 
 func (this Time) GetHourString() string {
 	v := this.GetHour()
-	switch v {
-	case TKValue_Max:
-		return "**"
-	case TKValue_Min:
-		return "__"
-	case TKValue_Unknown:
-		return "??"
-	default:
-		return fmt.Sprintf("%02d", v)
+
+	if !this.IsAmount() {
+		switch v {
+		case TKValue_Max:
+			return "**"
+		case TKValue_Min:
+			return "__"
+		case TKValue_Unknown:
+			return "??"
+		default:
+			return fmt.Sprintf("%02d", v)
+		}
+	} else {
+		switch v {
+		case TKValue_Unknown:
+			return "_h"
+		default:
+			return fmt.Sprintf("%dh", v)
+		}
 	}
 }
 
@@ -412,15 +450,25 @@ func (this Time) GetMinute() int {
 
 func (this Time) GetMinuteString() string {
 	v := this.GetMinute()
-	switch v {
-	case TKValue_Max:
-		return "**"
-	case TKValue_Min:
-		return "__"
-	case TKValue_Unknown:
-		return "??"
-	default:
-		return fmt.Sprintf("%02d", v)
+	
+	if !this.IsAmount() {
+		switch v {
+		case TKValue_Max:
+			return "**"
+		case TKValue_Min:
+			return "__"
+		case TKValue_Unknown:
+			return "??"
+		default:
+			return fmt.Sprintf("%02d", v)
+		}
+	} else {
+		switch v {
+		case TKValue_Unknown:
+			return "_m"
+		default:
+			return fmt.Sprintf("%dm", v)
+		}
 	}
 }
 
@@ -441,15 +489,25 @@ func (this Time) GetSecond() int {
 
 func (this Time) GetSecondString() string {
 	v := this.GetSecond()
-	switch v {
-	case TKValue_Max:
-		return "**"
-	case TKValue_Min:
-		return "__"
-	case TKValue_Unknown:
-		return "??"
-	default:
-		return fmt.Sprintf("%02d", v)
+
+	if !this.IsAmount() {
+		switch v {
+		case TKValue_Max:
+			return "**"
+		case TKValue_Min:
+			return "__"
+		case TKValue_Unknown:
+			return "??"
+		default:
+			return fmt.Sprintf("%02d", v)
+		}
+	} else {
+		switch v {
+		case TKValue_Unknown:
+			return "_s"
+		default:
+			return fmt.Sprintf("%ds", v)
+		}
 	}
 }
 
@@ -1474,6 +1532,13 @@ func timeAddAmountAmount(this Time, that Time) Time {
 	}
 
 	ret := this.Clone()
+	ret.UnsetYear()
+	ret.UnsetMonth()
+	ret.UnsetDay()
+	ret.UnsetHour()
+	ret.UnsetMinute()
+	ret.UnsetSecond()
+
 	thisv := this.getPseudoGregonianTimeValue()
 	thatv := that.getPseudoGregonianTimeValue()
 
@@ -1485,12 +1550,24 @@ func timeAddAmountAmount(this Time, that Time) Time {
 	regularlizeTimeAmount(thisv)
 
 	// Migrate results.
-	ret.SetYear(thisv[0])
-	ret.SetMonth(thisv[1])
-	ret.SetDay(thisv[2])
-	ret.SetHour(thisv[3])
-	ret.SetMinute(thisv[4])
-	ret.SetSecond(thisv[5])
+	if thisv[0] != 0 {
+		ret.SetYear(thisv[0])
+	}
+	if thisv[1] != 0 {
+		ret.SetMonth(thisv[1])
+	}
+	if thisv[2] != 0 {
+		ret.SetDay(thisv[2])
+	}
+	if thisv[3] != 0 {
+		ret.SetHour(thisv[3])
+	}
+	if thisv[4] != 0 {
+		ret.SetMinute(thisv[4])
+	}
+	if thisv[5] != 0 {
+		ret.SetSecond(thisv[5])
+	}
 
 	// Unset unknown fields.
 	unsetUnwantedTimeField(this, that, &ret)
