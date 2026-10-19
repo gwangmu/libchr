@@ -184,6 +184,13 @@ func (this *Annex) DiagnoseNonLocal() (warns warning.Warnings) {
 	return
 }
 
+//-- interface IExportable[file.Annex]
+
+func (this *Annex) export() (ret file.Annex, warn warning.Warnings) {
+	// TODO
+	panic("Unimplemented")
+}
+
 //-- method (getters)
 
 func (this *Annex) GetTitle() string {

@@ -149,6 +149,13 @@ func (this *Import) DiagnoseNonLocal() (warns warning.Warnings) {
 	return
 }
 
+//-- interface IExportable[file.Import]
+
+func (this *Import) export() (ret file.Import, warn warning.Warnings) {
+	// TODO
+	panic("Unimplemented")
+}
+
 //-- method (getters)
 
 func (this *Import) GetTitle() string {

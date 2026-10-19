@@ -123,8 +123,6 @@ func (this Chart) IsUnknown() bool {
 //-- struct Subject: interface IExportable[file.File]
 
 func (this *Chart) export() (ret file.File, warn warning.Warnings) {
-	panic("Unimplemented")
-
 	var moreWarns warning.Warnings
 	warn = this.DiagnoseLocal()
 
@@ -173,6 +171,7 @@ func (this *Chart) export() (ret file.File, warn warning.Warnings) {
 	}
 
 	// NOTE: `this.embeddingEvent` is not exported.
+	// NOTE: `this.importingObj` is not exported.
 
 	return
 }

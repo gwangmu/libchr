@@ -197,6 +197,13 @@ func (this *Event) DiagnoseNonLocal() (warns warning.Warnings) {
 	return
 }
 
+//-- interface IExportable[file.Event]
+
+func (this *Event) export() (ret file.Event, warn warning.Warnings) {
+	// TODO
+	panic("Unimplemented")
+}
+
 //-- method (getters)
 
 func (this *Event) GetTitle() string {
