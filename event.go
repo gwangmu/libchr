@@ -200,8 +200,51 @@ func (this *Event) DiagnoseNonLocal() (warns warning.Warnings) {
 //-- interface IExportable[file.Event]
 
 func (this *Event) export() (ret file.Event, warn warning.Warnings) {
-	// TODO
-	panic("Unimplemented")
+	ret.ID = this.GetIntrinsicID()
+	
+	if this.localTitle != nil {
+		title = *this.localTitle
+		ret.Title = &title
+	}
+
+	ret.Category = this.category
+
+	if this.chartEmbedLink != nil {
+		l := *this.chartEmbedLink
+		ret.EmbedChart = &l
+	}
+
+	if this.eventEmbedLink != nil {
+		l := *this.eventEmbedLink
+		ret.EmbedEvent = &l
+	}
+
+	if this.localStartDate != nil {
+		t, moreWarns := this.localStartDate.export()
+		warns.Concat(moreWarns)
+		ret.StartDate = &t
+	}
+
+	if this.localEndDate != nil {
+		t, moreWarns := this.localEndDate.export()
+		warns.Concat(moreWarns)
+		ret.EndDate = &t
+	}
+
+	ret.Note = this.Note.String()
+	ret.Attrs = convAttrsChartToFile(this.attrs)
+
+	// Convert links.
+	if len(this.ContinuedFrom.Get()) > 0 {
+		if _, ok := this.attrs["ContinuedFrom"]; !ok {
+			this.attrs["ContinuedFrom"] = []string{}
+		}
+	}
+	for _, eobj := range this.ContinuedFrom.Get() {
+		this.attrs["ContinuedFrom"] = append(this.attrs["ContinuedFrom"], eobj.GetRelQualifiedID(this.chart))
+	}
+
+	return
 }
 
 //-- method (getters)

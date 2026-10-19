@@ -189,6 +189,49 @@ func (this *Annex) DiagnoseNonLocal() (warns warning.Warnings) {
 func (this *Annex) export() (ret file.Annex, warn warning.Warnings) {
 	// TODO
 	panic("Unimplemented")
+
+	ret.ID = this.GetIntrinsicID()
+	ret.Title = this.title
+
+	if !this.createDate.IsFloating() {
+		t, moreWarns := this.createDate.export()
+		warns.Concat(moreWarns)
+		ret.CreateDate = &t
+	}
+
+	ret.Format = this.format
+	ret.Encoding = this.encoding
+
+	if this.IsIndirect() {
+		l := *this.indirLink
+		ret.Indirect = &l
+	} else {
+		ret.Data = this.encodedData
+	}
+
+	ret.Note = this.Note.String()
+	ret.Attrs = convAttrsChartToFile(this.attrs)
+
+	// Convert links.
+	if len(this.AttachTo.Get()) > 0 {
+		if _, ok := this.attrs["AttachTo"]; !ok {
+			this.attrs["AttachTo"] = []string{}
+		}
+	}
+	for _, obj := range this.AttachTo.Get() {
+		this.attrs["AttachTo"] = append(this.attrs["AttachTo"], obj.GetRelQualifiedID(this.chart))
+	}
+
+	if len(this.ExtraNoteOf.Get()) > 0 {
+		if _, ok := this.attrs["ExtraNoteOf"]; !ok {
+			this.attrs["ExtraNoteOf"] = []string{}
+		}
+	}
+	for _, obj := range this.ExtraNoteOf.Get() {
+		this.attrs["ExtraNoteOf"] = append(this.attrs["ExtraNoteOf"], obj.GetRelQualifiedID(this.chart))
+	}
+
+	return
 }
 
 //-- method (getters)

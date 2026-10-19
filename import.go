@@ -154,6 +154,52 @@ func (this *Import) DiagnoseNonLocal() (warns warning.Warnings) {
 func (this *Import) export() (ret file.Import, warn warning.Warnings) {
 	// TODO
 	panic("Unimplemented")
+
+	ret.ID = this.GetIntrinsicID()
+	ret.Link = this.link
+	
+	if this.localTitle != nil {
+		title = *this.localTitle
+		ret.Title = &title
+	}
+
+	if this.mask.startDate != nil {
+		t, moreWarns := this.mask.startDate.export()
+		warns.Concat(moreWarns)
+		ret.MaskStartDate = &t
+	}
+
+	if this.mask.endDate != nil {
+		t, moreWarns := this.mask.endDate.export()
+		warns.Concat(moreWarns)
+		ret.MaskEndDate = &t
+	}
+
+	if this.mask.importCates != nil {
+		sl := *this.mask.importCates
+		ret.MaskCategories = &sl
+	}
+
+	if this.offset != nil {
+		t, moreWarns := this.offset.export()
+		warns.Concat(moreWarns)
+		ret.Offset = &t
+	}
+
+	ret.Note = this.Note.String()
+	ret.Attrs = convAttrsChartToFile(this.attrs)
+
+	// Convert excluded categories.
+	if len(this.mask.exclCates) > 0 {
+		if _, ok := this.attrs["ExcludedCategory"]; !ok {
+			this.attrs["ExcludedCategory"] = []string{}
+		}
+	}
+	for _, cate := range this.mask.exclCates.Get() {
+		this.attrs["ExcludedCategory"] = append(this.attrs["ExcludedCategory"], cate)
+	}
+
+	return
 }
 
 //-- method (getters)
