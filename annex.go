@@ -187,9 +187,6 @@ func (this *Annex) DiagnoseNonLocal() (warns warning.Warnings) {
 //-- interface IExportable[file.Annex]
 
 func (this *Annex) export() (ret file.Annex, warns warning.Warnings) {
-	// TODO
-	panic("Unimplemented")
-
 	ret.ID = this.GetIntrinsicID()
 	ret.Title = this.title
 
@@ -245,11 +242,19 @@ func (this *Annex) GetCreateDate() Time {
 }
 
 func (this *Annex) GetFormat() string {
-	return this.format
+	if this.format == "" {
+		return "txt"
+	} else {
+		return this.format
+	}
 }
 
 func (this *Annex) GetEncoding() string {
-	return this.encoding
+	if this.encoding == "" {
+		return "none"
+	}else {
+		return this.encoding
+	}
 }
 
 func (this *Annex) GetRawData() ([]byte, error) {
@@ -262,7 +267,7 @@ func (this *Annex) GetRawData() ([]byte, error) {
 				this.isDecoded = true
 			}
 		} else {
-			if decoder, ok := coder.Decoders[this.encoding]; !ok {
+			if decoder, ok := coder.Decoders[this.GetEncoding()]; !ok {
 				return []byte{}, errors.New("No decoder for encoding '" + this.encoding + "'")
 			} else {
 				if rawData, err := decoder(this.encodedData); err != nil {
@@ -380,14 +385,6 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 	if o.Indirect != nil {
 		indirLink := *o.Indirect
 		annex.indirLink = &indirLink
-	}
-
-	if annex.format == "" {
-		annex.format = "txt"
-	}
-
-	if annex.encoding == "" {
-		annex.encoding = "none"
 	}
 	
 	// Diagnose and partially auto-correct.

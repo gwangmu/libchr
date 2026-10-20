@@ -299,7 +299,7 @@ func (this Annex) Equal(that Annex) bool {
 		this.Encoding == that.Encoding &&
 		this.Data == that.Data &&
 		((this.Indirect == nil && that.Indirect == nil) ||
-		 (*this.Indirect == *that.Indirect)) &&
+		 (this.Indirect != nil && that.Indirect != nil && *this.Indirect == *that.Indirect)) &&
 		this.Note == that.Note) {
 		return false
 	}

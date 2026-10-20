@@ -266,3 +266,54 @@ func TestAttachedAnnex_Annex(t *testing.T) {
 
 	t.Log("End test.")
 }
+
+func TestExport_Annex(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading annexs from 'single_annex.ltc'...")
+	fs, _, _ := file.LoadFromURI[file.File]("single_annex.ltc")
+
+	fsa := fs.Annex[0]
+	csa, _ := createAnnexFromParsed(fsa)
+	esa, _ := csa.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fsa.Equal(esa), true)
+
+	t.Logf("Loading annexs from 'indirect_annex.ltc'...")
+	fi, _, _ := file.LoadFromURI[file.File]("indirect_annex.ltc")
+
+	fia0 := fi.Annex[0]
+	cia0, _ := createAnnexFromParsed(fia0)
+	eia0, _ := cia0.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fia0.Equal(eia0), true)
+
+	t.Logf("Loading annexs from 'encoded_annex.ltc'...")
+	fe, _, _ := file.LoadFromURI[file.File]("encoded_annex.ltc")
+
+	fea0 := fe.Annex[0]
+	cea0, _ := createAnnexFromParsed(fea0)
+	eea0, _ := cea0.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fea0.Equal(eea0), true)
+
+	t.Logf("Loading annexs from 'attached_annex.ltc'...")
+	fa, _, _ := file.LoadFromURI[file.File]("attached_annex.ltc")
+
+	faa0 := fa.Annex[0]
+	caa0, _ := createAnnexFromParsed(faa0)
+	eaa0, _ := caa0.export()
+
+	faa1 := fa.Annex[1]
+	caa1, _ := createAnnexFromParsed(faa1)
+	eaa1, _ := caa1.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(faa0.Equal(eaa0), true)
+	test.AssertEQ(faa1.Equal(eaa1), true)
+
+	t.Log("End test.")
+}
