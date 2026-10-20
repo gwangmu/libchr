@@ -90,6 +90,19 @@ func (_ Contains) String() string {
 	return "⊇"
 }
 
+type NotContains struct {}
+func (_ NotContains) Test(got any, want any) bool {
+	if sgot, ok := got.(string); ok {
+		if swant, ok := want.(string); ok {
+			return !strings.Contains(sgot, swant)
+		}
+	}
+	return false
+}
+func (_ NotContains) String() string {
+	return "⊉"
+}
+
 type WarnContains struct {}
 func (_ WarnContains) Test(got any, want any) bool {
 	if wgot, ok := got.(warning.Warnings); ok {
@@ -141,8 +154,14 @@ func Assert[Pred IPredicate](got any, want any) {
 		fno = 0
 	}
 
+	var pred Pred
+	testres := pred.Test(got, want)
+
 	fcg := "#v"
-	if _, ok := got.(string); ok {
+	if sgot, ok := got.(string); ok {
+		if len(sgot) > 25 {
+			got = sgot[:15] + "[...]" + sgot[len(sgot)-5:]
+		}
 		fcg = "q"
 	} else if reflect.ValueOf(got).Kind() == reflect.Ptr {
 		fcg = "p"
@@ -151,7 +170,10 @@ func Assert[Pred IPredicate](got any, want any) {
 	}
 
 	fcw := "#v"
-	if _, ok := want.(string); ok {
+	if swant, ok := want.(string); ok {
+		if len(swant) > 25 {
+			want = swant[:15] + "[...]" + swant[len(swant)-5:]
+		}
 		fcw = "q"
 	} else if reflect.ValueOf(want).Kind() == reflect.Ptr {
 		fcw = "p"
@@ -159,8 +181,7 @@ func Assert[Pred IPredicate](got any, want any) {
 		fcw = "v"
 	}
 
-	var pred Pred
-	if !pred.Test(got, want) {
+	if !testres {
 		curT.Fatalf("Assertion failed: %"+fcg+" %s %"+fcw+" (%s:%d)", got, pred.String(), want, fname, fno)
 	} else {
 		curT.Logf("Assertion succeeded: %"+fcg+" %s %"+fcw+" (%s:%d)", got, pred.String(), want, fname, fno)
@@ -181,6 +202,10 @@ func AssertMultilineEQ(got string, want string) {
 
 func AssertContains(got string, want string) {
 	Assert[Contains](got, want)
+}
+
+func AssertNotContains(got string, want string) {
+	Assert[NotContains](got, want)
 }
 
 func AssertWarnContains(gotw warning.Warnings, want string) {

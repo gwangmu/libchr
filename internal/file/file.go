@@ -1,8 +1,9 @@
 package file
 
 import (
+	"fmt"
 	"regexp"
-	"strconv"
+	"slices"
 	"strings"
 
 	"github.com/gwangmu/libltc/warning"
@@ -365,7 +366,11 @@ type Time struct {
 //-- struct Time: interface IWarningObj
 
 func (this Time) Summary() (ret string) {
-	if this.IsUnknown() {
+	if slices.Contains(this.Attrs, "InfiniteFuture") {
+		return "an infinite future time"
+	} else if slices.Contains(this.Attrs, "InfinitePast") {
+		return "an infinite past time"
+	} else if this.IsUnknown() {
 		return "an unknown time"
 	} else {
 		ret = "the time"
@@ -373,32 +378,32 @@ func (this Time) Summary() (ret string) {
 
 	stime := []string{}
 	if this.Year != nil {
-		stime = append(stime, strconv.Itoa(*this.Year))
+		stime = append(stime, fmt.Sprintf("%04d", *this.Year))
 	} else {
 		stime = append(stime, "????")
 	}
 	if this.Month != nil {
-		stime = append(stime, strconv.Itoa(*this.Month))
+		stime = append(stime, fmt.Sprintf("%02d", *this.Month))
 	} else {
 		stime = append(stime, "??")
 	}
 	if this.Day != nil {
-		stime = append(stime, strconv.Itoa(*this.Day))
+		stime = append(stime, fmt.Sprintf("%02d", *this.Day))
 	} else {
 		stime = append(stime, "??")
 	}
 	if this.Hour != nil {
-		stime = append(stime, strconv.Itoa(*this.Hour))
+		stime = append(stime, fmt.Sprintf("%02d", *this.Hour))
 	} else {
 		stime = append(stime, "??")
 	} 
 	if this.Minute != nil {
-		stime = append(stime, strconv.Itoa(*this.Minute))
+		stime = append(stime, fmt.Sprintf("%02d", *this.Minute))
 	} else {
 		stime = append(stime, "??")
 	}
 	if this.Second != nil {
-		stime = append(stime, strconv.Itoa(*this.Second))
+		stime = append(stime, fmt.Sprintf("%02d", *this.Second))
 	} else {
 		stime = append(stime, "??")
 	}

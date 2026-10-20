@@ -55,3 +55,13 @@ CreateDate = { Day = 29 }
 ID = "a1"
 Title = "Ambiguous create date (2)"
 CreateDate = { Day = 4 }
+
+[[Annex]]
+ID = "a2"
+Title = "Infinite future create date"
+CreateDate = { Attrs = ["InfiniteFuture"] }
+
+[[Annex]]
+ID = "a3"
+Title = "Infinite past create date"
+CreateDate = { Attrs = ["InfinitePast"] }

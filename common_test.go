@@ -1,6 +1,7 @@
 package libltc 
 
 import (
+	"fmt"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -298,10 +299,63 @@ func TestExportNote_Common(t *testing.T) {
 	ns5 := n5.String()
 	test.AssertMultilineEQ(ns0, file.Event[0].Note)
 	test.AssertMultilineEQ(ns1, file.Event[1].Note)
-	t.Log("\n" + ns2)
-	t.Log("\n" + ns3)
+	test.AssertNotContains(ns2, "<!-- Edit: -->")
+	test.AssertContains(ns3, "<!-- Edit: 2026-09-?? -->")
+	test.AssertContains(ns3, "<!-- Edit: -->")
 	test.AssertMultilineEQ(ns4, file.Event[4].Note)
-	t.Log("\n" + ns5)
+	test.AssertContains(ns5, "<!-- Edit: 2026-09-01 (Asia/Seoul) -->")
+	test.AssertContains(ns5, "<!-- Edit: 2026-09-01 00:01:02 -->")
+
+	t.Log("End test.")
+}
+
+func TestExportTime_Common(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading 'times.ltc'...")
+	file, _, err := file.LoadFromURI[file.File]("times.ltc")
+	if err != nil {
+		t.Fatal(err)
+		return
+	}
+
+	t.Logf("Loading (and re-exporting) times...")
+	fte0s := *file.Event[0].StartDate
+	ete0s, _ := createTimeFromParsed(&fte0s, TUK_Start).export()
+	fte0e := *file.Event[0].EndDate
+	ete0e, _ := createTimeFromParsed(&fte0e, TUK_End).export()
+	fte1s := *file.Event[1].StartDate
+	ete1s, _ := createTimeFromParsed(&fte1s, TUK_Start).export()
+	fte1e := *file.Event[1].EndDate
+	ete1e, _ := createTimeFromParsed(&fte1e, TUK_End).export()
+	fte2s := *file.Event[2].StartDate
+	ete2s, _ := createTimeFromParsed(&fte2s, TUK_Start).export()
+	fte2e := *file.Event[2].EndDate
+	ete2e, _ := createTimeFromParsed(&fte2e, TUK_End).export()
+	fte3s := *file.Event[3].StartDate
+	ete3s, _ := createTimeFromParsed(&fte3s, TUK_Start).export()
+	fte4e := *file.Event[4].EndDate
+	ete4e, _ := createTimeFromParsed(&fte4e, TUK_End).export()
+	fta1c := *file.Annex[1].CreateDate
+	eta1c, _ := createTimeFromParsed(&fta1c, TUK_General).export()
+	fta2c := *file.Annex[2].CreateDate
+	fmt.Println(createTimeFromParsed(&fta2c, TUK_General).Summary())
+	eta2c, _ := createTimeFromParsed(&fta2c, TUK_General).export()
+	fta3c := *file.Annex[3].CreateDate
+	eta3c, _ := createTimeFromParsed(&fta3c, TUK_General).export()
+
+	t.Log("Comparing to exports...")
+	test.AssertEQ(ete0s.Summary(), fte0s.Summary()) 
+	test.AssertEQ(ete0e.Summary(), fte0e.Summary()) 
+	test.AssertEQ(ete1s.Summary(), fte1s.Summary()) 
+	test.AssertEQ(ete1e.Summary(), fte1e.Summary()) 
+	test.AssertEQ(ete2s.Summary(), fte2s.Summary()) 
+	test.AssertEQ(ete2e.Summary(), fte2e.Summary()) 
+	test.AssertEQ(ete3s.Summary(), fte3s.Summary()) 
+	test.AssertEQ(ete4e.Summary(), fte4e.Summary()) 
+	test.AssertEQ(eta1c.Summary(), fta1c.Summary()) 
+	test.AssertEQ(eta2c.Summary(), fta2c.Summary()) 
+	test.AssertEQ(eta3c.Summary(), fta3c.Summary()) 
 
 	t.Log("End test.")
 }
