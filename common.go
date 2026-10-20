@@ -1163,6 +1163,9 @@ func (this *Note) String() (ret string) {
 	if this.Title != "" {
 		ret = "<!-- Title: " + this.Title + " -->\n" + ret
 	}
+
+	// Remove whitespaces around the text.
+	ret = strings.TrimSpace(ret)
 	
 	return
 }

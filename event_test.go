@@ -1,7 +1,7 @@
 package libltc 
 
 import (
-	//"strings"
+	"fmt"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -352,6 +352,23 @@ func TestExport_Event(t *testing.T) {
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(fce0.Equal(ece0), true)
 	test.AssertEQ(fce1.Equal(ece1), true)
+
+	t.Logf("Loading events from 'linked_objs.ltc'...")
+	fl, _, _ := file.LoadFromURI[file.File]("linked_objs.ltc")
+
+	fle0 := fl.Event[0]
+	cle0, _ := createEventFromParsed(fle0)
+	ele0, _ := cle0.export()
+
+	fle1 := fl.Event[1]
+	cle1, _ := createEventFromParsed(fle1)
+	ele1, _ := cle1.export()
+
+	t.Logf("Investigating loaded event...")
+	fmt.Printf("%#v\n", fle0)
+	fmt.Printf("%#v\n", ele0)
+	test.AssertEQ(fle0.Equal(ele0), true)
+	test.AssertEQ(fle1.Equal(ele1), true)
 
 	t.Log("End test.")
 }
