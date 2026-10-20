@@ -159,8 +159,8 @@ func Assert[Pred IPredicate](got any, want any) {
 
 	fcg := "#v"
 	if sgot, ok := got.(string); ok {
-		if len(sgot) > 25 {
-			got = sgot[:15] + "[...]" + sgot[len(sgot)-5:]
+		if len(sgot) > 60 {
+			got = sgot[:50] + "[...]" + sgot[len(sgot)-5:]
 		}
 		fcg = "q"
 	} else if reflect.ValueOf(got).Kind() == reflect.Ptr {
@@ -171,8 +171,8 @@ func Assert[Pred IPredicate](got any, want any) {
 
 	fcw := "#v"
 	if swant, ok := want.(string); ok {
-		if len(swant) > 25 {
-			want = swant[:15] + "[...]" + swant[len(swant)-5:]
+		if len(swant) > 60 {
+			want = swant[:50] + "[...]" + swant[len(swant)-5:]
 		}
 		fcw = "q"
 	} else if reflect.ValueOf(want).Kind() == reflect.Ptr {

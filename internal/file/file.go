@@ -41,6 +41,42 @@ type File struct {
 	Import []Import			`toml:"Import,omitempty"`
 }
 
+func (this File) Equal(that File) bool {
+	if !(this.Filepath == that.Filepath &&
+		this.Version == that.Version &&
+		this.CalendarSystem == that.CalendarSystem &&
+		this.NoteFormat == that.NoteFormat &&
+		this.Subject.Equal(that.Subject)) {
+		return false
+	}
+
+	if len(this.Event) != len(that.Event) ||
+		len(this.Annex) != len(that.Annex) ||
+		len(this.Import) != len(that.Import) {
+		return false
+	}
+
+	for _, fobj := range this.Event {
+		if !slices.ContainsFunc(that.Event, func (o Event) bool { return o.Equal(fobj) }) {
+			return false
+		}
+	}
+
+	for _, fobj := range this.Annex {
+		if !slices.ContainsFunc(that.Annex, func (o Annex) bool { return o.Equal(fobj) }) {
+			return false
+		}
+	}
+
+	for _, fobj := range this.Import {
+		if !slices.ContainsFunc(that.Import, func (o Import) bool { return o.Equal(fobj) }) {
+			return false
+		}
+	}
+
+	return true
+}
+
 //-- struct File: interface IWarningObj
 
 func (this File) Summary() (ret string) {
@@ -93,6 +129,15 @@ type Subject struct {
 	Sex string			`toml:"Sex,omitempty"`
 }
 
+func (this Subject) Equal(that Subject) bool {
+	return this.Name.Equal(that.Name) &&
+		((this.StartDate == nil && that.StartDate == nil) ||
+		 (this.StartDate.Equal(*that.StartDate))) &&
+		((this.EndDate == nil && that.EndDate == nil) ||
+		 (this.EndDate.Equal(*that.EndDate))) &&
+		this.Sex == that.Sex
+}
+
 //-- struct Subject: interface IWarningObj
 
 func (this Subject) Summary() (ret string) {
@@ -133,6 +178,42 @@ type Event struct {
 	EndDate *Time		`toml:"EndDate,omitempty"`
 	Note string			`toml:"Note,omitempty"`
 	Attrs []string		`toml:"Attrs,omitempty"`
+}
+
+func (this Event) Equal(that Event) bool {
+	if !(this.ID == that.ID &&
+		((this.Title == nil && that.Title == nil) ||
+		 (*this.Title == *that.Title)) &&
+		this.Category == that.Category &&
+		((this.EmbedChart == nil && that.EmbedChart == nil) ||
+		 (*this.EmbedChart == *that.EmbedChart)) &&
+		((this.EmbedEvent == nil && that.EmbedEvent == nil) ||
+		 (*this.EmbedEvent == *that.EmbedEvent)) &&
+		((this.StartDate == nil && that.StartDate == nil) ||
+		 (this.StartDate != nil && that.StartDate != nil && this.StartDate.Equal(*that.StartDate))) &&
+		((this.EndDate == nil && that.EndDate == nil) ||
+		 (this.EndDate != nil && that.EndDate != nil && this.EndDate.Equal(*that.EndDate))) &&
+		this.Note == that.Note) {
+		return false
+	}
+
+	if len(this.Attrs) != len(that.Attrs) {
+		return false
+	}
+
+	for _, attr := range this.Attrs {
+		attr = strings.TrimSpace(attr)
+		attr = strings.TrimSuffix(attr, ":")
+		if !slices.ContainsFunc(that.Attrs, func (a2 string) bool { 
+				a2 = strings.TrimSpace(a2)
+				a2 = strings.TrimSuffix(a2, ":")
+				return attr == a2
+			}) {
+			return false
+		}
+	}
+
+	return true
 }
 
 //-- struct Event: interface IWarningObj
@@ -209,6 +290,39 @@ type Annex struct {
 	Attrs []string 			`toml:"Attrs,omitempty"`
 }
 
+func (this Annex) Equal(that Annex) bool {
+	if !(this.ID == that.ID &&
+		this.Title == that.Title &&
+		((this.CreateDate == nil && that.CreateDate == nil) ||
+		 (this.CreateDate != nil && that.CreateDate != nil && this.CreateDate.Equal(*that.CreateDate))) &&
+		this.Format == that.Format &&
+		this.Encoding == that.Encoding &&
+		this.Data == that.Data &&
+		((this.Indirect == nil && that.Indirect == nil) ||
+		 (*this.Indirect == *that.Indirect)) &&
+		this.Note == that.Note) {
+		return false
+	}
+
+	if len(this.Attrs) != len(that.Attrs) {
+		return false
+	}
+
+	for _, attr := range this.Attrs {
+		attr = strings.TrimSpace(attr)
+		attr = strings.TrimSuffix(attr, ":")
+		if !slices.ContainsFunc(that.Attrs, func (a2 string) bool { 
+				a2 = strings.TrimSpace(a2)
+				a2 = strings.TrimSuffix(a2, ":")
+				return attr == a2
+			}) {
+			return false
+		}
+	}
+
+	return true
+}
+
 //-- struct Annex: interface IWarningObj
 
 func (this Annex) Summary() (ret string) {
@@ -265,6 +379,57 @@ type Import struct {
 	Attrs []string				`toml:"Attrs,omitempty"`
 }
 
+func (this Import) Equal(that Import) bool {
+	if !(this.ID == that.ID &&
+		this.Link == that.Link &&
+		((this.Title == nil && that.Title == nil) ||
+		 (*this.Title == *that.Title)) &&
+		((this.MaskStartDate == nil && that.MaskStartDate == nil) ||
+		 (this.MaskStartDate != nil && that.MaskStartDate != nil && this.MaskStartDate.Equal(*that.MaskStartDate))) &&
+		((this.MaskEndDate == nil && that.MaskEndDate == nil) ||
+		 (this.MaskEndDate != nil && that.MaskEndDate != nil && this.MaskEndDate.Equal(*that.MaskEndDate))) &&
+		((this.Offset == nil && that.Offset == nil) ||
+		 (this.Offset != nil && that.Offset != nil && this.Offset.Equal(*that.Offset))) &&
+		this.Note == that.Note) {
+		return false
+	}
+
+	if (this.MaskCategories == nil && that.MaskCategories != nil) ||
+		(this.MaskCategories != nil && that.MaskCategories == nil) {
+		return false
+	}
+
+	if this.MaskCategories != nil {
+		if len(*this.MaskCategories) != len(*that.MaskCategories) {
+			return false
+		}
+
+		for _, c := range *this.MaskCategories {
+			if !slices.Contains(*that.MaskCategories, c) {
+				return false
+			}
+		}
+	}
+
+	if len(this.Attrs) != len(that.Attrs) {
+		return false
+	}
+
+	for _, attr := range this.Attrs {
+		attr = strings.TrimSpace(attr)
+		attr = strings.TrimSuffix(attr, ":")
+		if !slices.ContainsFunc(that.Attrs, func (a2 string) bool { 
+				a2 = strings.TrimSpace(a2)
+				a2 = strings.TrimSuffix(a2, ":")
+				return attr == a2
+			}) {
+			return false
+		}
+	}
+
+	return true
+}
+
 //-- struct Import: interface IWarningObj
 
 func (this Import) Summary() (ret string) {
@@ -314,6 +479,28 @@ type Name struct {
 	Attrs []string 			`toml:"Attrs,omitempty"`
 }
 
+func (this Name) Equal(that Name) bool {
+	if !(this.First == that.First &&
+		this.Middle == that.Middle &&
+		this.Last == that.Last) {
+		return false
+	}
+
+	for _, attr := range this.Attrs {
+		attr = strings.TrimSpace(attr)
+		attr = strings.TrimSuffix(attr, ":")
+		if !slices.ContainsFunc(that.Attrs, func (a2 string) bool { 
+				a2 = strings.TrimSpace(a2)
+				a2 = strings.TrimSuffix(a2, ":")
+				return attr == a2
+			}) {
+			return false
+		}
+	}
+
+	return true
+}
+
 //-- struct Name: interface IWarningObj
 
 func (this Name) Summary() string {
@@ -361,6 +548,39 @@ type Time struct {
 	Second *int				`toml:"Second,omitempty"`
 	Timezone *string		`toml:"Timezone,omitempty"`
 	Attrs []string 			`toml:"Attrs,omitempty"`
+}
+
+func (this Time) Equal(that Time) bool {
+	if !(((this.Year == nil && that.Year == nil) ||
+		 *this.Year == *that.Year) &&
+		((this.Month == nil && that.Month == nil) ||
+		 *this.Month == *that.Month) &&
+		((this.Day == nil && that.Day == nil) ||
+		 *this.Day == *that.Day) &&
+		((this.Hour == nil && that.Hour == nil) ||
+		 *this.Hour == *that.Hour) &&
+		((this.Minute == nil && that.Minute == nil) ||
+		 *this.Minute == *that.Minute) &&
+		((this.Second == nil && that.Second == nil) ||
+		 *this.Second == *that.Second) &&
+		((this.Timezone == nil && that.Timezone == nil) ||
+		 *this.Timezone == *that.Timezone)) {
+		return false
+	}
+
+	for _, attr := range this.Attrs {
+		attr = strings.TrimSpace(attr)
+		attr = strings.TrimSuffix(attr, ":")
+		if !slices.ContainsFunc(that.Attrs, func (a2 string) bool { 
+				a2 = strings.TrimSpace(a2)
+				a2 = strings.TrimSuffix(a2, ":")
+				return attr == a2
+			}) {
+			return false
+		}
+	}
+
+	return true
 }
 
 //-- struct Time: interface IWarningObj

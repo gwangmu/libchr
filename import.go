@@ -160,13 +160,13 @@ func (this *Import) export() (ret file.Import, warns warning.Warnings) {
 		ret.Title = &title
 	}
 
-	if this.mask.startDate != nil {
+	if this.mask.startDate != nil && this.mask.startDate.IsInfinitePast() {
 		t, moreWarns := this.mask.startDate.export()
 		warns.Concat(moreWarns)
 		ret.MaskStartDate = &t
 	}
 
-	if this.mask.endDate != nil {
+	if this.mask.endDate != nil && this.mask.endDate.IsInfiniteFuture() {
 		t, moreWarns := this.mask.endDate.export()
 		warns.Concat(moreWarns)
 		ret.MaskEndDate = &t

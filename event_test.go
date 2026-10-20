@@ -1,6 +1,7 @@
 package libltc 
 
 import (
+	//"strings"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -320,6 +321,39 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.AssertWarnContains(w16, "inverted")
 	test.AssertEQ(e16.GetStartDate().String(), "(-inf)")
 	test.AssertEQ(e16.GetEndDate().String(), "1991-**-**")
+
+	t.Log("End test.")
+}
+
+func TestExport_Event(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading events from 'single_event.ltc'...")
+	fs, _, _ := file.LoadFromURI[file.File]("single_event.ltc")
+
+	fse := fs.Event[0]
+	cse, _ := createEventFromParsed(fse)
+	ese, _ := cse.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fse.Summary(), ese.Summary())
+
+	t.Logf("Loading events from 'cont_events.ltc'...")
+	fc, _, _ := file.LoadFromURI[file.File]("cont_events.ltc")
+
+	fce0 := fc.Event[0]
+	cce0, _ := createEventFromParsed(fce0)
+	ece0, _ := cce0.export()
+
+	fce1 := fc.Event[1]
+	cce1, _ := createEventFromParsed(fce1)
+	ece1, _ := cce1.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fce0.Equal(ece0), true)
+	t.Logf("%#v\n", fce1)
+	t.Logf("%#v\n", ece1)
+	test.AssertEQ(fce1.Equal(ece1), true)
 
 	t.Log("End test.")
 }

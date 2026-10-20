@@ -219,13 +219,13 @@ func (this *Event) export() (ret file.Event, warns warning.Warnings) {
 		ret.EmbedEvent = &l
 	}
 
-	if this.localStartDate != nil {
+	if this.localStartDate != nil && !this.localStartDate.IsInfinitePast() {
 		t, moreWarns := this.localStartDate.export()
 		warns.Concat(moreWarns)
 		ret.StartDate = &t
 	}
 
-	if this.localEndDate != nil {
+	if this.localEndDate != nil && !this.localEndDate.IsInfiniteFuture() {
 		t, moreWarns := this.localEndDate.export()
 		warns.Concat(moreWarns)
 		ret.EndDate = &t

@@ -1,7 +1,6 @@
 package libltc 
 
 import (
-	"fmt"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -339,7 +338,6 @@ func TestExportTime_Common(t *testing.T) {
 	fta1c := *file.Annex[1].CreateDate
 	eta1c, _ := createTimeFromParsed(&fta1c, TUK_General).export()
 	fta2c := *file.Annex[2].CreateDate
-	fmt.Println(createTimeFromParsed(&fta2c, TUK_General).Summary())
 	eta2c, _ := createTimeFromParsed(&fta2c, TUK_General).export()
 	fta3c := *file.Annex[3].CreateDate
 	eta3c, _ := createTimeFromParsed(&fta3c, TUK_General).export()
