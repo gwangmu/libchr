@@ -351,8 +351,6 @@ func TestExport_Event(t *testing.T) {
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(fce0.Equal(ece0), true)
-	t.Logf("%#v\n", fce1)
-	t.Logf("%#v\n", ece1)
 	test.AssertEQ(fce1.Equal(ece1), true)
 
 	t.Log("End test.")
