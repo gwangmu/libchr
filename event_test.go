@@ -1,7 +1,6 @@
 package libltc 
 
 import (
-	"fmt"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -336,7 +335,7 @@ func TestExport_Event(t *testing.T) {
 	ese, _ := cse.export()
 
 	t.Logf("Investigating loaded event...")
-	test.AssertEQ(fse.Summary(), ese.Summary())
+	test.AssertEQ(fse.Equal(ese), true)
 
 	t.Logf("Loading events from 'cont_events.ltc'...")
 	fc, _, _ := file.LoadFromURI[file.File]("cont_events.ltc")
@@ -365,10 +364,43 @@ func TestExport_Event(t *testing.T) {
 	ele1, _ := cle1.export()
 
 	t.Logf("Investigating loaded event...")
-	fmt.Printf("%#v\n", fle0)
-	fmt.Printf("%#v\n", ele0)
 	test.AssertEQ(fle0.Equal(ele0), true)
 	test.AssertEQ(fle1.Equal(ele1), true)
+
+	t.Logf("Loading events from 'event_embedding_event.ltc'...")
+	fee, _, _:= file.LoadFromURI[file.File]("event_embedding_event.ltc")
+
+	feee3 := fee.Event[3]
+	ceee3, _ := createEventFromParsed(feee3)
+	eeee3, _ := ceee3.export()
+
+	feee4 := fee.Event[4]
+	ceee4, _ := createEventFromParsed(feee4)
+	eeee4, _ := ceee4.export()
+
+	feee5 := fee.Event[5]
+	ceee5, _ := createEventFromParsed(feee5)
+	eeee5, _ := ceee5.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(feee3.Equal(eeee3), true)
+	test.AssertEQ(feee4.Equal(eeee4), true)
+	test.AssertEQ(feee5.Equal(eeee5), true)
+
+	t.Logf("Loading events from 'subchart_embed_simple.ltc'...")
+	fce, _, _:= file.LoadFromURI[file.File]("subchart_embed_simple.ltc")
+
+	fcee2 := fce.Event[2]
+	ccee2, _ := createEventFromParsed(fcee2)
+	ecee2, _ := ccee2.export()
+
+	fcee3 := fce.Event[3]
+	ccee3, _ := createEventFromParsed(fcee3)
+	ecee3, _ := ccee3.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fcee2.Equal(ecee2), true)
+	test.AssertEQ(fcee3.Equal(ecee3), true)
 
 	t.Log("End test.")
 }
