@@ -658,3 +658,21 @@ func (this Time) IsUnknown() bool {
 func (this *Time) Diagnose() warning.Warnings {
 	return warning.Warnings{}
 }
+
+//// TEST
+type InlineTableDummyWrapper[T any] struct {
+	Wrap [][]T 	`toml:"InlineTableDummyWrapper"`
+}
+
+func CreateITWrapper[T any](obj T) InlineTableDummyWrapper[T] {
+	ret := InlineTableDummyWrapper[T]{}
+	ret.Wrap = [][]T{ []T{ obj } }
+	return ret
+}
+
+func UnwrapITWrapperString(s string) string {
+	s = strings.TrimPrefix(s, "[[") 
+	s = strings.TrimSuffix(s, "]]") 
+	return s
+}
+//// TEST

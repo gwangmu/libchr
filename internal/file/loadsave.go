@@ -1,6 +1,7 @@
 package file
 
 import (
+	"unsafe"
 	"bytes"
 	"errors"
 	"io"
@@ -218,13 +219,57 @@ func SaveToString[T IFileObject, U IDiagnosablePtr[T]](fobj U) (string, warning.
 	warns.Concat(moreWarns)
 
 	out := new(bytes.Buffer)
-	err := toml.NewEncoder(out).Encode(fobj)
-	if err != nil {
-		warns.Add("cannot encode TOML format.")
-		return "", warns, err
+	enc := toml.NewEncoder(out)
+	enc.Indent = ""
+	var outs string
+
+	// TODO: implement "fobj.GetTOMLString() --> string" for each file obj.
+	// TODO: call and return it.
+	// TODO: it's ultra-hokey, but this is the strategy to partially make use of
+	// 'BurntSushi/toml' without re-implementing a whole TOML writer:
+	//  - for struct-based common objects (i.e., name and time), wrap it with 
+	// three arrays, decode it, and remove '[[[' and ']]]' from the result 
+	// string. (As of writing this, 'BurntSushi/toml' only inlines a table if
+	// it's embedded in a list. The "three array" part is to minimize screw-ups
+	// while removing some characters artificially.)
+	//  - for other common objects, return as it is.
+	//  - for struct-based major objects, create a map to a string value,
+	// get the result string recursively, wrap it with "@@@!!!" and "!!!@@@",
+	// add it to the map, decode it, and remove "\"@@@!!!" and "!!!@@@\"".
+	//  - for a chart object, just assemble strings.
+
+	if true {
+		fsobj := (*Subject)(unsafe.Pointer(fobj))
+		type SubjectOut struct {
+			Name [][][]Name			`toml:"Name"`
+			StartDate [][][]*Time	`toml:"StartDate"`
+			EndDate [][][]*Time		`toml:"EndDate,omitempty"`
+			Sex string			`toml:"Sex,omitempty"`
+		}
+		fsobjo := SubjectOut{
+			Name: [][][]Name{ [][]Name{ []Name{ fsobj.Name } } },
+			StartDate: [][][]*Time{ [][]*Time{ []*Time{ fsobj.StartDate } } },
+			EndDate: [][][]*Time{},
+			Sex: fsobj.Sex,
+		}
+		err := enc.Encode(fsobjo)
+		if err != nil {
+			warns.Add("cannot encode TOML format.")
+			return "", warns, err
+		}
+		outs = out.String()
+		outs = strings.Replace(outs, "[[[", "", -1)
+		outs = strings.Replace(outs, "]]]", "", -1)
+	} else {
+		err := enc.Encode(fobj)
+		if err != nil {
+			warns.Add("cannot encode TOML format.")
+			return "", warns, err
+		}
+		outs = out.String()
 	}
 
-	return out.String(), warns, nil
+	return outs, warns, nil
 }
 
 // For now, saving non-file to URI is unsupported.
