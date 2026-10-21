@@ -18,7 +18,7 @@ type IMajor interface {
 	GetChart() *Chart
 	setChart(c *Chart)
 
-	getmNumberID() mNumberID 
+	getNumberID() mNumberID 
 	setNumberID(nid mNumberID)
 
 	getUnresRelQualID() string
@@ -125,7 +125,7 @@ func (this *MajorCommon) setChart(c *Chart) {
 	this.chart = c
 }
 
-func (this *MajorCommon) getmNumberID() mNumberID {
+func (this *MajorCommon) getNumberID() mNumberID {
 	return this.numID
 }
 

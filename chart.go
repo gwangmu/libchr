@@ -206,10 +206,10 @@ func (this *Chart) getNextNumberID(kind MajorKind) mNumberID {
 	// FIXME: error out if 'maxNumID' == UINT_MAX - 1. Unlikely, but still.
 	var maxNumID mNumberID = 0
 	for _, mainobj := range mainobjArr {
-		if mainobj.getmNumberID() == mNID_Invalid {
+		if mainobj.getNumberID() == mNID_Invalid {
 			continue
 		}
-		maxNumID = max(maxNumID, mainobj.getmNumberID())
+		maxNumID = max(maxNumID, mainobj.getNumberID())
 	}
 	if maxNumID == mNID_Max {
 		panic("Cannot get new number ID.")
@@ -426,7 +426,7 @@ func (this *Chart) AddObject(obj IMajor) error {
 
 		// Associate 'obj' to this chart.
 		obj.setChart(this)
-		if obj.getmNumberID() == mNID_Unassigned {
+		if obj.getNumberID() == mNID_Unassigned {
 			nnid := this.getNextNumberID(objKind)
 			obj.setNumberID(nnid)
 		}
@@ -448,7 +448,7 @@ func (this *Chart) AddObject(obj IMajor) error {
 
 		// Associate 'obj' to this chart.
 		obj.setChart(this)
-		if obj.getmNumberID() == mNID_Unassigned {
+		if obj.getNumberID() == mNID_Unassigned {
 			nnid := this.getNextNumberID(objKind)
 			obj.setNumberID(nnid)
 		}
@@ -469,7 +469,7 @@ func (this *Chart) AddObject(obj IMajor) error {
 
 		// Associate 'obj' to this chart.
 		obj.setChart(this)
-		if obj.getmNumberID() == mNID_Unassigned {
+		if obj.getNumberID() == mNID_Unassigned {
 			nnid := this.getNextNumberID(objKind)
 			obj.setNumberID(nnid)
 		}
