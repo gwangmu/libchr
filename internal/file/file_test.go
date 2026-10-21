@@ -219,3 +219,75 @@ func TestReadFile_File(t *testing.T) {
 	t.Log("End test.")
 }
 
+func TestSave_File(t *testing.T) {
+	test.Initialize(t, "../../assets")
+
+	{
+		t.Logf("Loading 'single_event.ltc'...")
+		fse, _, _ := LoadFromURI[File]("single_event.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+
+		SaveToURI("out/single_event.ltc", fse)
+	}
+	{
+		t.Logf("Loading 'single_annex.ltc'...")
+		fse, _, _ := LoadFromURI[File]("single_annex.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+
+		SaveToURI("out/single_annex.ltc", fse)
+	}
+	{
+		t.Logf("Loading 'single_import.ltc'...")
+		fse, _, _ := LoadFromURI[File]("single_import.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+
+		SaveToURI("out/single_import.ltc", fse)
+	}
+	{
+		t.Logf("Loading 'linked_objs_2.ltc'...")
+		fse, _, _ := LoadFromURI[File]("linked_objs_2.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+
+		SaveToURI("out/linked_objs_2.ltc", fse)
+	}
+	{
+		t.Logf("Loading 'times.ltc'...")
+		fse, _, _ := LoadFromURI[File]("times.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+
+		SaveToURI("out/times.ltc", fse)
+	}
+	{
+		t.Logf("Loading 'notes.ltc'...")
+		fse, _, _ := LoadFromURI[File]("notes.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+
+		SaveToURI("out/notes.ltc", fse)
+	}
+
+	t.Log("End test.")
+}
