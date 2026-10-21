@@ -10,7 +10,7 @@ func TestSingleEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'single_event.ltc'...")
-	file, wf, err := file.LoadFromURI[file.File]("single_event.ltc")
+	file, wf, err := file.LoadFileFromURI("single_event.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -46,7 +46,7 @@ func TestContinuedEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'cont_events.ltc'...")
-	file, wf, err := file.LoadFromURI[file.File]("cont_events.ltc")
+	file, wf, err := file.LoadFileFromURI("cont_events.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -124,7 +124,7 @@ func TestEventEmbeddingEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'event_embedding_event.ltc'...")
-	file, wf, err := file.LoadFromURI[file.File]("event_embedding_event.ltc")
+	file, wf, err := file.LoadFileFromURI("event_embedding_event.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -164,7 +164,7 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'broken_event.ltc'...")
-	file, wf, err := file.LoadFromURI[file.File]("broken_event.ltc")
+	file, wf, err := file.LoadFileFromURI("broken_event.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -328,7 +328,7 @@ func TestExport_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading events from 'single_event.ltc'...")
-	fs, _, _ := file.LoadFromURI[file.File]("single_event.ltc")
+	fs, _, _ := file.LoadFileFromURI("single_event.ltc")
 
 	fse := fs.Event[0]
 	cse, _ := createEventFromParsed(fse)
@@ -338,7 +338,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(fse.Equal(ese), true)
 
 	t.Logf("Loading events from 'cont_events.ltc'...")
-	fc, _, _ := file.LoadFromURI[file.File]("cont_events.ltc")
+	fc, _, _ := file.LoadFileFromURI("cont_events.ltc")
 
 	fce0 := fc.Event[0]
 	cce0, _ := createEventFromParsed(fce0)
@@ -353,7 +353,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(fce1.Equal(ece1), true)
 
 	t.Logf("Loading events from 'linked_objs.ltc'...")
-	fl, _, _ := file.LoadFromURI[file.File]("linked_objs.ltc")
+	fl, _, _ := file.LoadFileFromURI("linked_objs.ltc")
 
 	fle0 := fl.Event[0]
 	cle0, _ := createEventFromParsed(fle0)
@@ -368,7 +368,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(fle1.Equal(ele1), true)
 
 	t.Logf("Loading events from 'event_embedding_event.ltc'...")
-	fee, _, _:= file.LoadFromURI[file.File]("event_embedding_event.ltc")
+	fee, _, _:= file.LoadFileFromURI("event_embedding_event.ltc")
 
 	feee3 := fee.Event[3]
 	ceee3, _ := createEventFromParsed(feee3)
@@ -388,7 +388,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(feee5.Equal(eeee5), true)
 
 	t.Logf("Loading events from 'subchart_embed_simple.ltc'...")
-	fce, _, _:= file.LoadFromURI[file.File]("subchart_embed_simple.ltc")
+	fce, _, _:= file.LoadFileFromURI("subchart_embed_simple.ltc")
 
 	fcee2 := fce.Event[2]
 	ccee2, _ := createEventFromParsed(fcee2)

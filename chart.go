@@ -681,7 +681,7 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 
 func CreateChart(uri string) (*Chart, warning.Warnings) {
 	// Parse LTC file in TOML format.
-	ltcf, warns, err := file.LoadFromURI[file.File](uri)
+	ltcf, warns, err := file.LoadFileFromURI(uri)
 	if err != nil {
 		return CreateEmptyChart(), warns
 	}

@@ -35,7 +35,8 @@ type IExportable[T IFileObjectTypes] interface {
 //-- struct File
 
 type File struct {
-	Filepath string
+	Filepath string		// LTC file (zip archive)
+	//StageDir string 	// Staging directory (pre-archiving)
 	Header Header
 	Subject Subject
 	Event []Event
@@ -121,6 +122,8 @@ func (this *File) Diagnose() warning.Warnings {
 }
 
 func (this File) getTOMLString() string {
+	// You shouldn't use it, but I'll just leave it here for future ref.
+
 	r := []string{}
 
 	r = append(r, strings.Split(this.Header.getTOMLString(), "\n")...)

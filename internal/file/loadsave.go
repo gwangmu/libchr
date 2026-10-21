@@ -6,12 +6,13 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"archive/zip"
 	"net/http"
 
-	"github.com/BurntSushi/toml"
 	"github.com/gwangmu/libltc/warning"
 )
 
+/*
 func LoadFromString[T IFileObjectTypes, U IFileObjectPtr[T]](ltcstr string) (U, warning.Warnings, error) {
 	var out U = new(T)
 	warns := warning.Warnings{}
@@ -209,6 +210,17 @@ func LoadFromURI[T IFileObjectTypes, U IFileObjectPtr[T]](uri string) (U, warnin
 		return ret, warns, err
 	}
 }
+*/
+
+func LoadFileFromURI(uri string) (*File, warning.Warnings) {
+	// TODO
+	panic("Unimplemented")
+}
+
+func LoadEventFromURI(uri string) (*Event, warning.Warnings) {
+	// TODO
+	panic("Unimplemented")
+}
 
 // Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
 // without re-implementing a whole TOML writer:
@@ -230,6 +242,7 @@ func LoadFromURI[T IFileObjectTypes, U IFileObjectPtr[T]](uri string) (U, warnin
 // lazy to place a feature request and also object-oriented (object:
 // the first LTC editor reference implementation).
 
+/*
 func SaveToString(fobj IFileObject) (string, warning.Warnings, error) {
 	warns := warning.Warnings{}
 
@@ -262,4 +275,10 @@ func SaveToURI(uri string, fobj IFileObject) (warning.Warnings, error) {
 	}
 
 	return warns, err
+}
+*/
+
+func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
+	// TODO
+	panic("Unimplemented")
 }
