@@ -717,7 +717,7 @@ func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
 
 	moreWarnsS, err := file.SaveToURI(filepath, &fobj)
 	warns.Concat(moreWarnsS)
-	if err != nil {
+	if err == nil {
 		this.Filepath = filepath
 	} else {
 		warns.Add("file not saved.")

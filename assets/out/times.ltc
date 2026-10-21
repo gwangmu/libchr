@@ -5,10 +5,25 @@ Name = {}
 StartDate = {}
 
 [[Event]]
-ID = "e0"
-Title = "Well-specified dates"
-StartDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "UTC", }
-EndDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "CET", }
+ID = "e7"
+Title = "Ambiguous end date"
+EndDate = {Day = 29, }
+
+[[Event]]
+ID = "e3"
+Title = "Unknown start date"
+EndDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, }
+
+[[Event]]
+ID = "e2"
+Title = "Ambiguous dates"
+StartDate = {Day = 4, }
+EndDate = {Year = 1991, }
+
+[[Event]]
+ID = "e6"
+Title = "Ambiguous start date"
+StartDate = {Month = 3, Hour = 4, }
 
 [[Event]]
 ID = "e1"
@@ -17,43 +32,26 @@ StartDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, }
 EndDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, }
 
 [[Event]]
-ID = "e2"
-Title = "Ambiguous dates"
-StartDate = {Year = 1991, }
-EndDate = {Day = 4, }
-
-[[Event]]
-ID = "e3"
-Title = "Unknown start date"
-StartDate = {}
-EndDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, }
-
-[[Event]]
 ID = "e4"
 Title = "Unknown end date"
 StartDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, }
-EndDate = {}
+
+[[Event]]
+ID = "e0"
+Title = "Well-specified dates"
+StartDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "UTC", }
+EndDate = {Year = 1991, Month = 3, Day = 29, Hour = 1, Minute = 2, Second = 3, Timezone = "CET", }
 
 [[Event]]
 ID = "e5"
 Title = "Non-Gregorian dates (by value)"
-StartDate = {Year = 1991, Month = 13, Day = 40, }
-EndDate = {Year = 1991, Month = 12, Day = 10, }
-
-[[Event]]
-ID = "e6"
-Title = "Ambiguous start date"
-StartDate = {Month = 3, Hour = 4, }
-
-[[Event]]
-ID = "e7"
-Title = "Ambiguous end date"
-EndDate = {Day = 29, }
+StartDate = {Year = 1991, Month = 12, Day = 10, }
+EndDate = {Year = 1991, Month = 13, Day = 40, }
 
 [[Annex]]
-ID = "a0"
-Title = "Ambiguous create date"
-CreateDate = {Day = 29, }
+ID = "a3"
+Title = "Infinite past create date"
+CreateDate = {Attrs = ["InfinitePast"]}
 
 [[Annex]]
 ID = "a1"
@@ -61,11 +59,11 @@ Title = "Ambiguous create date (2)"
 CreateDate = {Day = 4, }
 
 [[Annex]]
+ID = "a0"
+Title = "Ambiguous create date"
+CreateDate = {Day = 29, }
+
+[[Annex]]
 ID = "a2"
 Title = "Infinite future create date"
 CreateDate = {Attrs = ["InfiniteFuture"]}
-
-[[Annex]]
-ID = "a3"
-Title = "Infinite past create date"
-CreateDate = {Attrs = ["InfinitePast"]}

@@ -600,3 +600,58 @@ func TestExport_Chart(t *testing.T) {
 
 	t.Log("End test.")
 }
+
+func TestSave_Chart(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	{
+		t.Logf("Loading and saving 'single_event.ltc'...")
+		cse, wse1 := CreateChart("single_event.ltc")
+		wse2 := cse.SaveAt("out/single_event.ltc")
+
+		test.PrintAllWarnings(wse1)
+		test.PrintAllWarnings(wse2)
+	}
+	{
+		t.Logf("Loading and saving 'single_annex.ltc'...")
+		cse, wse1 := CreateChart("single_annex.ltc")
+		wse2 := cse.SaveAt("out/single_annex.ltc")
+
+		test.PrintAllWarnings(wse1)
+		test.PrintAllWarnings(wse2)
+	}
+	{
+		t.Logf("Loading and saving 'single_import.ltc'...")
+		cse, wse1 := CreateChart("single_import.ltc")
+		wse2 := cse.SaveAt("out/single_import.ltc")
+
+		test.PrintAllWarnings(wse1)
+		test.PrintAllWarnings(wse2)
+	}
+	{
+		t.Logf("Loading and saving 'linked_objs_2.ltc'...")
+		cse, wse1 := CreateChart("linked_objs_2.ltc")
+		wse2 := cse.SaveAt("out/linked_objs_2.ltc")
+
+		test.PrintAllWarnings(wse1)
+		test.PrintAllWarnings(wse2)
+	}
+	{
+		t.Logf("Loading and saving 'times.ltc'...")
+		cse, wse1 := CreateChart("times.ltc")
+		wse2 := cse.SaveAt("out/times.ltc")
+
+		test.PrintAllWarnings(wse1)
+		test.PrintAllWarnings(wse2)
+	}
+	{
+		t.Logf("Loading and saving 'notes.ltc'...")
+		cse, wse1 := CreateChart("notes.ltc")
+		wse2 := cse.SaveAt("out/notes.ltc")
+
+		test.PrintAllWarnings(wse1)
+		test.PrintAllWarnings(wse2)
+	}
+
+	t.Log("End test.")
+}

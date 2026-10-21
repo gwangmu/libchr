@@ -31,8 +31,8 @@ ccc
 ID = "e2"
 Title = "Note starting with an unknown time tag"
 Note = """
-<!-- Edit: -->
 aaa
+
 <!-- Edit: 2026-09-02 11:22:33 (UTC) -->
 bbb
 ccc
@@ -43,25 +43,32 @@ ID = "e3"
 Title = "Note starting with incomplete time tags"
 Note = """
 aaa
+
 <!-- Edit: 2026-09-02 11:22:33 (UTC) -->
 bbb
 ccc
-<!-- Edit: 2026-09-02 11:22 -->
+
+<!-- Edit: 2026-09-02 11:22:00 -->
 ddd
 eee
+
 <!-- Edit: 2026-09-02 (UTC) -->
 fff
 ggg
+
 <!-- Edit: 2026-09-02 -->
 hhh
 iii
-<!-- Edit: 2026-09 -->
+
+<!-- Edit: 2026-09-?? -->
 jjj
 kkk
-<!-- Edit: 2026-09 fecked:up:time -->
+
+<!-- Edit: 2026-09-?? -->
 lll
 mmm
-<!-- Edit: fecked up date (UTC) -->
+
+<!-- Edit: -->
 nnn
 ooo
 """
@@ -88,7 +95,8 @@ aaa
 
 <!-- Edit: 2026-09-01 (Asia/Seoul) -->
 aaa
-<!-- Edit: 2026-09-01 00:01:02 (MysteriousTZ) -->
+
+<!-- Edit: 2026-09-01 00:01:02 -->
 bbb
 ccc
 """
