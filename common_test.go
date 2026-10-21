@@ -361,13 +361,33 @@ func TestExportTime_Common(t *testing.T) {
 func TestSaveSubject_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'single_event.ltc'...")
-	fse, _, _ := file.LoadFromURI[file.File]("single_event.ltc")
+	{
+		t.Logf("Loading 'single_event.ltc'...")
+		fse, _, _ := file.LoadFromURI[file.File]("single_event.ltc")
 
-	t.Logf("Saving...")
-	sses, wses, _ := file.SaveToString(fse)
-	test.PrintAllWarnings(wses)
-	t.Log(sses)
+		t.Logf("Saving...")
+		sses, wses, _ := file.SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+	}
+	{
+		t.Logf("Loading 'single_annex.ltc'...")
+		fse, _, _ := file.LoadFromURI[file.File]("single_annex.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := file.SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+	}
+	{
+		t.Logf("Loading 'single_import.ltc'...")
+		fse, _, _ := file.LoadFromURI[file.File]("single_import.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := file.SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+	}
 
 	t.Log("End test.")
 }

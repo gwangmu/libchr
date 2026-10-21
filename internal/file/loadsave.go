@@ -210,92 +210,14 @@ func LoadFromURI[T IFileObjectTypes, U IFileObjectPtr[T]](uri string) (U, warnin
 	}
 }
 
-/*
-func SaveToString[T IFileObject, U IFileObjectPtr[T]](fobj U) (string, warning.Warnings, error) {
-	warns := warning.Warnings{}
-
-	moreWarns := fobj.Diagnose()
-	warns.Concat(moreWarns)
-
-	out := new(bytes.Buffer)
-	enc := toml.NewEncoder(out)
-	enc.Indent = ""
-	var outs string
-
-	if true {
-		fsobj := (*Subject)(unsafe.Pointer(fobj))
-		type SubjectOut struct {
-			Name [][][]Name			`toml:"Name"`
-			StartDate [][][]*Time	`toml:"StartDate"`
-			EndDate [][][]*Time		`toml:"EndDate,omitempty"`
-			Sex string			`toml:"Sex,omitempty"`
-		}
-		fsobjo := SubjectOut{
-			Name: [][][]Name{ [][]Name{ []Name{ fsobj.Name } } },
-			StartDate: [][][]*Time{ [][]*Time{ []*Time{ fsobj.StartDate } } },
-			EndDate: [][][]*Time{},
-			Sex: fsobj.Sex,
-		}
-		err := enc.Encode(fsobjo)
-		if err != nil {
-			warns.Add("cannot encode TOML format.")
-			return "", warns, err
-		}
-		outs = out.String()
-		outs = strings.Replace(outs, "[[[", "", -1)
-		outs = strings.Replace(outs, "]]]", "", -1)
-	} else {
-		err := enc.Encode(fobj)
-		if err != nil {
-			warns.Add("cannot encode TOML format.")
-			return "", warns, err
-		}
-		outs = out.String()
-	}
-
-	return outs, warns, nil
-}
-
-// For now, saving non-file to URI is unsupported.
-func SaveToURI[T interface{File}, U IFileObjectPtr[T]](uri string, fobj U) (warning.Warnings, error) {
-	ltcstr, warns, err := SaveToString[T, U](fobj)
-	if err != nil {
-		warns.Add("unsaved due to errors.")
-		return warns, err
-	}
-
-	protRe := regexp.MustCompile(`^https?://`)
-	if protRe.MatchString(uri) {
-		// TODO: probably an online resource. upload TOML string.
-		// TODO: send requests after '?'
-		warns.Add("saving to an online URI is not supported yet.")
-		return warns, errors.New("attempted to save to an online URI")
-	} else {
-		err = os.WriteFile(uri, []byte(ltcstr), 0600)
-		if err != nil {
-			warns.Add("cannot write to a local file at '" + uri + "'.")
-			return warns, err
-		}
-	}
-
-	return warns, err
-}
-*/
-
-// TODO: implement "fobj.GetTOMLString() --> string" for each file obj.
-// TODO: call and return it.
 // Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
 // without re-implementing a whole TOML writer:
 //  - for struct-based common objects (i.e., name and time), wrap it with 
-// three arrays, decode it, and remove '[[[' and ']]]' from the result 
+// a dummy struct with an array, decode it, and remove the dummy part of the 
 // string. (As of writing this, 'BurntSushi/toml' only inlines a table if
-// it's embedded in a list. The "three array" part is to minimize screw-ups
-// while removing some characters artificially.)
+// it's embedded in a list.)
 //  - for other common objects, return as it is.
-//  - for struct-based major objects, create a map to a string value,
-// get the result string recursively, wrap it with "@@@!!!" and "!!!@@@",
-// add it to the map, decode it, and remove "\"@@@!!!" and "!!!@@@\"".
-//  - for a chart object, just assemble strings.
+//  - otherwise, just assemble strings.
 // Why do I use this convoluted measure? For two primary reasons:
 //  1) It'll save some typing, for sure. Maybe a week-long labor can be
 //     reduced to an hour-long one.
