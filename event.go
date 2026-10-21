@@ -231,7 +231,7 @@ func (this *Event) export() (ret file.Event, warns warning.Warnings) {
 		ret.EndDate = &t
 	}
 
-	ret.Note = this.Note.String()
+	ret.Note = file.Note(this.Note.String())
 	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	// Convert links.

@@ -1,30 +1,34 @@
 package file
 
 import (
+	"bytes"
 	"fmt"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/BurntSushi/toml"
 	"github.com/gwangmu/libltc/warning"
 )
 
 type wse = warning.SummaryElement
 
-type IFileObject interface {
+type IFileObjectTypes interface {
 	File | Subject | Event | Annex | Import | Name | Time
 }
 
-type IDiagnosable interface {
+type IFileObject interface {
 	Diagnose() warning.Warnings
+	getTOMLString() string
 }
 
-type IDiagnosablePtr[T any] interface {
+type IFileObjectPtr[T any] interface {
 	*T
-	IDiagnosable
+	IFileObject
 }
 
-type IExportable[T IFileObject] interface {
+type IExportable[T IFileObjectTypes] interface {
 	export() (T, warning.Warnings)
 }
 
@@ -93,7 +97,7 @@ func (this File) IsUnknown() bool {
 	return this.Filepath == "" && this.Subject.IsUnknown()
 }
 
-//-- struct File: interface IDiagnosable
+//-- struct File: interface IFileObject
 
 func (this *File) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
@@ -118,6 +122,34 @@ func (this *File) Diagnose() warning.Warnings {
 	// NOTE: check duplicate ID --> chart side
 
 	return warns
+}
+
+func (this File) getTOMLString() string {
+	r := []string{}
+
+	r = append(r, fmt.Sprintf("%s = \"%s\"", "FormatVersion", this.Version))
+	r = append(r, fmt.Sprintf("%s = \"%s\"", "CalendarSystem", this.CalendarSystem))
+	r = append(r, fmt.Sprintf("%s = \"%s\"", "NoteFormat", this.NoteFormat))
+
+	r = append(r, "", "[Subject]")
+	r = append(r, strings.Split(this.Subject.getTOMLString(), "\n")...)
+
+	for _, obj := range this.Event {
+		r = append(r, "", "[[Event]]")
+		r = append(r, strings.Split(obj.getTOMLString(), "\n")...)
+	}
+
+	for _, obj := range this.Annex {
+		r = append(r, "", "[[Annex]]")
+		r = append(r, strings.Split(obj.getTOMLString(), "\n")...)
+	}
+
+	for _, obj := range this.Import {
+		r = append(r, "", "[[Import]]")
+		r = append(r, strings.Split(obj.getTOMLString(), "\n")...)
+	}
+
+	return strings.Join(r, "\n")
 }
 
 //-- struct Subject
@@ -160,24 +192,46 @@ func (this Subject) IsUnknown() bool {
 		this.EndDate != nil && this.EndDate.IsUnknown()
 }
 
-//-- struct Subject: interface IDiagnosable
+//-- struct Subject: interface IFileObject
 
 func (this *Subject) Diagnose() warning.Warnings {
 	return warning.Warnings{}
+}
+
+func (this Subject) getTOMLString() string {
+	r := []string{}
+
+	r = append(r, fmt.Sprintf("%s = %s", "Name", this.Name.getTOMLString()))
+
+	if this.StartDate != nil {
+		r = append(r, fmt.Sprintf("%s = %s", "StartDate", this.StartDate.getTOMLString()))
+	} else {
+		r = append(r, fmt.Sprintf("%s = %s", "StartDate", "{}"))
+	}
+
+	if this.EndDate != nil {
+		r = append(r, fmt.Sprintf("%s = %s", "EndDate", this.EndDate.getTOMLString()))
+	}
+
+	if this.Sex != "" {
+		r = append(r, fmt.Sprintf("%s = \"%s\"", "Sex", this.Sex))
+	}
+
+	return strings.Join(r, "\n")
 }
 
 //-- struct Event
 
 type Event struct {
 	ID string			`toml:"ID"`
-	Title *string		`toml:"Title"`
+	Title *string		`toml:"Title,omitempty"`
 	Category string		`toml:"Category,omitempty"`
 	EmbedChart *string 	`toml:"EmbedChart,omitempty"`
 	EmbedEvent *string 	`toml:"EmbedEvent,omitempty"`
 	StartDate *Time		`toml:"StartDate,omitempty"`
 	EndDate *Time		`toml:"EndDate,omitempty"`
-	Note string			`toml:"Note,omitempty"`
-	Attrs []string		`toml:"Attrs,omitempty"`
+	Note Note 			`toml:"Note,omitempty"`
+	Attrs AttrList 		`toml:"Attrs,omitempty"`
 }
 
 func (this Event) Equal(that Event) bool {
@@ -255,7 +309,7 @@ func (this Event) IsUnknown() bool {
 		(this.EndDate == nil || this.EndDate.IsUnknown())
 }
 
-//-- struct Event: interface IDiagnosable
+//-- struct Event: interface IFileObject
 
 func (this *Event) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
@@ -276,18 +330,34 @@ func (this *Event) Diagnose() warning.Warnings {
 	return warns
 }
 
+func (this Event) getTOMLString() string {
+	r := []string{}
+
+	addTOMLLine(&r, "ID", this.ID, false)
+	addTOMLLine(&r, "Title", this.Title, true)
+	addTOMLLine(&r, "Category", this.Category, true)
+	addTOMLLine(&r, "EmbedChart", this.EmbedChart, true)
+	addTOMLLine(&r, "EmbedEvent", this.EmbedEvent, true)
+	addTOMLLine(&r, "StartDate", this.StartDate, true)
+	addTOMLLine(&r, "EndDate", this.EndDate, true)
+	addTOMLLine(&r, "Attrs", this.Attrs, true)
+	addTOMLLine(&r, "Note", this.Note, true)
+
+	return strings.Join(r, "\n")
+}
+
 //-- struct Annex
 
 type Annex struct {
-	ID string 				`toml:"ID"`
-	Title string 			`toml:"Title,omitempty"`
-	CreateDate *Time		`toml:"CreateDate,omitempty"`
-	Format string 			`toml:"Format,omitempty"`
-	Encoding string 		`toml:"Encoding,omitempty"`
-	Data string 			`toml:"Data,omitempty"`
-	Indirect *string 		`toml:"Indirect,omitempty"`
-	Note string				`toml:"Note,omitempty"`
-	Attrs []string 			`toml:"Attrs,omitempty"`
+	ID string 			`toml:"ID"`
+	Title string 		`toml:"Title,omitempty"`
+	CreateDate *Time	`toml:"CreateDate,omitempty"`
+	Format string 		`toml:"Format,omitempty"`
+	Encoding string 	`toml:"Encoding,omitempty"`
+	Data string 		`toml:"Data,omitempty"`
+	Indirect *string 	`toml:"Indirect,omitempty"`
+	Note Note 			`toml:"Note,omitempty"`
+	Attrs AttrList 		`toml:"Attrs,omitempty"`
 }
 
 func (this Annex) Equal(that Annex) bool {
@@ -350,7 +420,7 @@ func (this Annex) IsUnknown() bool {
 	return this.ID == "" && this.Format == ""
 }
 
-//-- struct Annex: interface IDiagnosable
+//-- struct Annex: interface IFileObject
 
 func (this *Annex) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
@@ -365,6 +435,11 @@ func (this *Annex) Diagnose() warning.Warnings {
 	return warns
 }
 
+func (this Annex) getTOMLString() string {
+	// TODO: unimplemented
+	return ""
+}
+
 //-- struct Import
 
 type Import struct {
@@ -375,8 +450,8 @@ type Import struct {
 	MaskEndDate *Time			`toml:"MaskEndDate,omitempty"`
 	MaskCategories *[]string	`toml:"MaskCategories,omitempty"`
 	Offset *Time				`toml:"Offset,omitempty"`
-	Note string					`toml:"Note,omitempty"`
-	Attrs []string				`toml:"Attrs,omitempty"`
+	Note Note 					`toml:"Note,omitempty"`
+	Attrs AttrList 				`toml:"Attrs,omitempty"`
 }
 
 func (this Import) Equal(that Import) bool {
@@ -457,7 +532,7 @@ func (this Import) IsUnknown() bool {
 			this.MaskEndDate == nil && this.Offset == nil
 }
 
-//-- struct Import: interface IDiagnosable
+//-- struct Import: interface IFileObject
 
 func (this *Import) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
@@ -470,13 +545,18 @@ func (this *Import) Diagnose() warning.Warnings {
 	return warns
 }
 
+func (this Import) getTOMLString() string {
+	// TODO: unimplemented
+	return ""
+}
+
 //-- struct Name
 
 type Name struct {
-	First string			`toml:"First"`
-	Middle string			`toml:"Middle,omitempty"`
-	Last string				`toml:"Last,omitempty"`
-	Attrs []string 			`toml:"Attrs,omitempty"`
+	First string		`toml:"First"`
+	Middle string		`toml:"Middle,omitempty"`
+	Last string			`toml:"Last,omitempty"`
+	Attrs AttrList 		`toml:"Attrs,omitempty"`
 }
 
 func (this Name) Equal(that Name) bool {
@@ -531,23 +611,27 @@ func (this Name) IsUnknown() bool {
 	return this.First == "" && this.Middle == "" && this.Last == "" &&
 		len(this.Attrs) == 0
 }
-//-- struct Name: interface IDiagnosable
+//-- struct Name: interface IFileObject
 
 func (this *Name) Diagnose() warning.Warnings {
 	return warning.Warnings{}
 }
 
+func (this Name) getTOMLString() string {
+	return getInlinedTOMLString(this)
+}
+
 //-- struct Time
 
 type Time struct {
-	Year *int				`toml:"Year,omitempty"`
-	Month *int				`toml:"Month,omitempty"`
-	Day *int  				`toml:"Day,omitempty"`
-	Hour *int				`toml:"Hour,omitempty"`
-	Minute *int				`toml:"Minute,omitempty"`
-	Second *int				`toml:"Second,omitempty"`
-	Timezone *string		`toml:"Timezone,omitempty"`
-	Attrs []string 			`toml:"Attrs,omitempty"`
+	Year *int			`toml:"Year,omitempty"`
+	Month *int			`toml:"Month,omitempty"`
+	Day *int  			`toml:"Day,omitempty"`
+	Hour *int			`toml:"Hour,omitempty"`
+	Minute *int			`toml:"Minute,omitempty"`
+	Second *int			`toml:"Second,omitempty"`
+	Timezone *string	`toml:"Timezone,omitempty"`
+	Attrs AttrList 		`toml:"Attrs,omitempty"`
 }
 
 func (this Time) Equal(that Time) bool {
@@ -653,26 +737,93 @@ func (this Time) IsUnknown() bool {
 		this.Timezone == nil
 }
 
-//-- struct Time: interface IDiagnosable
+//-- struct Time: interface IFileObject
 
 func (this *Time) Diagnose() warning.Warnings {
 	return warning.Warnings{}
 }
 
-//// TEST
-type InlineTableDummyWrapper[T any] struct {
-	Wrap [][]T 	`toml:"InlineTableDummyWrapper"`
+func (this Time) getTOMLString() string {
+	return getInlinedTOMLString(this)
 }
 
-func CreateITWrapper[T any](obj T) InlineTableDummyWrapper[T] {
-	ret := InlineTableDummyWrapper[T]{}
-	ret.Wrap = [][]T{ []T{ obj } }
-	return ret
+//-- type AttrList
+
+type AttrList []string
+
+//-- type AttrList: interface IFileObject
+
+func (this AttrList) Diagnose() warning.Warnings {
+	return warning.Warnings{}
 }
 
-func UnwrapITWrapperString(s string) string {
-	s = strings.TrimPrefix(s, "[[") 
-	s = strings.TrimSuffix(s, "]]") 
-	return s
+func (this AttrList) getTOMLString() string {
+	out := new(bytes.Buffer)
+	enc := toml.NewEncoder(out)
+	err := enc.Encode(this)
+	if err != nil {
+		return "\"!!!INTERNAL ERROR!!! cannot encode TOML.\""
+	}
+	return out.String()
 }
-//// TEST
+
+//-- type Note
+
+type Note string
+
+//-- type Note: interface IFileObject
+
+func (this Note) Diagnose() warning.Warnings {
+	return warning.Warnings{}
+}
+
+func (this Note) getTOMLString() string {
+	if strings.Contains(string(this), "\n") {
+		return "\"\"\"\n" + string(this) + "\n\"\"\""
+	} else {
+		return "\"" + string(this) + "\""
+	}
+}
+
+//-- func (util)
+
+func getInlinedTOMLString(o any) string {
+	wrap := struct{ Dummy [][]any }{ [][]any{ []any{ o } } }
+
+	out := new(bytes.Buffer)
+	enc := toml.NewEncoder(out)
+	err := enc.Encode(wrap)
+	if err != nil {
+		return "\"!!!INTERNAL ERROR!!! cannot encode TOML.\""
+	}
+
+	sout := out.String()
+	sout = strings.TrimSpace(sout)
+	sout = strings.TrimPrefix(sout, "Dummy = [[")
+	sout = strings.TrimSuffix(sout, "]]")
+	return sout
+}
+
+func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
+	if tsv, ok := v.(IFileObject); ok {
+		if omitempty && reflect.ValueOf(v).IsZero() {
+			return
+		}
+		*r = append(*r, fmt.Sprintf("%s = %s", k, tsv.getTOMLString()))
+	} else if sv, ok := v.(string); ok {
+		if omitempty && sv == "" {
+			return
+		}
+		*r = append(*r, fmt.Sprintf("%s = \"%s\"", k, sv))
+	} else if spv, ok := v.(*string); ok {
+		if omitempty && (spv == nil || *spv == "") {
+			return
+		}
+		sv := ""
+		if spv != nil {
+			sv = *spv
+		}
+		*r = append(*r, fmt.Sprintf("%s = \"%s\"", k, sv))
+	}
+	return
+}

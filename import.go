@@ -183,7 +183,7 @@ func (this *Import) export() (ret file.Import, warns warning.Warnings) {
 		ret.Offset = &t
 	}
 
-	ret.Note = this.Note.String()
+	ret.Note = file.Note(this.Note.String())
 	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	// Convert excluded categories.

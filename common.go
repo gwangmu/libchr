@@ -1214,7 +1214,9 @@ func (this Note) IsUnknown() bool {
 
 //-- struct Note: method (creation)
 
-func CreateNoteFromString(notestr string) (Note, warning.Warnings) {
+func CreateNoteFromString(_notestr file.Note) (Note, warning.Warnings) {
+	notestr := string(_notestr)
+
 	note := Note{}
 	snippet := NoteSnippet{}
 	warns := warning.Warnings{}

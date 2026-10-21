@@ -296,12 +296,12 @@ func TestExportNote_Common(t *testing.T) {
 	ns3 := n3.String()
 	ns4 := n4.String()
 	ns5 := n5.String()
-	test.AssertMultilineEQ(ns0, file.Event[0].Note)
-	test.AssertMultilineEQ(ns1, file.Event[1].Note)
+	test.AssertMultilineEQ(ns0, string(file.Event[0].Note))
+	test.AssertMultilineEQ(ns1, string(file.Event[1].Note))
 	test.AssertNotContains(ns2, "<!-- Edit: -->")
 	test.AssertContains(ns3, "<!-- Edit: 2026-09-?? -->")
 	test.AssertContains(ns3, "<!-- Edit: -->")
-	test.AssertMultilineEQ(ns4, file.Event[4].Note)
+	test.AssertMultilineEQ(ns4, string(file.Event[4].Note))
 	test.AssertContains(ns5, "<!-- Edit: 2026-09-01 (Asia/Seoul) -->")
 	test.AssertContains(ns5, "<!-- Edit: 2026-09-01 00:01:02 -->")
 
@@ -365,7 +365,7 @@ func TestSaveSubject_Common(t *testing.T) {
 	fse, _, _ := file.LoadFromURI[file.File]("single_event.ltc")
 
 	t.Logf("Saving...")
-	sses, wses, _ := file.SaveToString[file.Subject](&fse.Subject)
+	sses, wses, _ := file.SaveToString(fse)
 	test.PrintAllWarnings(wses)
 	t.Log(sses)
 

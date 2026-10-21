@@ -960,7 +960,7 @@ const (
 )
 const VER_Unknown Version = -1
 
-//-- type Version: interface WarningObj
+//-- type Version: interface IWarningObj
 
 func (ver Version) Summary() string {
 	switch ver {

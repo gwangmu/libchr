@@ -206,7 +206,7 @@ func (this *Annex) export() (ret file.Annex, warns warning.Warnings) {
 		ret.Data = this.encodedData
 	}
 
-	ret.Note = this.Note.String()
+	ret.Note = file.Note(this.Note.String())
 	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	// Convert links.

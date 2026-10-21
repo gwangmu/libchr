@@ -1,8 +1,6 @@
 package file
 
 import (
-	"unsafe"
-	"bytes"
 	"errors"
 	"io"
 	"os"
@@ -14,7 +12,7 @@ import (
 	"github.com/gwangmu/libltc/warning"
 )
 
-func LoadFromString[T IFileObject, U IDiagnosablePtr[T]](ltcstr string) (U, warning.Warnings, error) {
+func LoadFromString[T IFileObjectTypes, U IFileObjectPtr[T]](ltcstr string) (U, warning.Warnings, error) {
 	var out U = new(T)
 	warns := warning.Warnings{}
 
@@ -189,7 +187,7 @@ func readObjectFromURI(uri string) (ret string, err error) {
 	return ret, nil
 }
 
-func LoadFromURI[T IFileObject, U IDiagnosablePtr[T]](uri string) (U, warning.Warnings, error) {
+func LoadFromURI[T IFileObjectTypes, U IFileObjectPtr[T]](uri string) (U, warning.Warnings, error) {
 	bs, err := readObjectFromURI(uri)
 	if err != nil {
 		warns := warning.Warnings{}
@@ -212,7 +210,8 @@ func LoadFromURI[T IFileObject, U IDiagnosablePtr[T]](uri string) (U, warning.Wa
 	}
 }
 
-func SaveToString[T IFileObject, U IDiagnosablePtr[T]](fobj U) (string, warning.Warnings, error) {
+/*
+func SaveToString[T IFileObject, U IFileObjectPtr[T]](fobj U) (string, warning.Warnings, error) {
 	warns := warning.Warnings{}
 
 	moreWarns := fobj.Diagnose()
@@ -222,21 +221,6 @@ func SaveToString[T IFileObject, U IDiagnosablePtr[T]](fobj U) (string, warning.
 	enc := toml.NewEncoder(out)
 	enc.Indent = ""
 	var outs string
-
-	// TODO: implement "fobj.GetTOMLString() --> string" for each file obj.
-	// TODO: call and return it.
-	// TODO: it's ultra-hokey, but this is the strategy to partially make use of
-	// 'BurntSushi/toml' without re-implementing a whole TOML writer:
-	//  - for struct-based common objects (i.e., name and time), wrap it with 
-	// three arrays, decode it, and remove '[[[' and ']]]' from the result 
-	// string. (As of writing this, 'BurntSushi/toml' only inlines a table if
-	// it's embedded in a list. The "three array" part is to minimize screw-ups
-	// while removing some characters artificially.)
-	//  - for other common objects, return as it is.
-	//  - for struct-based major objects, create a map to a string value,
-	// get the result string recursively, wrap it with "@@@!!!" and "!!!@@@",
-	// add it to the map, decode it, and remove "\"@@@!!!" and "!!!@@@\"".
-	//  - for a chart object, just assemble strings.
 
 	if true {
 		fsobj := (*Subject)(unsafe.Pointer(fobj))
@@ -273,8 +257,69 @@ func SaveToString[T IFileObject, U IDiagnosablePtr[T]](fobj U) (string, warning.
 }
 
 // For now, saving non-file to URI is unsupported.
-func SaveToURI[T interface{File}, U IDiagnosablePtr[T]](uri string, fobj U) (warning.Warnings, error) {
+func SaveToURI[T interface{File}, U IFileObjectPtr[T]](uri string, fobj U) (warning.Warnings, error) {
 	ltcstr, warns, err := SaveToString[T, U](fobj)
+	if err != nil {
+		warns.Add("unsaved due to errors.")
+		return warns, err
+	}
+
+	protRe := regexp.MustCompile(`^https?://`)
+	if protRe.MatchString(uri) {
+		// TODO: probably an online resource. upload TOML string.
+		// TODO: send requests after '?'
+		warns.Add("saving to an online URI is not supported yet.")
+		return warns, errors.New("attempted to save to an online URI")
+	} else {
+		err = os.WriteFile(uri, []byte(ltcstr), 0600)
+		if err != nil {
+			warns.Add("cannot write to a local file at '" + uri + "'.")
+			return warns, err
+		}
+	}
+
+	return warns, err
+}
+*/
+
+// TODO: implement "fobj.GetTOMLString() --> string" for each file obj.
+// TODO: call and return it.
+// Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
+// without re-implementing a whole TOML writer:
+//  - for struct-based common objects (i.e., name and time), wrap it with 
+// three arrays, decode it, and remove '[[[' and ']]]' from the result 
+// string. (As of writing this, 'BurntSushi/toml' only inlines a table if
+// it's embedded in a list. The "three array" part is to minimize screw-ups
+// while removing some characters artificially.)
+//  - for other common objects, return as it is.
+//  - for struct-based major objects, create a map to a string value,
+// get the result string recursively, wrap it with "@@@!!!" and "!!!@@@",
+// add it to the map, decode it, and remove "\"@@@!!!" and "!!!@@@\"".
+//  - for a chart object, just assemble strings.
+// Why do I use this convoluted measure? For two primary reasons:
+//  1) It'll save some typing, for sure. Maybe a week-long labor can be
+//     reduced to an hour-long one.
+//  2) TOML is a general format, meanting that it _still_ has some quirks
+//     in the specification that are hard to miss if I implement a
+//     TOML(-compatible) writer from the ground up.
+// Now, I admit that it could have been a **lot** simplier if 'BurntSushi/toml'
+// have supported forced inline table outputs (and it could be implemented
+// in the future because it's not rocket science), but right now, I'm fairly
+// lazy to place a feature request and also object-oriented (object:
+// the first LTC editor reference implementation).
+
+func SaveToString(fobj IFileObject) (string, warning.Warnings, error) {
+	warns := warning.Warnings{}
+
+	moreWarns := fobj.Diagnose()
+	warns.Concat(moreWarns)
+
+	return fobj.getTOMLString(), warns, nil
+}
+
+// For now, saving non-file to URI is unsupported.
+func SaveToURI(uri string, fobj IFileObject) (warning.Warnings, error) {
+	ltcstr, warns, err := SaveToString(fobj)
 	if err != nil {
 		warns.Add("unsaved due to errors.")
 		return warns, err
