@@ -1,7 +1,6 @@
 package libltc
 
 import (
-	//"fmt"
 	"slices"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
@@ -593,10 +592,13 @@ func TestExport_Chart(t *testing.T) {
 
 	t.Logf("loading chart from 'linked_objs_2.ltc'...")
 	flo2, _, _ := file.LoadFromURI[file.File]("linked_objs_2.ltc")
-	clo2, _ := createChartFromParsed(flo2)
+	clo2, wlo2 := createChartFromParsed(flo2)
+	test.PrintAllWarnings(wlo2)
 	elo2, _ := clo2.export()
 
 	t.Logf("Investigating loaded event...")
+//fmt.Printf("%#v\n", flo2)
+//fmt.Printf("%#v\n", elo2)
 	test.AssertEQ(flo2.Equal(elo2), true)
 
 	t.Log("End test.")

@@ -88,7 +88,7 @@ func (this Annex) IsUnknown() bool {
 //-- interface IDiagnosable
 
 func (this *Annex) DiagnoseLocal() (warns warning.Warnings) {
-	if _, ok := coder.Decoders[this.encoding]; !ok {
+	if _, ok := coder.Decoders[this.GetEncoding()]; !ok {
 		warns.Add("@0@ specifies unsupported encoding '%s'", this, this.encoding)
 	}
 
