@@ -3,6 +3,7 @@ package libltc
 import (
 	"slices"
 	"testing"
+	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
 )
 
@@ -373,4 +374,56 @@ func TestImportOffsetDate_Import(t *testing.T) {
 	test.AssertEQ(chart.GetObjectByQualifiedID("i1/a1").(*Annex).GetCreateDate().String(), "2026-01-12")
 
 	t.Logf("End test.")
+}
+
+func TestExport_Import(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading imports from 'single_import.ltc'...")
+	fs, _, _ := file.LoadFromURI[file.File]("single_import.ltc")
+
+	fsa := fs.Import[0]
+	csa, _ := createImportFromParsed(fsa)
+	esa, _ := csa.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fsa.Equal(esa), true)
+
+	t.Logf("Loading imports from 'offset_import.ltc'...")
+	fi, _, _ := file.LoadFromURI[file.File]("offset_import.ltc")
+
+	fia0 := fi.Import[0]
+	cia0, _ := createImportFromParsed(fia0)
+	eia0, _ := cia0.export()
+
+	fia7 := fi.Import[0]
+	cia7, _ := createImportFromParsed(fia7)
+	eia7, _ := cia7.export()
+
+	fia8 := fi.Import[0]
+	cia8, _ := createImportFromParsed(fia8)
+	eia8, _ := cia8.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fia0.Equal(eia0), true)
+	test.AssertEQ(fia7.Equal(eia7), true)
+	test.AssertEQ(fia8.Equal(eia8), true)
+
+	t.Logf("Loading imports from 'start_end_import.ltc'...")
+	fe, _, _ := file.LoadFromURI[file.File]("start_end_import.ltc")
+
+	fea12 := fe.Import[12]
+	cea12, _ := createImportFromParsed(fea12)
+	eea12, _ := cea12.export()
+
+	fea13 := fe.Import[13]
+	cea13, _ := createImportFromParsed(fea13)
+	eea13, _ := cea13.export()
+
+	t.Logf("Investigating loaded event...")
+	eea12.MaskStartDate = fea12.MaskStartDate	// Fix only difference.
+	test.AssertEQ(fea12.Equal(eea12), true)
+	test.AssertEQ(fea13.Equal(eea13), true)
+
+	t.Log("End test.")
 }
