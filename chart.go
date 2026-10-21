@@ -615,7 +615,7 @@ func (this *Chart) RemoveEventCategory(category string) error {
 	return nil
 }
 
-//-- method (creation)
+//-- method (creation & save)
 
 func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	if o == nil {
@@ -708,6 +708,31 @@ func CreateEmptyChart() *Chart {
 		imports: []*Import{},
 
 		embeddingEvent: nil,
+	}
+}
+
+func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
+	fobj, moreWarnsE := this.export()
+	warns.Concat(moreWarnsE)
+
+	moreWarnsS, err := file.SaveToURI(filepath, &fobj)
+	warns.Concat(moreWarnsS)
+	if err != nil {
+		this.Filepath = filepath
+	} else {
+		warns.Add("file not saved.")
+	}
+
+	return
+}
+
+func (this *Chart) Save() warning.Warnings {
+	if this.Filepath == "" {
+		warns := warning.Warnings{}
+		warns.Add("save path is empty. cannot save.")
+		return warns
+	} else {
+		return this.SaveAt(this.Filepath)
 	}
 }
 
