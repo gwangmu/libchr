@@ -388,6 +388,33 @@ func TestSaveSubject_Common(t *testing.T) {
 		test.PrintAllWarnings(wses)
 		t.Log(sses)
 	}
+	{
+		t.Logf("Loading 'linked_objs_2.ltc'...")
+		fse, _, _ := file.LoadFromURI[file.File]("linked_objs_2.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := file.SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+	}
+	{
+		t.Logf("Loading 'times.ltc'...")
+		fse, _, _ := file.LoadFromURI[file.File]("times.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := file.SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+	}
+	{
+		t.Logf("Loading 'notes.ltc'...")
+		fse, _, _ := file.LoadFromURI[file.File]("notes.ltc")
+
+		t.Logf("Saving...")
+		sses, wses, _ := file.SaveToString(fse)
+		test.PrintAllWarnings(wses)
+		t.Log(sses)
+	}
 
 	t.Log("End test.")
 }
