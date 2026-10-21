@@ -18,8 +18,8 @@ func TestSingleEvent_File(t *testing.T) {
 	}
 
 	t.Log("Investigating loaded file...")
-	test.AssertEQ(file.Version, "26.09.1")
-	test.AssertEQ(file.CalendarSystem, "Gregorian")
+	test.AssertEQ(file.Header.Version, "26.09.1")
+	test.AssertEQ(file.Header.CalendarSystem, "Gregorian")
 	test.AssertEQ(file.Subject.Name.Summary(), "Gwangmu Lee (Nickname:Lee)")
 
 	test.AssertEQ(len(file.Event), 1)

@@ -1,6 +1,4 @@
-FormatVersion = "26.09.1"
-CalendarSystem = "Gregorian"
-NoteFormat = "Markdown"
+FormatVersion = ""
 
 [Subject]
 Name = {First = "Gwangmu", Last = "Lee", Attrs = ["Nickname:Lee"]}
