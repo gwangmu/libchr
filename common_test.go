@@ -369,6 +369,8 @@ func TestSaveSubject_Common(t *testing.T) {
 		sses, wses, _ := file.SaveToString(fse)
 		test.PrintAllWarnings(wses)
 		t.Log(sses)
+
+		file.SaveToURI("out/single_event.ltc", fse)
 	}
 	{
 		t.Logf("Loading 'single_annex.ltc'...")
@@ -378,6 +380,8 @@ func TestSaveSubject_Common(t *testing.T) {
 		sses, wses, _ := file.SaveToString(fse)
 		test.PrintAllWarnings(wses)
 		t.Log(sses)
+
+		file.SaveToURI("out/single_annex.ltc", fse)
 	}
 	{
 		t.Logf("Loading 'single_import.ltc'...")
@@ -387,6 +391,8 @@ func TestSaveSubject_Common(t *testing.T) {
 		sses, wses, _ := file.SaveToString(fse)
 		test.PrintAllWarnings(wses)
 		t.Log(sses)
+
+		file.SaveToURI("out/single_import.ltc", fse)
 	}
 	{
 		t.Logf("Loading 'linked_objs_2.ltc'...")
@@ -396,6 +402,8 @@ func TestSaveSubject_Common(t *testing.T) {
 		sses, wses, _ := file.SaveToString(fse)
 		test.PrintAllWarnings(wses)
 		t.Log(sses)
+
+		file.SaveToURI("out/linked_objs_2.ltc", fse)
 	}
 	{
 		t.Logf("Loading 'times.ltc'...")
@@ -405,6 +413,8 @@ func TestSaveSubject_Common(t *testing.T) {
 		sses, wses, _ := file.SaveToString(fse)
 		test.PrintAllWarnings(wses)
 		t.Log(sses)
+
+		file.SaveToURI("out/times.ltc", fse)
 	}
 	{
 		t.Logf("Loading 'notes.ltc'...")
@@ -414,6 +424,8 @@ func TestSaveSubject_Common(t *testing.T) {
 		sses, wses, _ := file.SaveToString(fse)
 		test.PrintAllWarnings(wses)
 		t.Log(sses)
+
+		file.SaveToURI("out/notes.ltc", fse)
 	}
 
 	t.Log("End test.")
