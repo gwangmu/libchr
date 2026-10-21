@@ -37,8 +37,8 @@ type IExportable[T IFileObjectTypes] interface {
 type File struct {
 	Filepath string 		`toml:"-"`
 	Version string 			`toml:"FormatVersion"`
-	CalendarSystem string	`toml:"CalendarSystem"`
-	NoteFormat string		`toml:"NoteFormat"`
+	CalendarSystem string	`toml:"CalendarSystem,omitempty"`
+	NoteFormat string		`toml:"NoteFormat,omitempty"`
 	Subject Subject 		`toml:"Subject"`
 	Event []Event			`toml:"Event,omitempty"`
 	Annex []Annex			`toml:"Annex,omitempty"`
@@ -127,9 +127,9 @@ func (this *File) Diagnose() warning.Warnings {
 func (this File) getTOMLString() string {
 	r := []string{}
 
-	r = append(r, fmt.Sprintf("%s = \"%s\"", "FormatVersion", this.Version))
-	r = append(r, fmt.Sprintf("%s = \"%s\"", "CalendarSystem", this.CalendarSystem))
-	r = append(r, fmt.Sprintf("%s = \"%s\"", "NoteFormat", this.NoteFormat))
+	addTOMLLine(&r, "FormatVersion", this.Version, false)
+	addTOMLLine(&r, "CalendarSystem", this.CalendarSystem, true)
+	addTOMLLine(&r, "NoteFormat", this.NoteFormat, true)
 
 	r = append(r, "", "[Subject]")
 	r = append(r, strings.Split(this.Subject.getTOMLString(), "\n")...)
@@ -201,21 +201,10 @@ func (this *Subject) Diagnose() warning.Warnings {
 func (this Subject) getTOMLString() string {
 	r := []string{}
 
-	r = append(r, fmt.Sprintf("%s = %s", "Name", this.Name.getTOMLString()))
-
-	if this.StartDate != nil {
-		r = append(r, fmt.Sprintf("%s = %s", "StartDate", this.StartDate.getTOMLString()))
-	} else {
-		r = append(r, fmt.Sprintf("%s = %s", "StartDate", "{}"))
-	}
-
-	if this.EndDate != nil {
-		r = append(r, fmt.Sprintf("%s = %s", "EndDate", this.EndDate.getTOMLString()))
-	}
-
-	if this.Sex != "" {
-		r = append(r, fmt.Sprintf("%s = \"%s\"", "Sex", this.Sex))
-	}
+	addTOMLLine(&r, "Name", this.Name, false)
+	addTOMLLine(&r, "StartDate", this.StartDate, false)
+	addTOMLLine(&r, "EndDate", this.EndDate, true)
+	addTOMLLine(&r, "Sex", this.Sex, true)
 
 	return strings.Join(r, "\n")
 }
@@ -436,8 +425,19 @@ func (this *Annex) Diagnose() warning.Warnings {
 }
 
 func (this Annex) getTOMLString() string {
-	// TODO: unimplemented
-	return ""
+	r := []string{}
+
+	addTOMLLine(&r, "ID", this.ID, false)
+	addTOMLLine(&r, "Title", this.Title, true)
+	addTOMLLine(&r, "CreateDate", this.CreateDate, true)
+	addTOMLLine(&r, "Format", this.Format, true)
+	addTOMLLine(&r, "Encoding", this.Encoding, true)
+	addTOMLLine(&r, "Data", this.Data, true)
+	addTOMLLine(&r, "Indirect", this.Indirect, true)
+	addTOMLLine(&r, "Attrs", this.Attrs, true)
+	addTOMLLine(&r, "Note", this.Note, true)
+
+	return strings.Join(r, "\n")
 }
 
 //-- struct Import
@@ -546,8 +546,19 @@ func (this *Import) Diagnose() warning.Warnings {
 }
 
 func (this Import) getTOMLString() string {
-	// TODO: unimplemented
-	return ""
+	r := []string{}
+
+	addTOMLLine(&r, "ID", this.ID, false)
+	addTOMLLine(&r, "Link", this.Link, false)
+	addTOMLLine(&r, "Title", this.Title, true)
+	addTOMLLine(&r, "MaskStartDate", this.MaskStartDate, true)
+	addTOMLLine(&r, "MaskEndDate", this.MaskEndDate, true)
+	addTOMLLine(&r, "MaskCategories", this.MaskCategories, true)
+	addTOMLLine(&r, "Offset", this.Offset, true)
+	addTOMLLine(&r, "Attrs", this.Attrs, true)
+	addTOMLLine(&r, "Note", this.Note, true)
+
+	return strings.Join(r, "\n")
 }
 
 //-- struct Name
@@ -613,7 +624,7 @@ func (this Name) IsUnknown() bool {
 }
 //-- struct Name: interface IFileObject
 
-func (this *Name) Diagnose() warning.Warnings {
+func (this Name) Diagnose() warning.Warnings {
 	return warning.Warnings{}
 }
 
@@ -809,7 +820,20 @@ func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
 		if omitempty && reflect.ValueOf(v).IsZero() {
 			return
 		}
-		*r = append(*r, fmt.Sprintf("%s = %s", k, tsv.getTOMLString()))
+		sv := ""
+		if tsv != nil && !reflect.ValueOf(tsv).IsZero() {
+			sv = tsv.getTOMLString()
+		} else {
+			switch v.(type) {
+			case string:
+				sv = "\"\""
+			case *string:
+				sv = "\"\""
+			default:
+				sv = "{}"
+			}
+		}
+		*r = append(*r, fmt.Sprintf("%s = %s", k, sv))
 	} else if sv, ok := v.(string); ok {
 		if omitempty && sv == "" {
 			return
@@ -824,6 +848,17 @@ func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
 			sv = *spv
 		}
 		*r = append(*r, fmt.Sprintf("%s = \"%s\"", k, sv))
+	} else if slpv, ok := v.(*[]string); ok {
+		if omitempty && slpv == nil {
+			return
+		}
+		sv := ""
+		if slpv != nil {
+			// 'AttrList' is '[]string', and it knows how to spit out TOML. Let's use it.
+			_sl := AttrList(*slpv)
+			sv = _sl.getTOMLString()
+		}
+		*r = append(*r, fmt.Sprintf("%s = %s", k, sv))
 	}
 	return
 }
