@@ -35,21 +35,17 @@ type IExportable[T IFileObjectTypes] interface {
 //-- struct File
 
 type File struct {
-	Filepath string 		`toml:"-"`
-	Version string 			`toml:"FormatVersion"`
-	CalendarSystem string	`toml:"CalendarSystem,omitempty"`
-	NoteFormat string		`toml:"NoteFormat,omitempty"`
-	Subject Subject 		`toml:"Subject"`
-	Event []Event			`toml:"Event,omitempty"`
-	Annex []Annex			`toml:"Annex,omitempty"`
-	Import []Import			`toml:"Import,omitempty"`
+	Filepath string
+	Header Header
+	Subject Subject
+	Event []Event
+	Annex []Annex
+	Import []Import	
 }
 
 func (this File) Equal(that File) bool {
 	if !(this.Filepath == that.Filepath &&
-		this.Version == that.Version &&
-		this.CalendarSystem == that.CalendarSystem &&
-		this.NoteFormat == that.NoteFormat &&
+		this.Header.Equal(that.Header) &&
 		this.Subject.Equal(that.Subject)) {
 		return false
 	}
@@ -127,9 +123,7 @@ func (this *File) Diagnose() warning.Warnings {
 func (this File) getTOMLString() string {
 	r := []string{}
 
-	addTOMLLine(&r, "FormatVersion", this.Version, false)
-	addTOMLLine(&r, "CalendarSystem", this.CalendarSystem, true)
-	addTOMLLine(&r, "NoteFormat", this.NoteFormat, true)
+	r = append(r, strings.Split(this.Header.getTOMLString(), "\n")...)
 
 	r = append(r, "", "[Subject]")
 	r = append(r, strings.Split(this.Subject.getTOMLString(), "\n")...)
@@ -148,6 +142,46 @@ func (this File) getTOMLString() string {
 		r = append(r, "", "[[Import]]")
 		r = append(r, strings.Split(obj.getTOMLString(), "\n")...)
 	}
+
+	return strings.Join(r, "\n")
+}
+
+//-- struct Header
+
+type Header struct {
+	Version string
+	CalendarSystem string
+	NoteFormat string
+}
+
+func (this Header) Equal(that Header) bool {
+	return this.Version == that.Version &&
+		this.CalendarSystem == that.CalendarSystem &&
+		this.NoteFormat == that.NoteFormat
+}
+
+//-- struct Header: interface IWarningObj
+
+func (this Header) Summary() string {
+	return this.Version
+}
+
+func (this Header) IsUnknown() bool {
+	return this.Version == ""
+}
+
+//-- struct Header: interface IFileObject
+
+func (this *Header) Diagnose() warning.Warnings {
+	return warning.Warnings{}
+}
+
+func (this Header) getTOMLString() string {
+	r := []string{}
+
+	addTOMLLine(&r, "FormatVersion", this.Version, false)
+	addTOMLLine(&r, "CalendarSystem", this.CalendarSystem, true)
+	addTOMLLine(&r, "NoteFormat", this.NoteFormat, true)
 
 	return strings.Join(r, "\n")
 }

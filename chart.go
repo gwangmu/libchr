@@ -126,9 +126,9 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	var moreWarns warning.Warnings
 
 	ret.Filepath = this.Filepath
-	ret.Version = this.Version.Summary()
-	ret.CalendarSystem = this.CalendarSystem
-	ret.NoteFormat = this.NoteFormat
+	ret.Header.Version = this.Version.Summary()
+	ret.Header.CalendarSystem = this.CalendarSystem
+	ret.Header.NoteFormat = this.NoteFormat
 
 	ret.Subject, moreWarns = this.Subject.export()
 	warns.Concat(moreWarns)
@@ -627,9 +627,9 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 
 	// Load small preamble objects.
 	chart.Filepath = o.Filepath
-	chart.Version = GetVersion(o.Version)
-	chart.CalendarSystem = o.CalendarSystem
-	chart.NoteFormat = o.NoteFormat
+	chart.Version = GetVersion(o.Header.Version)
+	chart.CalendarSystem = o.Header.CalendarSystem
+	chart.NoteFormat = o.Header.NoteFormat
 
 	// Load subject object.
 	subject, moreWarns := createSubjectFromParsed(o.Subject)
