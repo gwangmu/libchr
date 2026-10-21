@@ -1,10 +1,10 @@
-package libltc_test
+package libltc
 
 import (
+	"fmt"
 	"slices"
 	"testing"
-
-	. "github.com/gwangmu/libltc"
+	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
 )
 
@@ -570,4 +570,26 @@ func TestGetEventsBetween_Chart(t *testing.T) {
 	}
 
 	t.Logf("End test.")
+}
+
+func TestExport_Chart(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading chart from 'single_event.ltc'...")
+	fse, _, _ := file.LoadFromURI[file.File]("single_event.ltc")
+	cse, _ := createChartFromParsed(fse)
+	ese, _ := cse.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fse.Equal(ese), true)
+
+	t.Logf("Loading chart from 'single_event.ltc'...")
+	fse, _, _ := file.LoadFromURI[file.File]("single_event.ltc")
+	cse, _ := createChartFromParsed(fse)
+	ese, _ := cse.export()
+
+	t.Logf("Investigating loaded event...")
+	test.AssertEQ(fse.Equal(ese), true)
+
+	t.Log("End test.")
 }

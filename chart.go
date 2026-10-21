@@ -140,7 +140,8 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 			}
 
 			// Only export chart-local objects.
-			if ipobj, ok := eobj.parent.(*Import); ok && ipobj == this.importingObj {
+			if (eobj.parent == nil && this.importingObj == nil) ||
+				eobj.parent == this.importingObj {
 				var feobj file.Event
 				feobj, moreWarns = eobj.export()
 				warns.Concat(moreWarns)
@@ -151,7 +152,8 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 
 	for _, aobj := range this.annexs {
 		// Only export chart-local objects.
-		if ipobj, ok := aobj.parent.(*Import); ok && ipobj == this.importingObj {
+		if (aobj.parent == nil && this.importingObj == nil) ||
+			aobj.parent == this.importingObj {
 			var faobj file.Annex
 			faobj, moreWarns = aobj.export()
 			warns.Concat(moreWarns)
@@ -161,7 +163,8 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 
 	for _, iobj := range this.imports {
 		// Only export chart-local objects.
-		if ipobj, ok := iobj.parent.(*Import); ok && ipobj == this.importingObj {
+		if (iobj.parent == nil && this.importingObj == nil) ||
+		 	iobj.parent == this.importingObj {
 			var fiobj file.Import
 			fiobj, moreWarns = iobj.export()
 			warns.Concat(moreWarns)
