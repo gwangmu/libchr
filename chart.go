@@ -705,6 +705,10 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 }
 
 func CreateChart(uri string) (*Chart, warning.Warnings) {
+	if file.GetPathKind(uri) == file.PK_Asset {
+		uri = "./" + uri
+	}
+
 	// Parse LTC file in TOML format.
 	ltcf, warns, err := file.LoadFileFromURI("", uri)
 	if err != nil {

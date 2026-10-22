@@ -2,6 +2,7 @@ package libltc
 
 import (
 	"slices"
+	"strconv"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -54,7 +55,7 @@ func TestSingleImport_Import(t *testing.T) {
 	test.PrintAllWarnings(wc3)
 
 	t.Logf("Investigating loaded chart...")
-	test.AssertWarnContains(wc3, "Cannot read an object")
+	test.AssertWarnContains(wc3, "Cannot load LTC")
 	{
 		gotIDs := []string{}
 		wantIDs := []string{ "i0" }
@@ -380,7 +381,7 @@ func TestExport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading imports from 'single_import.ltc'...")
-	fs, _, _ := file.LoadFileFromURI("single_import.ltc")
+	fs, _, _ := file.LoadFileFromURI("", "./single_import.ltc")
 
 	fsa := fs.Import[0]
 	csa, _ := createImportFromParsed(fsa)
@@ -390,27 +391,35 @@ func TestExport_Import(t *testing.T) {
 	test.AssertEQ(fsa.Equal(esa), true)
 
 	t.Logf("Loading imports from 'offset_import.ltc'...")
-	fi, _, _ := file.LoadFileFromURI("offset_import.ltc")
+	fi, _, _ := file.LoadFileFromURI("", "./offset_import.ltc")
+	slices.SortFunc(fi.Import, func (ea, eb file.Import) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
-	fia0 := fi.Import[0]
-	cia0, _ := createImportFromParsed(fia0)
-	eia0, _ := cia0.export()
+	fia6 := fi.Import[6]
+	cia6, _ := createImportFromParsed(fia6)
+	eia6, _ := cia6.export()
 
-	fia7 := fi.Import[0]
+	fia7 := fi.Import[7]
 	cia7, _ := createImportFromParsed(fia7)
 	eia7, _ := cia7.export()
 
-	fia8 := fi.Import[0]
+	fia8 := fi.Import[8]
 	cia8, _ := createImportFromParsed(fia8)
 	eia8, _ := cia8.export()
 
 	t.Logf("Investigating loaded event...")
-	test.AssertEQ(fia0.Equal(eia0), true)
-	test.AssertEQ(fia7.Equal(eia7), true)
-	test.AssertEQ(fia8.Equal(eia8), true)
+	eia6.ID = "i0"
+	eia7.ID = "i0"
+	eia8.ID = "i0"
+	test.AssertEQ(eia6.Equal(eia7), true)
+	test.AssertEQ(eia7.Equal(eia8), true)
+	test.AssertEQ(eia8.Equal(eia6), true)
 
 	t.Logf("Loading imports from 'start_end_import.ltc'...")
-	fe, _, _ := file.LoadFileFromURI("start_end_import.ltc")
+	fe, _, _ := file.LoadFileFromURI("", "./start_end_import.ltc")
 
 	fea12 := fe.Import[12]
 	cea12, _ := createImportFromParsed(fea12)

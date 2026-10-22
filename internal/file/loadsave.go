@@ -174,8 +174,7 @@ func ReadRawDataFromURI(base string, uri string) ([]byte, error) {
 	}
 	defer f.Close()
 
-	bs := []byte{}
-	_, err := f.Read(bs)
+	bs, err := io.ReadAll(f)
 	if err != nil {
 		return []byte{}, err
 	} else {
@@ -184,7 +183,7 @@ func ReadRawDataFromURI(base string, uri string) ([]byte, error) {
 }
 
 func getIOFileFromPath(cpath string, opath string) (f *os.File, err error) {
-	switch getPathKind(opath) {
+	switch GetPathKind(opath) {
 	case PK_Web:
 		// TODO: send a http request with '?id=<id>'.
 		// TODO: if failed, fall back to downloading 'path' and find 'id' locally.
@@ -267,7 +266,7 @@ func openLTCReader(base string, uri string) (*zip.ReadCloser, string, error) {
 		return nil, "", errors.New("Cannot read chart object")
 	}
 
-	switch getPathKind(path) {
+	switch GetPathKind(path) {
 	case PK_Web:
 		resp, err := http.Get(path)
 		if err != nil {
@@ -346,7 +345,7 @@ const (
 	PK_Web
 )
 
-func getPathKind(uri string) PathKind {
+func GetPathKind(uri string) PathKind {
 	if protRe := regexp.MustCompile(`^https?://`); protRe.MatchString(uri) {
 		return PK_Web
 	} else if filepath.IsAbs(uri) || (len(uri) > 2 && uri[0:2] == "./") {
