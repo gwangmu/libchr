@@ -1,6 +1,7 @@
 package file
 
 import (
+	"fmt"
 	"errors"
 	"io"
 	"os"
@@ -225,13 +226,13 @@ func loadChartLocalObject(base string, cpath string, id string) any {
 
 	switch id[0:1] {
 	case "e":
-		inpath = "events/" + id
+		inpath = ".chart/events/" + id
 		buf = &Event{}
 	case "i":
-		inpath = "imports/" + id
+		inpath = ".chart/imports/" + id
 		buf = &Import{}
 	case "a":
-		inpath = "annexs/" + id
+		inpath = ".chart/annexs/" + id
 		buf = &Annex{}
 	default:
 		return nil

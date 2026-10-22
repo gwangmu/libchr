@@ -139,6 +139,11 @@ func TestEventEmbeddingEvent_Event(t *testing.T) {
 		return
 	}
 	test.PrintAllWarnings(wf)
+	slices.SortFunc(file.Event, func (ea, eb fileEvent) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Logf("Loading event (all embed)...")
 	e2, w2 := createEventFromParsed(file.Event[2])
