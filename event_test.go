@@ -3,6 +3,7 @@ package libltc
 import (
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -176,6 +177,7 @@ func TestEventEmbeddingEvent_Event(t *testing.T) {
 
 func TestBrokenEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
+	var idx int
 
 	t.Logf("Loading 'broken_event.ltc'...")
 	file, wf, err := file.LoadFileFromURI("", "./broken_event.ltc")
@@ -188,8 +190,9 @@ func TestBrokenEvent_Event(t *testing.T) {
 	t.Logf("Investigating loaded file...")
 	test.AssertWarnContains(wf, "non-standard event ID")
 
-	t.Logf("Loading event '%s'...", *file.Event[0].Title)
-	e0, w0 := createEventFromParsed(file.Event[0])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Broken ID") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e0, w0 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w0)
 
 	t.Logf("Investigating loaded event...")
@@ -197,8 +200,9 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.AssertEQ(e0.GetIntrinsicID(), "?")
 	test.AssertEQ(e0.GetQualifiedID(), "?")
 
-	t.Logf("Loading event '%s'...", *file.Event[1].Title)
-	e1, w1 := createEventFromParsed(file.Event[1])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Both-embedding") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e1, w1 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w1)
 
 	t.Logf("Investigating loaded event...")
@@ -209,8 +213,9 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.AssertEQ(e1.IsEventEmbedding(), true)
 	test.AssertEQ(e1.IsChartEmbedding(), false)
 
-	t.Logf("Loading event '%s'...", *file.Event[2].Title)
-	e2, w2 := createEventFromParsed(file.Event[2])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Swapped dates (1)") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e2, w2 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w2)
 
 	t.Logf("Investigating loaded event...")
@@ -218,64 +223,72 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.AssertEQ(e2.GetStartDate().String(), "0000-01-02")
 	test.AssertEQ(e2.GetEndDate().String(), "9999-01-02")
 
-	t.Logf("Loading event '%s'...", *file.Event[3].Title)
-	e3, w3 := createEventFromParsed(file.Event[3])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Infinite future") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e3, w3 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w3)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e3.GetEndDate().IsInfiniteFuture(), true)
 	test.AssertEQ(e3.GetEndDate().String(), "(inf)")
 
-	t.Logf("Loading event '%s'...", *file.Event[4].Title)
-	e4, w4 := createEventFromParsed(file.Event[4])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Infinite past") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e4, w4 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w4)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e4.GetStartDate().IsInfinitePast(), true)
 	test.AssertEQ(e4.GetStartDate().String(), "(-inf)")
 
-	t.Logf("Loading event '%s'...", *file.Event[5].Title)
-	e5, w5 := createEventFromParsed(file.Event[5])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "correction (1)") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e5, w5 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w5)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e5.GetStartDate().String(), "9999-01-__")
 	test.AssertEQ(e5.GetEndDate().String(), "9999-02-**")
 
-	t.Logf("Loading event '%s'...", *file.Event[6].Title)
-	e6, w6 := createEventFromParsed(file.Event[6])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "correction (2)") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e6, w6 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w6)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e6.GetStartDate().String(), "9999-01-__")
 	test.AssertEQ(e6.GetEndDate().String(), "9999-01-**")
 
-	t.Logf("Loading event '%s'...", *file.Event[7].Title)
-	e7, w7 := createEventFromParsed(file.Event[7])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "correction (3)") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e7, w7 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w7)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e7.GetStartDate().String(), "9998-03-__")
 	test.AssertEQ(e7.GetEndDate().String(), "9999-02-**")
 
-	t.Logf("Loading event '%s'...", *file.Event[8].Title)
-	e8, w8 := createEventFromParsed(file.Event[8])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Broken date (1)") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e8, w8 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w8)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e8.GetStartDate().String(), "9999-02-00")
 	test.AssertEQ(e8.GetEndDate().String(), "9999-02-**")
 
-	t.Logf("Loading event '%s'...", *file.Event[9].Title)
-	e9, w9 := createEventFromParsed(file.Event[9])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Broken date (2)") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e9, w9 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w9)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e9.GetStartDate().String(), "9999-02-00")
 	test.AssertEQ(e9.GetEndDate().String(), "9999-02-08")
 
-	t.Logf("Loading event '%s'...", *file.Event[10].Title)
-	e10, w10 := createEventFromParsed(file.Event[10])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Explicit inf") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e10, w10 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w10)
 
 	t.Logf("Investigating loaded event...")
@@ -285,31 +298,35 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.AssertEQ(e10.GetStartDate().String(), "0000-01-02")
 	test.AssertEQ(e10.GetEndDate().String(), "(inf)")
 
-	t.Logf("Loading event '%s'...", *file.Event[11].Title)
-	_, w11 := createEventFromParsed(file.Event[11])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Empty 'Continued") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	_, w11 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w11)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertWarnContains(w11, "'ContinuedFrom' attribute.*empty.")
 
-	t.Logf("Loading event '%s'...", *file.Event[12].Title)
-	e12, w12 := createEventFromParsed(file.Event[12])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Start at inf") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e12, w12 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w12)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e12.GetStartDate().String(), "(inf)")
 	test.AssertEQ(e12.GetEndDate().String(), "(inf)")
 
-	t.Logf("Loading event '%s'...", *file.Event[13].Title)
-	e13, w13 := createEventFromParsed(file.Event[13])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "End at inf") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e13, w13 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w13)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e13.GetStartDate().String(), "(-inf)")
 	test.AssertEQ(e13.GetEndDate().String(), "(-inf)")
 
-	t.Logf("Loading event '%s'...", *file.Event[14].Title)
-	e14, w14 := createEventFromParsed(file.Event[14])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Inverted inf") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e14, w14 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w14)
 
 	t.Logf("Investigating loaded event...")
@@ -317,8 +334,9 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.AssertEQ(e14.GetStartDate().String(), "(-inf)")
 	test.AssertEQ(e14.GetEndDate().String(), "(inf)")
 
-	t.Logf("Loading event '%s'...", *file.Event[15].Title)
-	e15, w15 := createEventFromParsed(file.Event[15])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Wrong infinite future") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e15, w15 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w15)
 
 	t.Logf("Investigating loaded event...")
@@ -326,8 +344,9 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.AssertEQ(e15.GetStartDate().String(), "1991-__-__")
 	test.AssertEQ(e15.GetEndDate().String(), "(inf)")
 
-	t.Logf("Loading event '%s'...", *file.Event[16].Title)
-	e16, w16 := createEventFromParsed(file.Event[16])
+	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Wrong infinite past") })
+	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
+	e16, w16 := createEventFromParsed(file.Event[idx])
 	test.PrintAllWarnings(w16)
 
 	t.Logf("Investigating loaded event...")

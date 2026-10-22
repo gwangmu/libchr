@@ -1,7 +1,6 @@
 package file
 
 import (
-	"fmt"
 	"errors"
 	"io"
 	"os"
@@ -109,6 +108,8 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 			}
 		}
 	}
+
+	warns.Concat(fobj.Diagnose())
 
 	return
 }
