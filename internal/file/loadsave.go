@@ -61,7 +61,7 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 	}
 
 	// Read LTC objects.
-	if ltch, err := ltca.Open(".chart/header"); err != nil {
+	if ltch, err := ltca.Open(".chart/header"); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Header); err != nil {
 			warns.Add("cannot read LTC header.")
 		} else {
@@ -73,7 +73,7 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 		warns.Add("cannot find LTC header.")
 	}
 
-	if ltch, err := ltca.Open(".chart/subject"); err != nil {
+	if ltch, err := ltca.Open(".chart/subject"); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Subject); err != nil {
 			warns.Add("cannot read LTC subject.")
 		} else {
@@ -86,9 +86,9 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 	}
 
 	for _, f := range ltca.File {
-		if !strings.HasSuffix(f.Name, ".chart") {
+		if !strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
 			continue
-		} else if strings.HasSuffix(f.Name, ".chart/events") {
+		} else if strings.HasPrefix(f.Name, ".chart/events/") {
 			fmobj := Event{}
 			if ff, err := f.Open(); err != nil {
 				warns.Add("cannot open LTC event.")
@@ -100,7 +100,7 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 				}
 				fobj.Event = append(fobj.Event, fmobj)
 			}
-		} else if strings.HasSuffix(f.Name, ".chart/annexs") {
+		} else if strings.HasPrefix(f.Name, ".chart/annexs/") {
 			fmobj := Annex{}
 			if ff, err := f.Open(); err != nil {
 				warns.Add("cannot open LTC annex.")
@@ -112,7 +112,7 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 				}
 				fobj.Annex = append(fobj.Annex, fmobj)
 			}
-		} else if strings.HasSuffix(f.Name, ".chart/imports") {
+		} else if strings.HasPrefix(f.Name, ".chart/imports/") {
 			fmobj := Import{}
 			if ff, err := f.Open(); err != nil {
 				warns.Add("cannot open LTC import.")
@@ -202,6 +202,9 @@ func getPathKind(uri string) PathKind {
 	} else if filepath.IsAbs(uri) {
 		return PK_Local
 	} else {
+		return PK_Local
+
+		// TODO: it should eventually be returning this.
 		return PK_Asset
 	}
 }

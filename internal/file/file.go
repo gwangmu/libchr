@@ -152,7 +152,7 @@ func (this File) getTOMLString() string {
 //-- struct Header
 
 type Header struct {
-	Version string			`toml:"VersionHeader"`
+	Version string			`toml:"FormatVersion"`
 	CalendarSystem string	`toml:"CalendarSystem,omitempty"`
 	NoteFormat string		`toml:"NoteFormat,omitempty"`
 }
