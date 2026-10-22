@@ -236,6 +236,16 @@ func (this *Chart) GetImports() []*Import {
 	return this.imports
 }
 
+func (this *Chart) GetAssetPaths() []string {
+	// TODO: search both filepath and cachedir.
+	panic("Unimplemented")
+}
+
+func (this *Chart) GetAsset(path string) []byte {
+	// TODO: load from cachedir if exists.
+	panic("Unimplemented")
+}
+
 //-- method (setters)
 
 func (this *Chart) setEmbeddingEvent(o *Event) {
@@ -597,6 +607,16 @@ func (this *Chart) removeImportedObjects(iobj *Import) {
 	}
 }
 
+func (this *Chart) AddAsset(apath string, data []byte) (finalPath string, warns warning.Warnings) {
+	// TODO: write a file in cachedir. (apath = '.chart' not permitted)
+	panic("Unimplemented")
+}
+
+func (this *Chart) AddAssetByURI(apath string, uri string) (finalPath string, warns warning.Warnings, err error) {
+	// TODO: return err if invalid uri. (apath = '.chart' not permitted)
+	panic("Unimplemented")
+}
+
 func (this *Chart) ReserveEventCategory(category string) {
 	if _, ok := this.events[category]; !ok {
 		this.events[category] = []*Event{}
@@ -613,6 +633,11 @@ func (this *Chart) RemoveEventCategory(category string) error {
 		}
 	}
 	return nil
+}
+
+func (this *Chart) RemoveAsset(apath string) {
+	// TODO: create a whiteout file in cachedir.
+	panic("Unimplemented")
 }
 
 //-- method (creation & save)
@@ -715,7 +740,7 @@ func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
 	fobj, moreWarnsE := this.export()
 	warns.Concat(moreWarnsE)
 
-	moreWarnsS, err := file.SaveToURI(filepath, &fobj)
+	moreWarnsS, err := file.SaveFileToURI(filepath, &fobj)
 	warns.Concat(moreWarnsS)
 	if err == nil {
 		this.Filepath = filepath

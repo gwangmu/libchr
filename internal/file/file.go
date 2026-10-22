@@ -36,7 +36,7 @@ type IExportable[T IFileObjectTypes] interface {
 
 type File struct {
 	Filepath string		// LTC file (zip archive)
-	//StageDir string 	// Staging directory (pre-archiving)
+	StageDir string 	// Staging directory (pre-archiving)
 	Header Header
 	Subject Subject
 	Event []Event
@@ -152,9 +152,9 @@ func (this File) getTOMLString() string {
 //-- struct Header
 
 type Header struct {
-	Version string
-	CalendarSystem string
-	NoteFormat string
+	Version string			`toml:"VersionHeader"`
+	CalendarSystem string	`toml:"CalendarSystem,omitempty"`
+	NoteFormat string		`toml:"NoteFormat,omitempty"`
 }
 
 func (this Header) Equal(that Header) bool {

@@ -1,7 +1,6 @@
 package file
 
 import (
-	"errors"
 	"io"
 	"os"
 	"regexp"
@@ -9,8 +8,207 @@ import (
 	"archive/zip"
 	"net/http"
 
+	"github.com/BurntSushi/toml"
 	"github.com/gwangmu/libltc/warning"
 )
+
+func ReadRawDataFromURI(uri string) (ret []byte, err error) {
+	localURI, errL := localizeURI(uri)
+	if errL != nil {
+		return []byte{}, errL
+	}
+
+	bs, err := os.ReadFile(localURI)
+	if err != nil {
+		return []byte{}, err
+	} else {
+		return bs, nil
+	}
+}
+
+func LoadFileFromURI(uri string) (fobj *File, warns warning.Warnings, err error) {
+	// Open archive.
+	// Reference: https://golang.cafe/blog/golang-unzip-file-example
+	ltca, luri, err := openLTCReaderDownloadIfNeeded(uri)
+	if err != nil {
+		warns.Add("cannot load LTC from '%s'.", uri)
+		return nil, warns, err
+	}
+	defer ltca.Close()
+
+	// Initialize File.
+	fobj = &File{}
+	fobj.Filepath = luri
+
+	cdir, err := os.MkdirTemp("", "tmpltcc")
+	if err != nil {
+		fobj.StageDir = cdir
+	}
+
+	// Read LTC objects.
+	if ltch, err := ltca.Open(".chart/header"); err != nil {
+		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Header); err != nil {
+			warns.Add("cannot read LTC header.")
+		} else {
+			for _, ukey := range meta.Undecoded() {
+				warns.Add("cannot decode a field '%s' in the header.", ukey)
+			}
+		}
+	} else {
+		warns.Add("cannot find LTC header.")
+	}
+
+	if ltch, err := ltca.Open(".chart/subject"); err != nil {
+		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Subject); err != nil {
+			warns.Add("cannot read LTC subject.")
+		} else {
+			for _, ukey := range meta.Undecoded() {
+				warns.Add("cannot decode a field '%s' in the subject.", ukey)
+			}
+		}
+	} else {
+		warns.Add("cannot find LTC subject.")
+	}
+
+	for _, f := range ltca.File {
+		if !strings.HasSuffix(f.Name, ".chart") {
+			continue
+		} else if strings.HasSuffix(f.Name, ".chart/events") {
+			fmobj := Event{}
+			if ff, err := f.Open(); err != nil {
+				warns.Add("cannot open LTC event.")
+			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
+				warns.Add("cannot read LTC event.")
+			} else {
+				for _, ukey := range meta.Undecoded() {
+					warns.Add("cannot decode a field '%s' in @0@.", ukey, &fmobj)
+				}
+				fobj.Event = append(fobj.Event, fmobj)
+			}
+		} else if strings.HasSuffix(f.Name, ".chart/annexs") {
+			fmobj := Annex{}
+			if ff, err := f.Open(); err != nil {
+				warns.Add("cannot open LTC annex.")
+			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
+				warns.Add("cannot read LTC annex.")
+			} else {
+				for _, ukey := range meta.Undecoded() {
+					warns.Add("cannot decode a field '%s' in @0@.", ukey, &fmobj)
+				}
+				fobj.Annex = append(fobj.Annex, fmobj)
+			}
+		} else if strings.HasSuffix(f.Name, ".chart/imports") {
+			fmobj := Import{}
+			if ff, err := f.Open(); err != nil {
+				warns.Add("cannot open LTC import.")
+			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
+				warns.Add("cannot read LTC import.")
+			} else {
+				for _, ukey := range meta.Undecoded() {
+					warns.Add("cannot decode a field '%s' in @0@.", ukey, &fmobj)
+				}
+				fobj.Import = append(fobj.Import, fmobj)
+			}
+		}
+	}
+
+	return
+}
+
+func LoadEventFromURI(uri string) (*Event, warning.Warnings, error) {
+	// TODO: 'uri' --> 'ltc path' and 'event id'.
+	// TODO: load 'event id' in 'ltc path'. 
+	panic("Unimplemented")
+}
+
+func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
+	// TODO: create a temp zip archive.
+	// TODO: copy non-whited-outx, non-overwritten files from filepath.
+	// TODO: 'AddFS' cachedir to 'uri'.
+	// TODO: clear cachedir
+	// TODO: do the reverse action of file.getTOMLString().
+	// TODO: move the temp zip archive to 'uri'.
+	// TODO: update 'filepath' of 'fobj'.
+	panic("Unimplemented")
+}
+
+//-- private 
+
+func splitURIIntoPathAndIDs(uri string) (string, []string) {
+	re := regexp.MustCompile(`\?id=(.*?)$`)
+	if matches := re.FindStringSubmatchIndex(uri); matches != nil {
+		path := uri[:matches[0]]
+		ids := strings.Split(uri[matches[2]:matches[3]], "/")
+		return path, ids
+	} else {
+		return uri, []string{}
+	}
+}
+
+func isWebURI(uri string) bool {
+	protRe := regexp.MustCompile(`^https?://`)
+	return protRe.MatchString(uri)
+}
+
+func localizeURI(uri string) (localURI string, err error) {
+	if isWebURI(uri) {
+		resp, err := http.Get(uri)
+		if err != nil {
+			return "", err
+		} else {
+			defer resp.Body.Close()
+			tmpltcaf, errC := os.CreateTemp("", "tmpltca")
+			if errC != nil {
+				return "", errC
+			}
+
+			_, err := io.Copy(tmpltcaf, resp.Body)
+			if err != nil {
+				return "", err
+			}
+
+			localURI = tmpltcaf.Name()
+			tmpltcaf.Close()
+		}
+	} else {
+		localURI = uri
+	}
+	return
+}
+
+func openLTCReaderDownloadIfNeeded(uri string) (*zip.ReadCloser, string, error) {
+	localURI, errL := localizeURI(uri)
+	if errL != nil {
+		return nil, "", errL
+	}
+
+	reader, err := zip.OpenReader(localURI)
+	if err != nil {
+		return nil, "", err
+	} else {
+		return reader, localURI, nil
+	}
+}
+
+// Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
+// without re-implementing a whole TOML writer:
+//  - for struct-based common objects (i.e., name and time), wrap it with 
+// a dummy struct with an array, decode it, and remove the dummy part of the 
+// string. (As of writing this, 'BurntSushi/toml' only inlines a table if
+// it's embedded in a list.)
+//  - for other common objects, return as it is.
+//  - otherwise, just assemble strings.
+// Why do I use this convoluted measure? For two primary reasons:
+//  1) It'll save some typing, for sure. Maybe a week-long labor can be
+//     reduced to an hour-long one.
+//  2) TOML is a general format, meanting that it _still_ has some quirks
+//     in the specification that are hard to miss if I implement a
+//     TOML(-compatible) writer from the ground up.
+// Now, I admit that it could have been a **lot** simplier if 'BurntSushi/toml'
+// have supported forced inline table outputs (and it could be implemented
+// in the future because it's not rocket science), but right now, I'm fairly
+// lazy to place a feature request and also object-oriented (object:
+// the first LTC editor reference implementation).
 
 /*
 func LoadFromString[T IFileObjectTypes, U IFileObjectPtr[T]](ltcstr string) (U, warning.Warnings, error) {
@@ -210,39 +408,7 @@ func LoadFromURI[T IFileObjectTypes, U IFileObjectPtr[T]](uri string) (U, warnin
 		return ret, warns, err
 	}
 }
-*/
 
-func LoadFileFromURI(uri string) (*File, warning.Warnings) {
-	// TODO
-	panic("Unimplemented")
-}
-
-func LoadEventFromURI(uri string) (*Event, warning.Warnings) {
-	// TODO
-	panic("Unimplemented")
-}
-
-// Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
-// without re-implementing a whole TOML writer:
-//  - for struct-based common objects (i.e., name and time), wrap it with 
-// a dummy struct with an array, decode it, and remove the dummy part of the 
-// string. (As of writing this, 'BurntSushi/toml' only inlines a table if
-// it's embedded in a list.)
-//  - for other common objects, return as it is.
-//  - otherwise, just assemble strings.
-// Why do I use this convoluted measure? For two primary reasons:
-//  1) It'll save some typing, for sure. Maybe a week-long labor can be
-//     reduced to an hour-long one.
-//  2) TOML is a general format, meanting that it _still_ has some quirks
-//     in the specification that are hard to miss if I implement a
-//     TOML(-compatible) writer from the ground up.
-// Now, I admit that it could have been a **lot** simplier if 'BurntSushi/toml'
-// have supported forced inline table outputs (and it could be implemented
-// in the future because it's not rocket science), but right now, I'm fairly
-// lazy to place a feature request and also object-oriented (object:
-// the first LTC editor reference implementation).
-
-/*
 func SaveToString(fobj IFileObject) (string, warning.Warnings, error) {
 	warns := warning.Warnings{}
 
@@ -277,8 +443,3 @@ func SaveToURI(uri string, fobj IFileObject) (warning.Warnings, error) {
 	return warns, err
 }
 */
-
-func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
-	// TODO
-	panic("Unimplemented")
-}
