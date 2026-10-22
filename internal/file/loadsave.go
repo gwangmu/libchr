@@ -131,20 +131,27 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 }
 
 func LoadEventFromURI(base string, uri string) (*Event, warning.Warnings, error) {
-	// TODO: 'uri' --> 'ltc path' and 'event id'.
-	// TODO: load 'event id' in 'ltc path'. 
-	panic("Unimplemented")
-
-	/*
 	// Split URI into path and ID.
 	path, ids := splitURIIntoPathAndIDs(uri)
 	warns := warning.Warnings{}
+	var err error
 
+	// Derive requested event.
 	for i, id := range ids {
-		ltce, link, err := loadLTCObjectFromPath(path, id)
-		if err != nil {
-			warns.Add("cannot find the event.")
-			return nil, warns, err
+		var ltce *Event
+		var link string
+		for {
+			ltce, link, err = loadLTCObjectFromPath(base, path, id)
+			if err != nil {
+				goto errout
+			}
+			if ltce == nil || ltce.EmbedEvent == nil {
+				break
+			} else {
+				if ltce, _, err = LoadEventFromURI(base, *ltce.EmbedEvent); err != nil {
+					return nil, warns, errors.New("Wrong EmbedEvent")
+				}
+			}
 		}
 
 		if i == len(ids) - 1 {
@@ -155,20 +162,14 @@ func LoadEventFromURI(base string, uri string) (*Event, warning.Warnings, error)
 				return ltce, warns, nil
 			}
 		} else {
+			base = path
 			path = link
 		}
 	}
 
-	// Open archive.
-	// Reference: https://golang.cafe/blog/golang-unzip-file-example
-	ltca, lpath, err := openLTCReaderDownloadIfNeeded(path)
-	if err != nil {
-		warns.Add("cannot load LTC from '%s'.", uri)
-		return nil, warns, err
-	}
-
-	defer ltca.Close()
-	*/
+errout:
+	warns.Add("cannot find the event.")
+	return nil, warns, err
 }
 
 func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
@@ -238,6 +239,49 @@ func getIOFileFromPath(base string, path string) (f *os.File, err error) {
 	}
 
 	return
+}
+
+func loadLTCObjectFromPath(base string, path string, id string) (maybeLTCE *Event, link string, err error) {
+	f, err := getIOFileFromPath(base, path)
+	if err != nil {
+		return nil, "", err
+	}
+
+	var buf map[string]any
+	if _, err := toml.NewDecoder(f).Decode(&buf); err != nil {
+		return nil, "", err
+	} else {
+		if _, ok := buf["ID"]; !ok {
+			return nil, "", errors.New("Not a valid LTC object")
+		}
+
+		var ltce *Event
+		if sid, ok := buf["ID"].(string); ok && len(sid) > 1 && sid[0:1] == "e" {
+			ltce = &Event{}
+			f.Seek(0, io.SeekStart)
+			if _, err := toml.NewDecoder(f).Decode(ltce); err != nil {
+				return nil, "", err
+			} else {
+				ltce = nil
+			}
+		}
+
+		if ltce != nil {
+			if ltce.EmbedChart != nil {
+				return ltce, *ltce.EmbedChart, nil
+			} else {
+				return ltce, "", nil
+			}
+		} else if _, ok := buf["Link"]; ok {
+			if slink, ok := buf["Link"].(string); ok {
+				return nil, slink, nil
+			} else {
+				return nil, "", errors.New("Non-string link")
+			}
+		} else {
+			return ltce, "", nil
+		}
+	}
 }
 
 func openLTCReaderDownloadIfNeeded(base string, uri string) (*zip.ReadCloser, string, error) {
