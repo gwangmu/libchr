@@ -103,7 +103,7 @@ type SummaryElement struct {
 //-- IWarningObj helper methods
 
 func toSentenceCase(s string) string {
-	re := regexp.MustCompile(`(?:^\s*|[\.\?\!]\s*)([a-z])`)
+	re := regexp.MustCompile(`(?:^\s*|[\.\?\!]\s+)([a-z])`)
 	if mas := re.FindAllStringSubmatchIndex(s, -1); mas != nil {
 		for _, ma := range mas {
 			s = s[:ma[2]] + string(strings.ToUpper(s[ma[2]:ma[2]+1])) + s[ma[2]+1:]
