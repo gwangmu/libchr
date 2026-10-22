@@ -544,7 +544,11 @@ func CreateEmptyEvent() *Event {
 
 func (this *Event) loadEmbeddedEvent() (warns warning.Warnings) {
 	if this.IsEventEmbedding() && this.embeddedEvent == nil {
-		efevent, moreWarns, err := file.LoadEventFromURI(*this.eventEmbedLink)
+		base := ""
+		if this.chart != nil {
+			base = this.chart.Filepath
+		}
+		efevent, moreWarns, err := file.LoadEventFromURI(base, *this.eventEmbedLink)
 		if err != nil {
 			warns.Add("@0@ cannot load an embedded event.", this)
 			this.embeddedEvent = CreateEmptyEvent()
@@ -568,7 +572,11 @@ func (this *Event) unloadEmbeddedEvent() {
 
 func (this *Event) loadEmbeddedChart() (warns warning.Warnings) {
 	if this.IsChartEmbedding() && this.embeddedChart == nil {
-		efile, moreWarns, err := file.LoadFileFromURI(*this.chartEmbedLink)
+		base := ""
+		if this.chart != nil {
+			base = this.chart.Filepath
+		}
+		efile, moreWarns, err := file.LoadFileFromURI(base, *this.chartEmbedLink)
 		warns.Concat(moreWarns)
 		if err != nil {
 			warns.Add("@0@ cannot load an embedded chart.", this)

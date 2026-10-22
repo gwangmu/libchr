@@ -1,24 +1,33 @@
 package file
 
 import (
+	"errors"
 	"io"
 	"os"
 	"regexp"
 	"strings"
 	"archive/zip"
 	"net/http"
+	"path/filepath"
 
 	"github.com/BurntSushi/toml"
 	"github.com/gwangmu/libltc/warning"
 )
 
-func ReadRawDataFromURI(uri string) (ret []byte, err error) {
-	localURI, errL := localizeURI(uri)
+func ReadRawDataFromURI(base string, uri string) ([]byte, error) {
+	path, ids := splitURIIntoPathAndIDs(uri)
+	if len(ids) != 0 {
+		return []byte{}, errors.New("Cannot read chart object")
+	}
+
+	f, errL := getIOFileFromPath(base, path)
 	if errL != nil {
 		return []byte{}, errL
 	}
+	defer f.Close()
 
-	bs, err := os.ReadFile(localURI)
+	bs := []byte{}
+	_, err := f.Read(bs)
 	if err != nil {
 		return []byte{}, err
 	} else {
@@ -26,10 +35,16 @@ func ReadRawDataFromURI(uri string) (ret []byte, err error) {
 	}
 }
 
-func LoadFileFromURI(uri string) (fobj *File, warns warning.Warnings, err error) {
+func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warnings, err error) {
+	_, ids := splitURIIntoPathAndIDs(uri)
+	if len(ids) != 0 {
+		warns.Add("cannot read chart object")
+		return nil, warns, errors.New("Cannot read chart object")
+	}
+
 	// Open archive.
 	// Reference: https://golang.cafe/blog/golang-unzip-file-example
-	ltca, luri, err := openLTCReaderDownloadIfNeeded(uri)
+	ltca, luri, err := openLTCReaderDownloadIfNeeded(base, uri)
 	if err != nil {
 		warns.Add("cannot load LTC from '%s'.", uri)
 		return nil, warns, err
@@ -115,10 +130,45 @@ func LoadFileFromURI(uri string) (fobj *File, warns warning.Warnings, err error)
 	return
 }
 
-func LoadEventFromURI(uri string) (*Event, warning.Warnings, error) {
+func LoadEventFromURI(base string, uri string) (*Event, warning.Warnings, error) {
 	// TODO: 'uri' --> 'ltc path' and 'event id'.
 	// TODO: load 'event id' in 'ltc path'. 
 	panic("Unimplemented")
+
+	/*
+	// Split URI into path and ID.
+	path, ids := splitURIIntoPathAndIDs(uri)
+	warns := warning.Warnings{}
+
+	for i, id := range ids {
+		ltce, link, err := loadLTCObjectFromPath(path, id)
+		if err != nil {
+			warns.Add("cannot find the event.")
+			return nil, warns, err
+		}
+
+		if i == len(ids) - 1 {
+			if ltce == nil {
+				warns.Add("cannot find the event.")
+				return nil, warns, errors.New("Event ID not resolved")
+			} else {
+				return ltce, warns, nil
+			}
+		} else {
+			path = link
+		}
+	}
+
+	// Open archive.
+	// Reference: https://golang.cafe/blog/golang-unzip-file-example
+	ltca, lpath, err := openLTCReaderDownloadIfNeeded(path)
+	if err != nil {
+		warns.Add("cannot load LTC from '%s'.", uri)
+		return nil, warns, err
+	}
+
+	defer ltca.Close()
+	*/
 }
 
 func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
@@ -145,50 +195,133 @@ func splitURIIntoPathAndIDs(uri string) (string, []string) {
 	}
 }
 
-func isWebURI(uri string) bool {
-	protRe := regexp.MustCompile(`^https?://`)
-	return protRe.MatchString(uri)
+func getPathKind(uri string) PathKind {
+	if protRe := regexp.MustCompile(`^https?://`); protRe.MatchString(uri) {
+		return PK_Web
+	} else if filepath.IsAbs(uri) {
+		return PK_Local
+	} else {
+		return PK_Asset
+	}
 }
 
-func localizeURI(uri string) (localURI string, err error) {
-	if isWebURI(uri) {
-		resp, err := http.Get(uri)
+func getIOFileFromPath(base string, path string) (f *os.File, err error) {
+	switch getPathKind(path) {
+	case PK_Web:
+		// TODO: send a http request with '?id=<id>'.
+		// TODO: if failed, fall back to downloading 'path' and find 'id' locally.
+		if reader, _, err := openLTCReaderDownloadIfNeeded(base, path); err != nil {
+			return nil, err
+		} else {
+			if f, err := reader.Open(path); err != nil {
+				return nil, err
+			} else {
+				return f.(*os.File), nil
+			}
+		}
+	case PK_Local:
+		if f, err := os.Open(path); err != nil {
+			return nil, err
+		} else {
+			return f, nil
+		}
+	case PK_Asset:
+		if reader, err := zip.OpenReader(base); err != nil {
+			return nil, err
+		} else {
+			if f, err := reader.Open(path); err != nil {
+				return nil, err
+			} else {
+				return f.(*os.File), nil
+			}
+		}
+	}
+
+	return
+}
+
+func openLTCReaderDownloadIfNeeded(base string, uri string) (*zip.ReadCloser, string, error) {
+	path, ids := splitURIIntoPathAndIDs(uri)
+	if len(ids) != 0 {
+		return nil, "", errors.New("Cannot read chart object")
+	}
+
+	switch getPathKind(path) {
+	case PK_Web:
+		resp, err := http.Get(path)
 		if err != nil {
-			return "", err
+			return nil, "", err
 		} else {
 			defer resp.Body.Close()
 			tmpltcaf, errC := os.CreateTemp("", "tmpltca")
 			if errC != nil {
-				return "", errC
+				return nil, "", errC
 			}
 
 			_, err := io.Copy(tmpltcaf, resp.Body)
 			if err != nil {
-				return "", err
+				tmpltcaf.Close()
+				return nil, "", err
 			}
 
-			localURI = tmpltcaf.Name()
+			tmpltcafn := tmpltcaf.Name()
 			tmpltcaf.Close()
+
+			if reader, err := zip.OpenReader(tmpltcafn); err != nil {
+				return nil, "", err
+			} else {
+				return reader, tmpltcafn, nil
+			}
 		}
-	} else {
-		localURI = uri
+	case PK_Local:
+		reader, err := zip.OpenReader(path)
+		if err != nil {
+			return nil, "", err
+		} else {
+			return reader, path, nil
+		}
+	case PK_Asset:
+		reader, err := zip.OpenReader(base)
+		if err != nil {
+			return nil, "", err
+		} else {
+			ltcfe, err := reader.Open(path)
+			if err != nil {
+				return nil, "", err
+			}
+
+			defer reader.Close()
+			tmpltcaf, errC := os.CreateTemp("", "tmpltca")
+			if errC != nil {
+				return nil, "", errC
+			}
+
+			_, errP := io.Copy(tmpltcaf, ltcfe)
+			if errP != nil {
+				tmpltcaf.Close()
+				return nil, "", errP
+			}
+
+			tmpltcafn := tmpltcaf.Name()
+			tmpltcaf.Close()
+
+			if reader, err := zip.OpenReader(tmpltcafn); err != nil {
+				return nil, "", err
+			} else {
+				return reader, tmpltcafn, nil
+			}
+		}
+	default:
+		return nil, "", errors.New("Bogus URI kind")
 	}
-	return
 }
 
-func openLTCReaderDownloadIfNeeded(uri string) (*zip.ReadCloser, string, error) {
-	localURI, errL := localizeURI(uri)
-	if errL != nil {
-		return nil, "", errL
-	}
-
-	reader, err := zip.OpenReader(localURI)
-	if err != nil {
-		return nil, "", err
-	} else {
-		return reader, localURI, nil
-	}
-}
+type PathKind int
+const (
+	PK_Asset PathKind = iota
+	PK_Local
+	PK_Web
+)
 
 // Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
 // without re-implementing a whole TOML writer:
