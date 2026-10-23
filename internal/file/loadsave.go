@@ -152,6 +152,93 @@ func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
 	}
 }
 
+func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
+	path, ids := splitURIIntoPathAndIDs(uri)
+	if len(ids) != 0 {
+		return "", errors.New("Cannot localize chart object")
+	}
+
+	switch GetPathKind(path) {
+	case PK_Web:
+		resp, err := http.Get(path)
+		if err != nil {
+			return "", err
+		} 
+		defer resp.Body.Close()
+
+		tmpltcaf, errC := os.CreateTemp("", "tmpltca")
+		if errC != nil {
+			return "", errC
+		}
+		defer tmpltcaf.Close()
+
+		_, errX := io.Copy(tmpltcaf, resp.Body)
+		if errX != nil {
+			return "", errX
+		}
+
+		return tmpltcaf.Name(), nil
+	case PK_Local:
+		return uri, nil
+	case PK_Asset:
+		var ltcfe *os.File
+		if assget != nil {
+			reader, err := zip.OpenReader(base)
+			if err != nil {
+				return "", err
+			} 
+			defer reader.Close()
+
+			if _ltcfe, err := reader.Open(path); err != nil {
+				return "", err
+			} else {
+				ltcfe = _ltcfe.(*os.File)
+			}
+		} else {
+			ltcfe = assget(path)
+		}
+
+		tmpltcaf, errC := os.CreateTemp("", "tmpltca")
+		if errC != nil {
+			return "", errC
+		}
+		defer tmpltcaf.Close()
+
+		_, errX := io.Copy(tmpltcaf, ltcfe)
+		if errX != nil {
+			return "", errX
+		}
+
+		return tmpltcaf.Name(), nil
+	default:
+		return "", errors.New("Bogus URI kind")
+	}
+}
+
+// Returns a 'zip.ReadCloser' (reader), a local path (lpath), and an error (err).
+// If 'uri' is a local kind, 'lpath' should be the same as 'uri'. 
+// If 'uri' is an asset kind, 'lpath' is a temporary zip's path on the filesystem.
+//  - The temporary zip at 'lpath' is extracted from 'base'.
+// If 'uri' is a web kind, 'lpath' is a temporary zip's path on the filesystem.
+//  - The temporary zip at 'lpath' is downloaded.
+// 'uri' shouldn't have IDs.
+func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
+	path, ids := splitURIIntoPathAndIDs(uri)
+	if len(ids) != 0 {
+		return nil, "", errors.New("Cannot read chart object")
+	}
+
+	if luri, err := LocalizeURI(assget, base, path); err != nil {
+		return nil, "", err
+	} else {
+		if reader, err := zip.OpenReader(luri); err != nil {
+			return nil, "", err
+		} else {
+			return reader, luri, nil
+		}
+	}
+}
+
 //-- private 
 
 func splitURIIntoPathAndIDs(uri string) (string, []string) {
@@ -255,93 +342,6 @@ func loadChartLocalObject(assget AssetGetter, base string, cpath string, id stri
 	}
 
 	return nil
-}
-
-// Returns a 'zip.ReadCloser' (reader), a local path (lpath), and an error (err).
-// If 'uri' is a local kind, 'lpath' should be the same as 'uri'. 
-// If 'uri' is an asset kind, 'lpath' is a temporary zip's path on the filesystem.
-//  - The temporary zip at 'lpath' is extracted from 'base'.
-// If 'uri' is a web kind, 'lpath' is a temporary zip's path on the filesystem.
-//  - The temporary zip at 'lpath' is downloaded.
-// 'uri' shouldn't have IDs.
-func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
-	path, ids := splitURIIntoPathAndIDs(uri)
-	if len(ids) != 0 {
-		return nil, "", errors.New("Cannot read chart object")
-	}
-
-	switch GetPathKind(path) {
-	case PK_Web:
-		resp, err := http.Get(path)
-		if err != nil {
-			return nil, "", err
-		} else {
-			defer resp.Body.Close()
-			tmpltcaf, errC := os.CreateTemp("", "tmpltca")
-			if errC != nil {
-				return nil, "", errC
-			}
-
-			_, err := io.Copy(tmpltcaf, resp.Body)
-			if err != nil {
-				tmpltcaf.Close()
-				return nil, "", err
-			}
-
-			tmpltcafn := tmpltcaf.Name()
-			tmpltcaf.Close()
-
-			if reader, err := zip.OpenReader(tmpltcafn); err != nil {
-				return nil, "", err
-			} else {
-				return reader, tmpltcafn, nil
-			}
-		}
-	case PK_Local:
-		reader, err := zip.OpenReader(path)
-		if err != nil {
-			return nil, "", err
-		} else {
-			return reader, path, nil
-		}
-	case PK_Asset:
-		var ltcfe *os.File
-		if assget != nil {
-			if reader, err := zip.OpenReader(base); err != nil {
-				return nil, "", err
-			} else { 
-				defer reader.Close()
-				if _ltcfe, err := reader.Open(path); err != nil {
-					return nil, "", err
-				} else {
-					ltcfe = _ltcfe.(*os.File)
-				}
-			}
-		} else {
-			ltcfe = assget(path)
-		}
-
-		tmpltcaf, errC := os.CreateTemp("", "tmpltca")
-		if errC != nil {
-			return nil, "", errC
-		}
-		defer tmpltcaf.Close()
-
-		_, errP := io.Copy(tmpltcaf, ltcfe)
-		if errP != nil {
-			tmpltcaf.Close()
-			return nil, "", errP
-		}
-
-		tmpltcafn := tmpltcaf.Name()
-		if reader, err := zip.OpenReader(tmpltcafn); err != nil {
-			return nil, "", err
-		} else {
-			return reader, tmpltcafn, nil
-		}
-	default:
-		return nil, "", errors.New("Bogus URI kind")
-	}
 }
 
 //-- vvv constants vvv

@@ -667,18 +667,71 @@ func (this *Chart) removeImportedObjects(iobj *Import) {
 }
 
 func (this *Chart) AddAsset(apath string, data []byte, overwrite bool) error {
-	// TODO: write a file in cachedir. (apath = '.chart' not permitted)
-	panic("Unimplemented")
+	if err := this.checkAddAssetSanity(apath, overwrite); err != nil {
+		return err
+	}
+
+	if tmpltcaf, err := os.CreateTemp("", "tmpltca"); err != nil {
+		return err
+	} else {
+		defer tmpltcaf.Close()
+		if _, err := tmpltcaf.Write(data); err != nil {
+			return err
+		} else {
+			return this.moveTempFileToCache(apath, tmpltcaf.Name())
+		}
+	}
 }
 
 func (this *Chart) AddAssetByURI(apath string, uri string, overwrite bool) error {
-	// TODO: return err if invalid uri. (apath = '.chart' not permitted)
-	panic("Unimplemented")
+	if err := this.checkAddAssetSanity(apath, overwrite); err != nil {
+		return err
+	}
+
+	if luri, err := file.LocalizeURI(this.GetAssetOSFile, "", uri); err != nil {
+		return err
+	} else {
+		return this.moveTempFileToCache(apath, luri)
+	}
 }
 
 func (this *Chart) AddAssetByOSFile(apath string, f *os.File, overwrite bool) error {
-	// TODO: return err if invalid uri. (apath = '.chart' not permitted)
-	panic("Unimplemented")
+	if err := this.checkAddAssetSanity(apath, overwrite); err != nil {
+		return err
+	}
+
+	if tmpltcaf, err := os.CreateTemp("", "tmpltca"); err != nil {
+		return err
+	} else {
+		defer tmpltcaf.Close()
+		if _, err := io.Copy(tmpltcaf, f); err != nil {
+			return err
+		} else {
+			return this.moveTempFileToCache(apath, tmpltcaf.Name())
+		}
+	}
+}
+
+func (this *Chart) checkAddAssetSanity(apath string, overwrite bool) error {
+	if this.cacheDir == "" {
+		return errors.New("No cachedir")
+	}
+
+	if strings.HasPrefix(apath, ".chart") {
+		return errors.New("Invalid asset name")
+	}
+
+	if !overwrite && slices.Contains(this.GetAssetPaths(), apath) {
+		return errors.New("Asset already exists")
+	}
+	
+	return nil
+}
+
+func (this *Chart) moveTempFileToCache(apath string, tpath string) error {
+	lpath := this.cacheDir + "/" + apath
+	os.MkdirAll(filepath.Dir(lpath), os.ModePerm)
+	return os.Rename(tpath, lpath)
 }
 
 func (this *Chart) ReserveEventCategory(category string) {
