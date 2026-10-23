@@ -35,7 +35,7 @@ type IExportable[T IFileObjectTypes] interface {
 //-- struct File
 
 type File struct {
-	Filepath string		// LTC file (zip archive)
+	Filepath string		// LTC archive (zip)
 	CacheDir string 	// Cache directory (pre-archiving)
 	Header Header
 	Subject Subject

@@ -16,7 +16,7 @@ import (
 )
 
 type Chart struct {
-	Filepath string
+	Filepath string			// Backing LTC archive. This may be empty.
 	Version Version
 	CalendarSystem string
 	NoteFormat string
@@ -31,7 +31,7 @@ type Chart struct {
 	embeddingEvent *Event	// Only if this chart is embedded as a subchart. 
 	importingObj *Import	// Only if this chart is imported.
 
-	cacheDir string
+	cacheDir string			// This SHOULD exist.
 }
 
 //-- interface IChart (package internal)
