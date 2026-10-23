@@ -705,10 +705,13 @@ func TestAssetControl_Chart(t *testing.T) {
 
 	achart, awarn, aerr := file.LoadFileFromURI(chart.GetAssetOSFile, "single_annex.ltc")
 	test.PrintAllWarnings(awarn)
-	t.Log(aerr)
-	t.Log(achart)
+	if aerr != nil {
+		t.Fatal(aerr)
+	}
+	test.AssertEQ(achart.Annex[0].Title, "Whatever")
+	test.AssertEQ(achart.Annex[0].Data, "hello, world")
+	test.AssertEQ(*achart.Annex[0].CreateDate.Year, 2026)
 
-	// TODO: load chart from 'single_annex.ltc'.
 	// TODO: create/remove subdir asset.
 	// TODO: save test. (cacheDir == "" after 'flush')
 
