@@ -8,6 +8,8 @@ import (
 	"strings"
 	"maps"
 	"regexp"
+	"io/fs"
+	"path/filepath"
 
 	"github.com/gwangmu/libltc/warning"
 	"github.com/gwangmu/libltc/internal/file"
@@ -241,8 +243,49 @@ func (this *Chart) GetImports() []*Import {
 }
 
 func (this *Chart) GetAssetPaths() []string {
-	// TODO: search both filepath and cachedir.
-	panic("Unimplemented")
+	asspaths := []string{}
+	wopaths := []string{}
+
+	if this.cacheDir != "" {
+		filepath.WalkDir(this.cacheDir, func (p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				return nil
+			}
+			rp := strings.TrimPrefix(p, this.cacheDir + "/")
+			if d.IsDir() && strings.HasPrefix(rp, ".chart") {
+				return fs.SkipDir
+			}
+			if isWhiteoutFile(p) {
+				wopaths = append(wopaths, rp)
+			} else {
+				asspaths = append(asspaths, rp)
+			}
+			return nil
+		})
+	}
+	
+	if this.Filepath != "" {
+		if reader, _, err := file.OpenLTCReader(nil, "", this.Filepath); err == nil {
+			for _, f := range reader.File {
+				if !strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
+					continue
+				}
+				asspaths = append(asspaths, f.Name)
+			}
+			reader.Close()
+		}
+	}
+
+	ret := []string{}
+	for _, ap := range asspaths {
+		if !slices.Contains(wopaths, ap) {
+			ret = append(ret, ap)
+		}
+	}
+	return ret
 }
 
 func (this *Chart) GetAsset(path string) []byte {
@@ -870,12 +913,12 @@ func (this *Chart) getObjectsWithIDGetter(id string, idGetter func(IMajor) strin
 // The cache mechanism is practically the same as OverlayFS in Linux. I'd much 
 // rather use it because it'll surely save some key strokes, but I don't expect 
 // it to be OS-independent (e.g., Windows). Just implement a poorman's version.
-func createWhiteoutFile(lpath string) {
+func createWhiteoutFile(lpath string) error {
 	// TODO
 	panic("Unimplemented")
 }
 
-func isWhiteoutFile(lpath string) {
+func isWhiteoutFile(lpath string) bool {
 	// TODO
 	panic("Unimplemented")
 }

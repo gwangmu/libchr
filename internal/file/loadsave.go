@@ -26,7 +26,7 @@ func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.
 
 	// Open archive.
 	// Reference: https://golang.cafe/blog/golang-unzip-file-example
-	ltca, luri, err := openLTCReader(assget, "", uri)
+	ltca, luri, err := OpenLTCReader(assget, "", uri)
 	if err != nil {
 		warns.Add("cannot load LTC from '%s'.", uri)
 		return nil, warns, err
@@ -219,7 +219,7 @@ func loadEventFromURIImpl(assget AssetGetter, base string, uri string) (eobj *Ev
 }
 
 func loadChartLocalObject(assget AssetGetter, base string, cpath string, id string) any {
-	reader, _, err := openLTCReader(assget, base, cpath)
+	reader, _, err := OpenLTCReader(assget, base, cpath)
 	if err != nil {
 		return nil
 	}
@@ -264,7 +264,7 @@ func loadChartLocalObject(assget AssetGetter, base string, cpath string, id stri
 // If 'uri' is a web kind, 'lpath' is a temporary zip's path on the filesystem.
 //  - The temporary zip at 'lpath' is downloaded.
 // 'uri' shouldn't have IDs.
-func openLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
+func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
 	path, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return nil, "", errors.New("Cannot read chart object")
