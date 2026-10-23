@@ -381,7 +381,7 @@ func TestExport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading imports from 'single_import.ltc'...")
-	fs, _, _ := file.LoadFileFromURI("", "./single_import.ltc")
+	fs, _, _ := file.LoadFileFromURI(nil, "./single_import.ltc")
 
 	fsa := fs.Import[0]
 	csa, _ := createImportFromParsed(fsa)
@@ -391,7 +391,7 @@ func TestExport_Import(t *testing.T) {
 	test.AssertEQ(fsa.Equal(esa), true)
 
 	t.Logf("Loading imports from 'offset_import.ltc'...")
-	fi, _, _ := file.LoadFileFromURI("", "./offset_import.ltc")
+	fi, _, _ := file.LoadFileFromURI(nil, "./offset_import.ltc")
 	slices.SortFunc(fi.Import, func (ea, eb file.Import) int {
 		aid, _ := strconv.Atoi(ea.ID[1:])
 		bid, _ := strconv.Atoi(eb.ID[1:])
@@ -419,7 +419,7 @@ func TestExport_Import(t *testing.T) {
 	test.AssertEQ(eia8.Equal(eia6), true)
 
 	t.Logf("Loading imports from 'start_end_import.ltc'...")
-	fe, _, _ := file.LoadFileFromURI("", "./start_end_import.ltc")
+	fe, _, _ := file.LoadFileFromURI(nil, "./start_end_import.ltc")
 
 	fea12 := fe.Import[12]
 	cea12, _ := createImportFromParsed(fea12)

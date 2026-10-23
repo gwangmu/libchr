@@ -2,6 +2,8 @@ package libltc
 
 import (
 	"errors"
+	"io"
+	"os"
 	"slices"
 	"strings"
 	"maps"
@@ -26,6 +28,8 @@ type Chart struct {
 
 	embeddingEvent *Event	// Only if this chart is embedded as a subchart. 
 	importingObj *Import	// Only if this chart is imported.
+
+	cacheDir string
 }
 
 //-- interface IChart (package internal)
@@ -242,7 +246,19 @@ func (this *Chart) GetAssetPaths() []string {
 }
 
 func (this *Chart) GetAsset(path string) []byte {
-	// TODO: load from cachedir if exists.
+	if f := this.GetAssetOSFile(path); f != nil {
+		if bs, err := io.ReadAll(f); err == nil {
+			return bs
+		}
+		f.Close()
+	}
+	return []byte{}
+}
+
+// NOTE: Make sure to close it after use!!!
+func (this *Chart) GetAssetOSFile(path string) *os.File {
+	// TODO: search cachedir first.
+	// TODO: If not exist, search 'Filepath' archive. If exist, cache it and return.
 	panic("Unimplemented")
 }
 
@@ -607,12 +623,17 @@ func (this *Chart) removeImportedObjects(iobj *Import) {
 	}
 }
 
-func (this *Chart) AddAsset(apath string, data []byte) (finalPath string, warns warning.Warnings) {
+func (this *Chart) AddAsset(apath string, data []byte, overwrite bool) (warns warning.Warnings, err error) {
 	// TODO: write a file in cachedir. (apath = '.chart' not permitted)
 	panic("Unimplemented")
 }
 
-func (this *Chart) AddAssetByURI(apath string, uri string) (finalPath string, warns warning.Warnings, err error) {
+func (this *Chart) AddAssetByURI(apath string, uri string, overwrite bool) (warns warning.Warnings, err error) {
+	// TODO: return err if invalid uri. (apath = '.chart' not permitted)
+	panic("Unimplemented")
+}
+
+func (this *Chart) AddAssetByOSFile(apath string, f *os.File, overwrite bool) (warns warning.Warnings, err error) {
 	// TODO: return err if invalid uri. (apath = '.chart' not permitted)
 	panic("Unimplemented")
 }
@@ -637,6 +658,11 @@ func (this *Chart) RemoveEventCategory(category string) error {
 
 func (this *Chart) RemoveAsset(apath string) {
 	// TODO: create a whiteout file in cachedir.
+	panic("Unimplemented")
+}
+
+func (this *Chart) ExtractAsset(apath string) {
+	// TODO
 	panic("Unimplemented")
 }
 
@@ -710,7 +736,7 @@ func CreateChart(uri string) (*Chart, warning.Warnings) {
 	}
 
 	// Parse LTC file in TOML format.
-	ltcf, warns, err := file.LoadFileFromURI("", uri)
+	ltcf, warns, err := file.LoadFileFromURI(nil, uri)
 	if err != nil {
 		return CreateEmptyChart(), warns
 	}
@@ -839,6 +865,19 @@ func (this *Chart) getObjectsWithIDGetter(id string, idGetter func(IMajor) strin
 		}
 	}
 	return 
+}
+
+// The cache mechanism is practically the same as OverlayFS in Linux. I'd much 
+// rather use it because it'll surely save some key strokes, but I don't expect 
+// it to be OS-independent (e.g., Windows). Just implement a poorman's version.
+func createWhiteoutFile(lpath string) {
+	// TODO
+	panic("Unimplemented")
+}
+
+func isWhiteoutFile(lpath string) {
+	// TODO
+	panic("Unimplemented")
 }
 
 func splitIntoInChartQualIDs(absQualID string) (ret []string) {

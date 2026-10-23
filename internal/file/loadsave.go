@@ -1,7 +1,6 @@
 package file
 
 import (
-	"fmt"
 	"errors"
 	"io"
 	"os"
@@ -15,7 +14,10 @@ import (
 	"github.com/gwangmu/libltc/warning"
 )
 
-func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warnings, err error) {
+type AssetGetter = func (string) *os.File 
+type AssetSetter = func (string, *os.File, bool) (warning.Warnings, error)
+
+func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.Warnings, err error) {
 	_, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		warns.Add("cannot read chart object")
@@ -24,7 +26,7 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 
 	// Open archive.
 	// Reference: https://golang.cafe/blog/golang-unzip-file-example
-	ltca, luri, err := openLTCReader(base, uri)
+	ltca, luri, err := openLTCReader(assget, "", uri)
 	if err != nil {
 		warns.Add("cannot load LTC from '%s'.", uri)
 		return nil, warns, err
@@ -115,28 +117,8 @@ func LoadFileFromURI(base string, uri string) (fobj *File, warns warning.Warning
 	return
 }
 
-func LoadEventFromURI(base string, uri string) (eobj *Event, warns warning.Warnings, err error) {
-	cpath, ids := splitURIIntoPathAndIDs(uri)
-	for i, id := range ids {
-		obj := loadChartLocalObject(base, cpath, id)
-
-		if i < len(ids) - 1 {
-			if eobj, ok := obj.(*Event); ok && eobj.EmbedChart != nil {
-				base = cpath
-				cpath = *eobj.EmbedChart
-			} else if iobj, ok := obj.(*Import); ok && iobj.Link != "" {
-				base = cpath
-				cpath = iobj.Link
-			} else {
-				return nil, warns, errors.New("Link not continued")
-			}
-		} else {
-			if eobj, ok := obj.(*Event); ok {
-				return eobj, warns, nil
-			}
-		}
-	}
-	return nil, warns, errors.New("Referecing non-event or no such file")
+func LoadEventFromURI(assget AssetGetter, uri string) (eobj *Event, warns warning.Warnings, err error) {
+	return loadEventFromURIImpl(assget, "", uri)
 }
 
 func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
@@ -150,13 +132,13 @@ func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
 	panic("Unimplemented")
 }
 
-func ReadRawDataFromURI(base string, uri string) ([]byte, error) {
+func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
 	path, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return []byte{}, errors.New("Cannot read chart object")
 	}
 
-	f, errL := getIOFileFromPath(base, path)
+	f, errL := getOSFileFromPath(assget, path)
 	if errL != nil {
 		return []byte{}, errL
 	}
@@ -183,45 +165,65 @@ func splitURIIntoPathAndIDs(uri string) (string, []string) {
 	}
 }
 
-func getIOFileFromPath(cpath string, opath string) (f *os.File, err error) {
+func getOSFileFromPath(assget AssetGetter, opath string) (f *os.File, err error) {
 	switch GetPathKind(opath) {
 	case PK_Web:
 		// TODO: send a http request with '?id=<id>'.
 		// TODO: if failed, fall back to downloading 'path' and find 'id' locally.
 		panic("Unimplemented")
 	case PK_Local:
-		if cpath != "" {
-			return nil, errors.New("Wrong argument for local file")
-		}
 		if f, err := os.Open(opath); err != nil {
 			return nil, err
 		} else {
 			return f, nil
 		}
 	case PK_Asset:
-		if cpath == "" {
-			return nil, errors.New("Wrong argument for local file")
+		if assget == nil {
+			return nil, errors.New("Nil asset getter")
 		}
-		if reader, err := zip.OpenReader(cpath); err != nil {
-			return nil, err
+		if f := assget(opath); f == nil {
+			return nil, errors.New("No such asset") 
 		} else {
-			if f, err := reader.Open(opath); err != nil {
-				return nil, err
-			} else {
-				return f.(*os.File), nil
-			}
+			return f, nil
 		}
 	}
 
 	return
 }
 
-func loadChartLocalObject(base string, cpath string, id string) any {
-fmt.Println(base + " :: " + cpath + " :: " + id)
-	reader, _, err := openLTCReader(base, cpath)
+// 'assget' and 'base' are mutually exclusively zero.
+func loadEventFromURIImpl(assget AssetGetter, base string, uri string) (eobj *Event, warns warning.Warnings, err error) {
+	cpath, ids := splitURIIntoPathAndIDs(uri)
+	for i, id := range ids {
+		obj := loadChartLocalObject(assget, base, cpath, id)
+
+		if i < len(ids) - 1 {
+			if eobj, ok := obj.(*Event); ok && eobj.EmbedChart != nil {
+				assget = nil
+				base = cpath
+				cpath = *eobj.EmbedChart
+			} else if iobj, ok := obj.(*Import); ok && iobj.Link != "" {
+				assget = nil
+				base = cpath
+				cpath = iobj.Link
+			} else {
+				return nil, warns, errors.New("Link not continued")
+			}
+		} else {
+			if eobj, ok := obj.(*Event); ok {
+				return eobj, warns, nil
+			}
+		}
+	}
+	return nil, warns, errors.New("Referecing non-event or no such file")
+}
+
+func loadChartLocalObject(assget AssetGetter, base string, cpath string, id string) any {
+	reader, _, err := openLTCReader(assget, base, cpath)
 	if err != nil {
 		return nil
 	}
+	defer reader.Close()
 
 	var inpath string
 	var buf any
@@ -243,7 +245,7 @@ fmt.Println(base + " :: " + cpath + " :: " + id)
 	if f, err := reader.Open(inpath); err == nil {
 		if _, err := toml.NewDecoder(f).Decode(buf); err == nil {
 			if eobj, ok := buf.(*Event); ok && eobj.EmbedEvent != nil {
-				if retobj, _, err := LoadEventFromURI(base, *eobj.EmbedEvent); err == nil {
+				if retobj, _, err := loadEventFromURIImpl(assget, base, *eobj.EmbedEvent); err == nil {
 					return retobj
 				}
 			} else {
@@ -262,7 +264,7 @@ fmt.Println(base + " :: " + cpath + " :: " + id)
 // If 'uri' is a web kind, 'lpath' is a temporary zip's path on the filesystem.
 //  - The temporary zip at 'lpath' is downloaded.
 // 'uri' shouldn't have IDs.
-func openLTCReader(base string, uri string) (*zip.ReadCloser, string, error) {
+func openLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
 	path, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return nil, "", errors.New("Cannot read chart object")
@@ -303,35 +305,39 @@ func openLTCReader(base string, uri string) (*zip.ReadCloser, string, error) {
 			return reader, path, nil
 		}
 	case PK_Asset:
-		reader, err := zip.OpenReader(base)
-		if err != nil {
+		var ltcfe *os.File
+		if assget != nil {
+			if reader, err := zip.OpenReader(base); err != nil {
+				return nil, "", err
+			} else { 
+				defer reader.Close()
+				if _ltcfe, err := reader.Open(path); err != nil {
+					return nil, "", err
+				} else {
+					ltcfe = _ltcfe.(*os.File)
+				}
+			}
+		} else {
+			ltcfe = assget(path)
+		}
+
+		tmpltcaf, errC := os.CreateTemp("", "tmpltca")
+		if errC != nil {
+			return nil, "", errC
+		}
+		defer tmpltcaf.Close()
+
+		_, errP := io.Copy(tmpltcaf, ltcfe)
+		if errP != nil {
+			tmpltcaf.Close()
+			return nil, "", errP
+		}
+
+		tmpltcafn := tmpltcaf.Name()
+		if reader, err := zip.OpenReader(tmpltcafn); err != nil {
 			return nil, "", err
 		} else {
-			ltcfe, err := reader.Open(path)
-			if err != nil {
-				return nil, "", err
-			}
-
-			defer reader.Close()
-			tmpltcaf, errC := os.CreateTemp("", "tmpltca")
-			if errC != nil {
-				return nil, "", errC
-			}
-
-			_, errP := io.Copy(tmpltcaf, ltcfe)
-			if errP != nil {
-				tmpltcaf.Close()
-				return nil, "", errP
-			}
-
-			tmpltcafn := tmpltcaf.Name()
-			tmpltcaf.Close()
-
-			if reader, err := zip.OpenReader(tmpltcafn); err != nil {
-				return nil, "", err
-			} else {
-				return reader, tmpltcafn, nil
-			}
+			return reader, tmpltcafn, nil
 		}
 	default:
 		return nil, "", errors.New("Bogus URI kind")

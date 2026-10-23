@@ -575,7 +575,7 @@ func TestExport_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading chart from 'single_event.ltc'...")
-	fse, _, _ := file.LoadFileFromURI("", "./single_event.ltc")
+	fse, _, _ := file.LoadFileFromURI(nil, "./single_event.ltc")
 	cse, _ := createChartFromParsed(fse)
 	ese, _ := cse.export()
 
@@ -583,7 +583,7 @@ func TestExport_Chart(t *testing.T) {
 	test.AssertEQ(fse.Equal(ese), true)
 
 	t.Logf("loading chart from 'linked_objs.ltc'...")
-	flo1, _, _ := file.LoadFileFromURI("", "./linked_objs.ltc")
+	flo1, _, _ := file.LoadFileFromURI(nil, "./linked_objs.ltc")
 	clo1, _ := createChartFromParsed(flo1)
 	elo1, _ := clo1.export()
 
@@ -591,7 +591,7 @@ func TestExport_Chart(t *testing.T) {
 	test.AssertEQ(flo1.Equal(elo1), true)
 
 	t.Logf("loading chart from 'linked_objs_2.ltc'...")
-	flo2, _, _ := file.LoadFileFromURI("", "./linked_objs_2.ltc")
+	flo2, _, _ := file.LoadFileFromURI(nil, "./linked_objs_2.ltc")
 	clo2, _ := createChartFromParsed(flo2)
 	elo2, _ := clo2.export()
 

@@ -260,11 +260,11 @@ func (this *Annex) GetEncoding() string {
 func (this *Annex) GetRawData() ([]byte, error) {
 	if !this.isDecoded {
 		if this.IsIndirect() {
-			base := ""
+			var assget file.AssetGetter 
 			if this.chart != nil {
-				base = this.chart.Filepath
+				assget = this.chart.GetAssetOSFile
 			}
-			if loadedData, err := file.ReadRawDataFromURI(base, *this.indirLink); err != nil {
+			if loadedData, err := file.ReadRawDataFromURI(assget, *this.indirLink); err != nil {
 				return []byte{}, errors.New("Failed to load indirect link")
 			} else {
 				this.rawData = loadedData
