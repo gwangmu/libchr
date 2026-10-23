@@ -607,47 +607,94 @@ func TestAssetControl_Chart(t *testing.T) {
 	t.Logf("Loading 'assets.ltc'...")
 	chart, wc := CreateChart("assets.ltc")
 	test.PrintAllWarnings(wc)
-t.Log(chart.cacheDir)
 
 	t.Logf("Investigating loaded event...")
-	t.Log(chart.GetAssetPaths())
+	test.AssertEQ(chart.cacheDir, "")
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.ltc" })
 	
 	var data []byte
 
 	data = []byte("hello, world!")
 	chart.AddAsset("another_hello.txt", data, false)
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("another_hello.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "hello, world!")
+	}
+
+	chart.RemoveAsset("hello.txt")
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "another_hello.txt", "single_annex.ltc" })
+	{
+		_, err := chart.GetAsset("hello.txt")
+		test.AssertEQ(err.Error(), "Cannot find asset")
+	}
 
 	chart.RemoveAsset("hello.txt")
 	t.Log(chart.GetAssetPaths())
-
-	chart.RemoveAsset("hello.txt")
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "another_hello.txt", "single_annex.ltc" })
+	{
+		_, err := chart.GetAsset("hello.txt")
+		test.AssertEQ(err.Error(), "Cannot find asset")
+	}
 	
 	data = []byte("I returned!")
 	chart.AddAsset("hello.txt", data, false)
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("hello.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "I returned!")
+	}
 
 	chart.RemoveAsset("another_hello.txt")
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.ltc" })
+	{
+		_, err := chart.GetAsset("another_hello.txt")
+		test.AssertEQ(err.Error(), "Cannot find asset")
+	}
 	
 	data = []byte("Me too!")
 	chart.AddAsset("another_hello.txt", data, false)
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("another_hello.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "Me too!")
+	}
 
 	chart.RemoveAsset("nonexistent")
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
 
 	chart.AddAssetByURI("hahaha.txt", "./hahaha.txt", false)
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("hahaha.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "hahaha")
+	}
 
 	data = []byte("Overwritten")
 	chart.AddAsset("hahaha.txt", data, true)
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("hahaha.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "Overwritten")
+	}
 
 	data = []byte("Not overwritten")
 	chart.AddAsset("hahaha.txt", data, false)
-	t.Log(chart.GetAssetPaths())
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("hahaha.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "Overwritten")
+	}
+
+	// TODO: load chart from 'single_annex.ltc'.
+	// TODO: create/remove subdir asset.
+	// TODO: save test. (cacheDir == "" after 'flush')
 
 	t.Log("End test.")
 }	

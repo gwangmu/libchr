@@ -292,14 +292,17 @@ func (this *Chart) GetAssetPaths() []string {
 	return ret
 }
 
-func (this *Chart) GetAsset(path string) []byte {
-	if f := this.GetAssetOSFile(path); f != nil {
+func (this *Chart) GetAsset(path string) ([]byte, error) {
+	if f := this.GetAssetOSFile(path); f == nil {
+		return []byte{}, errors.New("Cannot find asset")
+	} else {
+		defer f.Close()
 		if bs, err := io.ReadAll(f); err == nil {
-			return bs
+			return bs, nil
+		} else {
+			return []byte{}, errors.New("Cannot read asset")
 		}
-		f.Close()
 	}
-	return []byte{}
 }
 
 // NOTE: Make sure to close it after use!!!
@@ -311,6 +314,10 @@ func (this *Chart) GetAssetOSFile(apath string) *os.File {
 	cdir := this.getCacheDir()
 	
 	if cdir != "" {
+		if this.isWhiteout(apath) {
+			return nil
+		}
+
 		lpath := filepath.Join(cdir, apath)
 
 		// If not cached, cache it. 
@@ -325,9 +332,7 @@ func (this *Chart) GetAssetOSFile(apath string) *os.File {
 			}
 		}
 
-		if this.isWhiteout(apath) {
-			return nil
-		} else if f, err := os.Open(lpath); err != nil {
+		if f, err := os.Open(lpath); err != nil {
 			return nil
 		} else {
 			return f
