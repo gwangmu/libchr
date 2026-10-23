@@ -326,7 +326,7 @@ func (this *Chart) GetAssetOSFile(apath string) *os.File {
 				return nil
 			} else if tpath, err := file.LocalizeURI(nil, this.filepath, apath); err != nil {
 				return nil
-			} else if err := this.moveTempFileToCache(lpath, tpath); err != nil {
+			} else if err := this.moveTempFileToCache(apath, tpath); err != nil {
 				os.Remove(tpath)
 				return nil 
 			}

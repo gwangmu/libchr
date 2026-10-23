@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 	"archive/zip"
+	"io/fs"
 	"net/http"
 	"path/filepath"
 
@@ -176,8 +177,8 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 	case PK_Local:
 		return uri, nil
 	case PK_Asset:
-		var ltcfe *os.File
-		if assget != nil {
+		var ltcfe fs.File
+		if assget == nil {
 			reader, err := zip.OpenReader(base)
 			if err != nil {
 				return "", err
@@ -187,7 +188,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 			if _ltcfe, err := reader.Open(path); err != nil {
 				return "", err
 			} else {
-				ltcfe = _ltcfe.(*os.File)
+				ltcfe = _ltcfe
 			}
 		} else {
 			ltcfe = assget(path)

@@ -611,6 +611,17 @@ func TestAssetControl_Chart(t *testing.T) {
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(chart.cacheDir, "")
 	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("hello.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "hello, world")
+	}
+
+	if bs, err := chart.GetAsset("binary.bin"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "\x00\x31\xf8\xe4")
+	}
 	
 	var data []byte
 
@@ -691,6 +702,11 @@ func TestAssetControl_Chart(t *testing.T) {
 	} else {
 		test.AssertEQ(string(bs), "Overwritten")
 	}
+
+	achart, awarn, aerr := file.LoadFileFromURI(chart.GetAssetOSFile, "single_annex.ltc")
+	test.PrintAllWarnings(awarn)
+	t.Log(aerr)
+	t.Log(achart)
 
 	// TODO: load chart from 'single_annex.ltc'.
 	// TODO: create/remove subdir asset.
