@@ -1,6 +1,8 @@
 package libltc 
 
 import (
+	"slices"
+	"strconv"
 	"testing"
 	"github.com/gwangmu/libltc/internal/file"
 	"github.com/gwangmu/libltc/internal/test"
@@ -10,11 +12,16 @@ func TestNotes_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'notes.ltc'...")
-	file, _, err := file.LoadFileFromURI("notes.ltc")
+	file, _, err := file.LoadFileFromURI("", "./notes.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	}
+	slices.SortFunc(file.Event, func (ea, eb fileEvent) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Logf("Loading the note '%s'...", *file.Event[0].Title)
 	n0, w0 := CreateNoteFromString(file.Event[0].Note)
@@ -109,11 +116,16 @@ func TestTimes_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'times.ltc'...")
-	file, _, err := file.LoadFileFromURI("times.ltc")
+	file, _, err := file.LoadFileFromURI("", "./times.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	}
+	slices.SortFunc(file.Event, func (ea, eb fileEvent) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Logf("Loading the note '%s'...", *file.Event[0].Title)
 	t0s := createTimeFromParsed(file.Event[0].StartDate, TUK_Start)
@@ -201,11 +213,21 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'times.ltc'...")
-	file, _, err := file.LoadFileFromURI("times.ltc")
+	file, _, err := file.LoadFileFromURI("", "./times.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	}
+	slices.SortFunc(file.Event, func (ea, eb fileEvent) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
+	slices.SortFunc(file.Annex, func (ea, eb fileAnnex) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Logf("Loading times...")
 	te0s := createTimeFromParsed(file.Event[0].StartDate, TUK_Start)
@@ -269,11 +291,16 @@ func TestExportNote_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'notes.ltc'...")
-	file, _, err := file.LoadFileFromURI("notes.ltc")
+	file, _, err := file.LoadFileFromURI("", "./notes.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	}
+	slices.SortFunc(file.Event, func (ea, eb fileEvent) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Logf("Loading the note '%s'...", *file.Event[0].Title)
 	n0, w0 := CreateNoteFromString(file.Event[0].Note)
@@ -312,11 +339,16 @@ func TestExportTime_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'times.ltc'...")
-	file, _, err := file.LoadFileFromURI("times.ltc")
+	file, _, err := file.LoadFileFromURI("", "./times.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	}
+	slices.SortFunc(file.Event, func (ea, eb fileEvent) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Logf("Loading (and re-exporting) times...")
 	fte0s := *file.Event[0].StartDate
