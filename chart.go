@@ -903,17 +903,13 @@ func CreateEmptyChart() *Chart {
 	}
 }
 
-func (this *Chart) SaveAt(filepath string, flush bool) (warns warning.Warnings) {
+func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
 	fobj, moreWarnsE := this.export()
 	warns.Concat(moreWarnsE)
 
-	moreWarnsS, err := file.SaveFileToURI(filepath, &fobj)
+	moreWarnsS, err := file.SaveFileToURI(nil, filepath, &fobj)
 	warns.Concat(moreWarnsS)
 	if err == nil {
-		if flush {
-			os.RemoveAll(this.cacheDir)
-			this.cacheDir = ""
-		}
 		this.filepath = filepath
 	} else {
 		warns.Add("file not saved.")
@@ -922,14 +918,35 @@ func (this *Chart) SaveAt(filepath string, flush bool) (warns warning.Warnings) 
 	return
 }
 
-func (this *Chart) Save(flush bool) warning.Warnings {
+func (this *Chart) Save() warning.Warnings {
 	if this.filepath == "" {
 		warns := warning.Warnings{}
-		warns.Add("save path is empty. cannot save.")
+		warns.Add("no backing LTC. cannot save.")
 		return warns
 	} else {
-		return this.SaveAt(this.filepath, flush)
+		return this.SaveAt(this.filepath)
 	}
+}
+
+// Warning: this doesn't save!
+func (this *Chart) Close() {
+	if this.importingObj != nil {
+		this.importingObj.SetLink("")
+		this.importingObj = nil
+	}
+
+	if this.embeddingEvent != nil {
+		this.embeddingEvent.unloadEmbeddedChart()
+		this.embeddingEvent = nil
+	}
+		
+	// Nuke cache.
+	if this.cacheDir != "" {
+		os.RemoveAll(this.cacheDir)
+		this.cacheDir = ""
+	}
+
+	*this = *CreateEmptyChart()
 }
 
 //-- method (util)

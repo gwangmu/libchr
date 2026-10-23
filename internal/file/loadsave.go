@@ -117,7 +117,7 @@ func LoadEventFromURI(assget AssetGetter, uri string) (eobj *Event, warns warnin
 	return loadEventFromURIImpl(assget, "", uri)
 }
 
-func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
+func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings, error) {
 	// TODO: create a temp zip archive.
 	// TODO: copy non-whited-outx, non-overwritten files from filepath.
 	// TODO: 'AddFS' cachedir to 'uri'.
