@@ -299,10 +299,44 @@ func (this *Chart) GetAsset(path string) []byte {
 }
 
 // NOTE: Make sure to close it after use!!!
-func (this *Chart) GetAssetOSFile(path string) *os.File {
+func (this *Chart) GetAssetOSFile(apath string) *os.File {
 	// TODO: search cachedir first.
 	// TODO: If not exist, search 'Filepath' archive. If exist, cache it and return.
 	panic("Unimplemented")
+
+	if file.GetPathKind(apath) != file.PK_Asset || this.Filepath == "" {
+		return nil
+	}
+
+	var lpath string 
+
+	if this.cacheDir != "" {
+		lpath = this.cacheDir + "/" + apath
+
+		// If not cached, cache it. 
+		if _, err := os.Stat(lpath); err != nil {
+			if tpath, err := file.LocalizeURI(nil, this.Filepath, apath); err != nil {
+				return nil
+			} else if err := this.moveTempFileToCache(lpath, tpath); err != nil {
+				os.Remove(tpath)
+				return nil 
+			}
+		}
+	} else {
+		if tpath, err := file.LocalizeURI(nil, this.Filepath, apath); err != nil {
+			return nil
+		} else {
+			lpath = tpath
+		}
+	}
+
+	if f, err := os.Open(lpath); err != nil {
+		return nil
+	} else {
+		return f
+	}
+	
+	return nil
 }
 
 //-- method (setters)
