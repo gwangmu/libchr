@@ -930,6 +930,8 @@ func (this *Chart) Save() warning.Warnings {
 
 // Warning: this doesn't save!
 func (this *Chart) Close() {
+	// TODO: recursive close
+
 	if this.importingObj != nil {
 		this.importingObj.SetLink("")
 		this.importingObj = nil

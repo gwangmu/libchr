@@ -119,12 +119,12 @@ func LoadEventFromURI(assget AssetGetter, uri string) (eobj *Event, warns warnin
 
 func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings, error) {
 	// TODO: create a temp zip archive.
-	// TODO: copy non-whited-outx, non-overwritten files from filepath.
-	// TODO: 'AddFS' cachedir to 'uri'.
-	// TODO: clear cachedir
+	// TODO: copy files not in the cache.
+	// TODO: remove whiteouts in the cache.
+	// TODO: 'AddFS' the cache.
 	// TODO: do the reverse action of file.getTOMLString().
 	// TODO: move the temp zip archive to 'uri'.
-	// TODO: update 'filepath' of 'fobj'.
+	// TODO: update 'fobj.filepath' if uri is local.
 	panic("Unimplemented")
 }
 
