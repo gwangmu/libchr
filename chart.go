@@ -135,6 +135,7 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	ret.Header.Version = this.Version.Summary()
 	ret.Header.CalendarSystem = this.CalendarSystem
 	ret.Header.NoteFormat = this.NoteFormat
+	ret.CacheDir = this.cacheDir
 
 	ret.Subject, moreWarns = this.Subject.export()
 	warns.Concat(moreWarns)
@@ -273,7 +274,9 @@ func (this *Chart) GetAssetPaths() []string {
 				if strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
 					continue
 				}
-				asspaths = append(asspaths, f.Name)
+				if !slices.Contains(asspaths, f.Name) {
+					asspaths = append(asspaths, f.Name)
+				}
 			}
 			reader.Close()
 		}
@@ -300,37 +303,27 @@ func (this *Chart) GetAsset(path string) []byte {
 
 // NOTE: Make sure to close it after use!!!
 func (this *Chart) GetAssetOSFile(apath string) *os.File {
-	// TODO: search cachedir first.
-	// TODO: If not exist, search 'Filepath' archive. If exist, cache it and return.
-	panic("Unimplemented")
-
-	if file.GetPathKind(apath) != file.PK_Asset || this.Filepath == "" {
+	if err := this.checkAssetPathSanity(apath, false); err != nil {
 		return nil
 	}
 
-	var lpath string 
+	lpath := this.cacheDir + "/" + apath
 
-	if this.cacheDir != "" {
-		lpath = this.cacheDir + "/" + apath
-
-		// If not cached, cache it. 
-		if _, err := os.Stat(lpath); err != nil {
-			if tpath, err := file.LocalizeURI(nil, this.Filepath, apath); err != nil {
-				return nil
-			} else if err := this.moveTempFileToCache(lpath, tpath); err != nil {
-				os.Remove(tpath)
-				return nil 
-			}
-		}
-	} else {
-		if tpath, err := file.LocalizeURI(nil, this.Filepath, apath); err != nil {
+	// If not cached, cache it. 
+	if _, err := os.Stat(lpath); err != nil {
+		if this.Filepath == "" {
 			return nil
-		} else {
-			lpath = tpath
+		} else if tpath, err := file.LocalizeURI(nil, this.Filepath, apath); err != nil {
+			return nil
+		} else if err := this.moveTempFileToCache(lpath, tpath); err != nil {
+			os.Remove(tpath)
+			return nil 
 		}
 	}
 
-	if f, err := os.Open(lpath); err != nil {
+	if this.isWhiteout(apath) {
+		return nil
+	} else if f, err := os.Open(lpath); err != nil {
 		return nil
 	} else {
 		return f
@@ -701,7 +694,7 @@ func (this *Chart) removeImportedObjects(iobj *Import) {
 }
 
 func (this *Chart) AddAsset(apath string, data []byte, overwrite bool) error {
-	if err := this.checkAddAssetSanity(apath, overwrite); err != nil {
+	if err := this.checkAssetPathSanity(apath, !overwrite); err != nil {
 		return err
 	}
 
@@ -718,7 +711,7 @@ func (this *Chart) AddAsset(apath string, data []byte, overwrite bool) error {
 }
 
 func (this *Chart) AddAssetByURI(apath string, uri string, overwrite bool) error {
-	if err := this.checkAddAssetSanity(apath, overwrite); err != nil {
+	if err := this.checkAssetPathSanity(apath, !overwrite); err != nil {
 		return err
 	}
 
@@ -729,8 +722,9 @@ func (this *Chart) AddAssetByURI(apath string, uri string, overwrite bool) error
 	}
 }
 
+/*
 func (this *Chart) AddAssetByOSFile(apath string, f *os.File, overwrite bool) error {
-	if err := this.checkAddAssetSanity(apath, overwrite); err != nil {
+	if err := this.checkAssetPathSanity(apath, !overwrite); err != nil {
 		return err
 	}
 
@@ -745,28 +739,7 @@ func (this *Chart) AddAssetByOSFile(apath string, f *os.File, overwrite bool) er
 		}
 	}
 }
-
-func (this *Chart) checkAddAssetSanity(apath string, overwrite bool) error {
-	if this.cacheDir == "" {
-		return errors.New("No cachedir")
-	}
-
-	if strings.HasPrefix(apath, ".chart") {
-		return errors.New("Invalid asset name")
-	}
-
-	if !overwrite && slices.Contains(this.GetAssetPaths(), apath) {
-		return errors.New("Asset already exists")
-	}
-	
-	return nil
-}
-
-func (this *Chart) moveTempFileToCache(apath string, tpath string) error {
-	lpath := this.cacheDir + "/" + apath
-	os.MkdirAll(filepath.Dir(lpath), os.ModePerm)
-	return os.Rename(tpath, lpath)
-}
+*/
 
 func (this *Chart) ReserveEventCategory(category string) {
 	if _, ok := this.events[category]; !ok {
@@ -787,13 +760,26 @@ func (this *Chart) RemoveEventCategory(category string) error {
 }
 
 func (this *Chart) RemoveAsset(apath string) {
-	// TODO: create a whiteout file in cachedir.
-	panic("Unimplemented")
+	if err := this.checkAssetPathSanity(apath, false); err != nil {
+		return
+	}
+
+	this.createWhiteout(apath)
 }
 
-func (this *Chart) ExtractAsset(apath string) {
-	// TODO
-	panic("Unimplemented")
+func (this *Chart) ExtractAsset(apath string, lpath string) error {
+	if err := this.checkAssetPathSanity(apath, false); err != nil {
+		return err 
+	}
+
+	if tpath, err := file.LocalizeURI(this.GetAssetOSFile, "", apath); err != nil {
+		return err
+	} else if err := os.Rename(tpath, lpath); err != nil {
+		os.Remove(tpath)
+		return err
+	}
+
+	return nil
 }
 
 //-- method (creation & save)
@@ -864,6 +850,14 @@ func CreateChart(uri string) (*Chart, warning.Warnings) {
 	if file.GetPathKind(uri) == file.PK_Asset {
 		uri = "./" + uri
 	}
+	
+	// Create a cache dir. Early-fail if it can't.
+	cacheDir, errC := os.MkdirTemp("", "tmpltcc")
+	if errC != nil {
+		warns := warning.Warnings{}
+		warns.Add("cannot create a cache directory.")
+		return CreateEmptyChart(), warns
+	}
 
 	// Parse LTC file in TOML format.
 	ltcf, warns, err := file.LoadFileFromURI(nil, uri)
@@ -874,6 +868,9 @@ func CreateChart(uri string) (*Chart, warning.Warnings) {
 	// Recursively convert (TOML-format) file to (in-memory) chart.
 	chart, warnsMore := createChartFromParsed(ltcf)
 	warns = append(warns, warnsMore...)
+
+	// Give a cache dir.
+	chart.cacheDir = cacheDir
 
 	return chart, warns 
 }
@@ -896,13 +893,19 @@ func CreateEmptyChart() *Chart {
 	}
 }
 
-func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
+func (this *Chart) SaveAt(filepath string, flush bool) (warns warning.Warnings) {
 	fobj, moreWarnsE := this.export()
 	warns.Concat(moreWarnsE)
 
 	moreWarnsS, err := file.SaveFileToURI(filepath, &fobj)
 	warns.Concat(moreWarnsS)
 	if err == nil {
+		if newCacheDir, err := os.MkdirTemp("", "tmpltcc"); err != nil {
+			warns.Add("cannot flush the cache directory.")
+		} else {
+			os.RemoveAll(this.cacheDir)
+			this.cacheDir = newCacheDir
+		}
 		this.Filepath = filepath
 	} else {
 		warns.Add("file not saved.")
@@ -911,13 +914,13 @@ func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
 	return
 }
 
-func (this *Chart) Save() warning.Warnings {
+func (this *Chart) Save(flush bool) warning.Warnings {
 	if this.Filepath == "" {
 		warns := warning.Warnings{}
 		warns.Add("save path is empty. cannot save.")
 		return warns
 	} else {
-		return this.SaveAt(this.Filepath)
+		return this.SaveAt(this.Filepath, flush)
 	}
 }
 
@@ -950,6 +953,48 @@ func (this *Chart) isWhiteout(apath string) bool {
 		}
 	}
 	return false
+}
+
+func (this *Chart) checkAssetPathSanity(apath string, shouldntExist bool) error {
+	if file.GetPathKind(apath) != file.PK_Asset {
+		return errors.New("Not an asset path") 
+	}
+
+	if this.cacheDir == "" {
+		return errors.New("No cachedir")
+	}
+
+	if strings.HasPrefix(apath, ".chart") {
+		return errors.New("Invalid asset name")
+	}
+
+	if shouldntExist && slices.Contains(this.GetAssetPaths(), apath) {
+		return errors.New("Asset already exists")
+	}
+	
+	return nil
+}
+
+func (this *Chart) moveTempFileToCache(apath string, tpath string) error {
+	lpath := this.cacheDir + "/" + apath
+	os.MkdirAll(filepath.Dir(lpath), os.ModePerm)
+	err := os.Rename(tpath, lpath)
+	if err == nil {
+		return nil
+	}
+
+	// As a fallback mechanism, create a cache entry and copy contents.
+	if fa, err := os.Create(lpath); err == nil {
+		defer fa.Close()
+		if ft, err := os.Open(tpath); err == nil {
+			defer ft.Close()
+			if _, err := io.Copy(fa, ft); err == nil {
+				return nil
+			}
+		}
+	}
+
+	return errors.New("Cannot move a temporary file to the cache")
 }
 
 func (this *Chart) getObjectByQualID(qualID string, baseChart *Chart) IMajor {

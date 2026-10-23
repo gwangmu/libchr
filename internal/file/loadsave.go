@@ -40,11 +40,6 @@ func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.
 		fobj.Filepath = uri
 	}
 
-	cdir, err := os.MkdirTemp("", "tmpltcc")
-	if err != nil {
-		fobj.StageDir = cdir
-	}
-
 	// Read LTC objects.
 	if ltch, err := ltca.Open(".chart/header"); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Header); err != nil {
@@ -257,7 +252,13 @@ func getOSFileFromPath(assget AssetGetter, opath string) (f *os.File, err error)
 	case PK_Web:
 		// TODO: send a http request with '?id=<id>'.
 		// TODO: if failed, fall back to downloading 'path' and find 'id' locally.
-		panic("Unimplemented")
+		if lpath, err := LocalizeURI(nil, "", opath); err != nil {
+			return nil, err
+		} else if f, err := os.Open(lpath); err != nil {
+			return nil, err
+		} else {
+			return f, nil
+		}
 	case PK_Local:
 		if f, err := os.Open(opath); err != nil {
 			return nil, err

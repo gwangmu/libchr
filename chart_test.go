@@ -607,8 +607,46 @@ func TestAssetControl_Chart(t *testing.T) {
 	t.Logf("Loading 'assets.ltc'...")
 	chart, wc := CreateChart("assets.ltc")
 	test.PrintAllWarnings(wc)
+t.Log(chart.cacheDir)
 
 	t.Logf("Investigating loaded event...")
+	t.Log(chart.GetAssetPaths())
+	
+	var data []byte
+
+	data = []byte("hello, world!")
+	chart.AddAsset("another_hello.txt", data, false)
+	t.Log(chart.GetAssetPaths())
+
+	chart.RemoveAsset("hello.txt")
+	t.Log(chart.GetAssetPaths())
+
+	chart.RemoveAsset("hello.txt")
+	t.Log(chart.GetAssetPaths())
+	
+	data = []byte("I returned!")
+	chart.AddAsset("hello.txt", data, false)
+	t.Log(chart.GetAssetPaths())
+
+	chart.RemoveAsset("another_hello.txt")
+	t.Log(chart.GetAssetPaths())
+	
+	data = []byte("Me too!")
+	chart.AddAsset("another_hello.txt", data, false)
+	t.Log(chart.GetAssetPaths())
+
+	chart.RemoveAsset("nonexistent")
+	t.Log(chart.GetAssetPaths())
+
+	chart.AddAssetByURI("hahaha.txt", "./hahaha.txt", false)
+	t.Log(chart.GetAssetPaths())
+
+	data = []byte("Overwritten")
+	chart.AddAsset("hahaha.txt", data, true)
+	t.Log(chart.GetAssetPaths())
+
+	data = []byte("Not overwritten")
+	chart.AddAsset("hahaha.txt", data, false)
 	t.Log(chart.GetAssetPaths())
 
 	t.Log("End test.")
