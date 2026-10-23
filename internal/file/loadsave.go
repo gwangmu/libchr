@@ -15,7 +15,7 @@ import (
 )
 
 type AssetGetter = func (string) *os.File 
-type AssetSetter = func (string, *os.File, bool) (warning.Warnings, error)
+type AssetSetter = func (string, *os.File, bool) error
 
 func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.Warnings, err error) {
 	_, ids := splitURIIntoPathAndIDs(uri)

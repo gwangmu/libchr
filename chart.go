@@ -623,17 +623,17 @@ func (this *Chart) removeImportedObjects(iobj *Import) {
 	}
 }
 
-func (this *Chart) AddAsset(apath string, data []byte, overwrite bool) (warns warning.Warnings, err error) {
+func (this *Chart) AddAsset(apath string, data []byte, overwrite bool) error {
 	// TODO: write a file in cachedir. (apath = '.chart' not permitted)
 	panic("Unimplemented")
 }
 
-func (this *Chart) AddAssetByURI(apath string, uri string, overwrite bool) (warns warning.Warnings, err error) {
+func (this *Chart) AddAssetByURI(apath string, uri string, overwrite bool) error {
 	// TODO: return err if invalid uri. (apath = '.chart' not permitted)
 	panic("Unimplemented")
 }
 
-func (this *Chart) AddAssetByOSFile(apath string, f *os.File, overwrite bool) (warns warning.Warnings, err error) {
+func (this *Chart) AddAssetByOSFile(apath string, f *os.File, overwrite bool) error {
 	// TODO: return err if invalid uri. (apath = '.chart' not permitted)
 	panic("Unimplemented")
 }
