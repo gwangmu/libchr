@@ -258,7 +258,7 @@ func (this *Chart) GetAssetPaths() []string {
 			if d.IsDir() && strings.HasPrefix(rp, ".chart") {
 				return fs.SkipDir
 			}
-			if isWhiteoutFile(p) {
+			if this.isWhiteout(rp) {
 				wopaths = append(wopaths, rp)
 			} else {
 				asspaths = append(asspaths, rp)
@@ -270,7 +270,7 @@ func (this *Chart) GetAssetPaths() []string {
 	if this.Filepath != "" {
 		if reader, _, err := file.OpenLTCReader(nil, "", this.Filepath); err == nil {
 			for _, f := range reader.File {
-				if !strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
+				if strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
 					continue
 				}
 				asspaths = append(asspaths, f.Name)
@@ -836,6 +836,35 @@ func (this *Chart) Save() warning.Warnings {
 
 //-- method (util)
 
+// The cache mechanism is practically the same as OverlayFS in Linux. I'd much 
+// rather use it because it'll surely save some key strokes, but I don't expect 
+// it to be OS-independent (e.g., Windows). Just implement a poorman's version.
+func (this *Chart) createWhiteout(apath string) error {
+	if this.cacheDir == "" {
+		return errors.New("No cachedir")
+	}
+	lpath := this.cacheDir + "/" + apath
+
+	os.Remove(lpath)
+	os.Symlink("LTC_WHITEOUT_FILE", lpath)
+	return nil
+}
+
+func (this *Chart) isWhiteout(apath string) bool {
+	if this.cacheDir == "" {
+		return false
+	}
+	lpath := this.cacheDir + "/" + apath
+	if info, err := os.Lstat(lpath); err == nil {
+		if info.Mode() & os.ModeSymlink != 0 {
+			if link, err := os.Readlink(lpath); err == nil && link == "LTC_WHITEOUT_FILE" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (this *Chart) getObjectByQualID(qualID string, baseChart *Chart) IMajor {
 	if baseChart == nil {
 		baseChart = this
@@ -908,19 +937,6 @@ func (this *Chart) getObjectsWithIDGetter(id string, idGetter func(IMajor) strin
 		}
 	}
 	return 
-}
-
-// The cache mechanism is practically the same as OverlayFS in Linux. I'd much 
-// rather use it because it'll surely save some key strokes, but I don't expect 
-// it to be OS-independent (e.g., Windows). Just implement a poorman's version.
-func createWhiteoutFile(lpath string) error {
-	// TODO
-	panic("Unimplemented")
-}
-
-func isWhiteoutFile(lpath string) bool {
-	// TODO
-	panic("Unimplemented")
 }
 
 func splitIntoInChartQualIDs(absQualID string) (ret []string) {

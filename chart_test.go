@@ -601,6 +601,19 @@ func TestExport_Chart(t *testing.T) {
 	t.Log("End test.")
 }
 
+func TestAssetControl_Chart(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading 'assets.ltc'...")
+	chart, wc := CreateChart("assets.ltc")
+	test.PrintAllWarnings(wc)
+
+	t.Logf("Investigating loaded event...")
+	t.Log(chart.GetAssetPaths())
+
+	t.Log("End test.")
+}	
+
 /*
 func TestSave_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
