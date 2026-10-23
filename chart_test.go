@@ -712,7 +712,21 @@ func TestAssetControl_Chart(t *testing.T) {
 	test.AssertEQ(achart.Annex[0].Data, "hello, world")
 	test.AssertEQ(*achart.Annex[0].CreateDate.Year, 2026)
 
-	// TODO: create/remove subdir asset.
+	chart.AddAssetByURI("subdir1/subdir2/hahaha.txt", "./hahaha.txt", false)
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "subdir1/subdir2/hahaha.txt", "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	if bs, err := chart.GetAsset("subdir1/subdir2/hahaha.txt"); err != nil {
+		t.Fatal(err)
+	} else {
+		test.AssertEQ(string(bs), "hahaha")
+	}
+
+	chart.RemoveAsset("subdir1/subdir2/hahaha.txt")
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	{
+		_, err := chart.GetAsset("subdir1/subdir2/hahaha.txt")
+		test.AssertEQ(err.Error(), "Cannot find asset")
+	}
+
 	// TODO: save test. (cacheDir == "" after 'flush')
 
 	t.Log("End test.")
