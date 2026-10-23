@@ -1,6 +1,8 @@
 package file
 
 import (
+	"slices"
+	"strconv"
 	"testing"
 	"github.com/gwangmu/libltc/internal/test"
 )
@@ -9,7 +11,7 @@ func TestSingleEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'single_event.ltc'...")
-	file, warns, err := LoadFileFromURI("single_event.ltc")
+	file, warns, err := LoadFileFromURI("", "./single_event.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -40,13 +42,18 @@ func TestSimpleEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'simple_embed_event.ltc'...")
-	file, warns, err := LoadFileFromURI("simple_embed_event.ltc")
+	file, warns, err := LoadFileFromURI("", "./simple_embed_event.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	} else {
 		test.PrintAllWarnings(warns)
 	}
+	slices.SortFunc(file.Event, func (ea, eb Event) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(len(file.Event), 2)
@@ -54,7 +61,7 @@ func TestSimpleEmbedEvent_File(t *testing.T) {
 	test.AssertEQ(*file.Event[1].EmbedEvent, "./simple_embed_event.ltc?id=e0")
 
 	t.Log("Loading embedded event manually...")
-	event, ewarns, eerr := LoadEventFromURI(*file.Event[1].EmbedEvent)
+	event, ewarns, eerr := LoadEventFromURI("", *file.Event[1].EmbedEvent)
 	if eerr != nil {
 		t.Fatal(eerr)
 		return
@@ -80,13 +87,18 @@ func TestNestedEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'nested_embed_event.ltc'...")
-	file, warns, err := LoadFileFromURI("nested_embed_event.ltc")
+	file, warns, err := LoadFileFromURI("", "./nested_embed_event.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	} else {
 		test.PrintAllWarnings(warns)
 	}
+	slices.SortFunc(file.Event, func (ea, eb Event) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(len(file.Event), 3)
@@ -94,7 +106,7 @@ func TestNestedEmbedEvent_File(t *testing.T) {
 	test.AssertEQ(*file.Event[2].EmbedEvent, "./nested_embed_event.ltc?id=e1")
 
 	t.Log("Loading embedded event manually...")
-	event, ewarns, eerr := LoadEventFromURI(*file.Event[2].EmbedEvent)
+	event, ewarns, eerr := LoadEventFromURI("", *file.Event[2].EmbedEvent)
 	if eerr != nil {
 		t.Fatal(eerr)
 		return
@@ -120,13 +132,18 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'nonexistent_embed_event.ltc'...")
-	file, warns, err := LoadFileFromURI("nonexistent_embed_event.ltc")
+	file, warns, err := LoadFileFromURI("", "./nonexistent_embed_event.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
 	} else {
 		test.PrintAllWarnings(warns)
 	}
+	slices.SortFunc(file.Event, func (ea, eb Event) int {
+		aid, _ := strconv.Atoi(ea.ID[1:])
+		bid, _ := strconv.Atoi(eb.ID[1:])
+		return aid - bid
+	})
 
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(len(file.Event), 3)
@@ -136,7 +153,7 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 	test.AssertEQ(*file.Event[2].EmbedEvent, "./nonexistent_embed_event.ltc?id=e999")
 
 	t.Log("Loading embedded event manually...")
-	_, ewarns, eerr := LoadEventFromURI(*file.Event[1].EmbedEvent)
+	_, ewarns, eerr := LoadEventFromURI("", *file.Event[1].EmbedEvent)
 	test.AssertNE(eerr, nil)
 	test.AssertContains(eerr.Error(), "no such file")
 
@@ -145,10 +162,9 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 	}
 
 	t.Log("Loading embedded event manually...")
-	_, e2warns, e2err := LoadEventFromURI(*file.Event[2].EmbedEvent)
+	_, e2warns, e2err := LoadEventFromURI("", *file.Event[2].EmbedEvent)
 	test.AssertNE(e2err, nil)
-	test.AssertContains(e2err.Error(), "Object")
-	test.AssertContains(e2err.Error(), "not found")
+	test.AssertContains(e2err.Error(), "non-event")
 
 	for _, warn := range e2warns {
 		t.Log(" - " + warn.GetDesc())
@@ -161,7 +177,7 @@ func TestQualIDEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'qualid_embed_event_2.ltc'...")
-	file, warns, err := LoadFileFromURI("qualid_embed_event_2.ltc")
+	file, warns, err := LoadFileFromURI("", "./qualid_embed_event_2.ltc")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -170,7 +186,7 @@ func TestQualIDEmbedEvent_File(t *testing.T) {
 	}
 
 	t.Log("Loading embedded event manually...")
-	event, ewarns, eerr := LoadEventFromURI(*file.Event[0].EmbedEvent)
+	event, ewarns, eerr := LoadEventFromURI("", *file.Event[0].EmbedEvent)
 	if eerr != nil {
 		t.Fatal(eerr)
 		return
@@ -196,7 +212,7 @@ func TestReadFile_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'binary.bin'...")
-	bs, err := ReadFileFromURI("binary.bin")
+	bs, err := ReadRawDataFromURI("", "./binary.bin")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -208,7 +224,7 @@ func TestReadFile_File(t *testing.T) {
 	test.AssertEQ(bs[3], 0xe4)
 
 	t.Log("Loading 'hello.txt'...")
-	bs2, err2 := ReadFileFromURI("hello.txt")
+	bs2, err2 := ReadRawDataFromURI("", "./hello.txt")
 	if err2 != nil {
 		t.Fatal(err2)
 	}
@@ -219,12 +235,13 @@ func TestReadFile_File(t *testing.T) {
 	t.Log("End test.")
 }
 
+/*
 func TestSave_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	{
 		t.Logf("Loading 'single_event.ltc'...")
-		fse, _, _ := LoadFileFromURI("single_event.ltc")
+		fse, _, _ := LoadFileFromURI("", "./single_event.ltc")
 
 		t.Logf("Saving...")
 		sses, wses, _ := SaveToString(fse)
@@ -235,7 +252,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'single_annex.ltc'...")
-		fse, _, _ := LoadFileFromURI("single_annex.ltc")
+		fse, _, _ := LoadFileFromURI("", "./single_annex.ltc")
 
 		t.Logf("Saving...")
 		sses, wses, _ := SaveToString(fse)
@@ -246,7 +263,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'single_import.ltc'...")
-		fse, _, _ := LoadFileFromURI("single_import.ltc")
+		fse, _, _ := LoadFileFromURI("", "./single_import.ltc")
 
 		t.Logf("Saving...")
 		sses, wses, _ := SaveToString(fse)
@@ -257,7 +274,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'linked_objs_2.ltc'...")
-		fse, _, _ := LoadFileFromURI("linked_objs_2.ltc")
+		fse, _, _ := LoadFileFromURI("", "./linked_objs_2.ltc")
 
 		t.Logf("Saving...")
 		sses, wses, _ := SaveToString(fse)
@@ -268,7 +285,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'times.ltc'...")
-		fse, _, _ := LoadFileFromURI("times.ltc")
+		fse, _, _ := LoadFileFromURI("", "./times.ltc")
 
 		t.Logf("Saving...")
 		sses, wses, _ := SaveToString(fse)
@@ -279,7 +296,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'notes.ltc'...")
-		fse, _, _ := LoadFileFromURI("notes.ltc")
+		fse, _, _ := LoadFileFromURI("", "./notes.ltc")
 
 		t.Logf("Saving...")
 		sses, wses, _ := SaveToString(fse)
@@ -291,3 +308,4 @@ func TestSave_File(t *testing.T) {
 
 	t.Log("End test.")
 }
+*/

@@ -1,6 +1,7 @@
 package file
 
 import (
+	"fmt"
 	"errors"
 	"io"
 	"os"
@@ -123,7 +124,7 @@ func LoadEventFromURI(base string, uri string) (eobj *Event, warns warning.Warni
 			if eobj, ok := obj.(*Event); ok && eobj.EmbedChart != nil {
 				base = cpath
 				cpath = *eobj.EmbedChart
-			} else if iobj, ok := obj.(*Import); ok && iobj.Link == "" {
+			} else if iobj, ok := obj.(*Import); ok && iobj.Link != "" {
 				base = cpath
 				cpath = iobj.Link
 			} else {
@@ -135,7 +136,7 @@ func LoadEventFromURI(base string, uri string) (eobj *Event, warns warning.Warni
 			}
 		}
 	}
-	return nil, warns, errors.New("Final referenced object not event")
+	return nil, warns, errors.New("Referecing non-event or no such file")
 }
 
 func SaveFileToURI(uri string, fobj *File) (warning.Warnings, error) {
@@ -216,6 +217,7 @@ func getIOFileFromPath(cpath string, opath string) (f *os.File, err error) {
 }
 
 func loadChartLocalObject(base string, cpath string, id string) any {
+fmt.Println(base + " :: " + cpath + " :: " + id)
 	reader, _, err := openLTCReader(base, cpath)
 	if err != nil {
 		return nil
