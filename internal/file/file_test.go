@@ -305,6 +305,17 @@ func TestSave_File(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	{
+		t.Logf("Loading 'broken_event.ltc'...")
+		fse, _, _ := LoadFileFromURI(nil, "./broken_event.ltc")
+
+		t.Logf("Saving...")
+		ws, err := SaveFileToURI(nil, "./out/broken_event.ltc", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	t.Log("End test.")
 }

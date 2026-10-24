@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"math"
+	"strconv"
 	"strings"
 	"archive/zip"
 	"io/fs"
@@ -383,13 +385,15 @@ func writeIDObjectsToLTCWriter[T IIDFileObject](writer *zip.Writer, apathPrefix 
 		oid := obj.GetID()
 		apath := filepath.Join(apathPrefix, oid)
 
-		for try := 0; try < 10; try++ {
-			if _, ok := observedApaths[apath]; ok {
-				apath = apath + "_"
+		apathTest := apath
+		for try := 0; try < math.MaxInt; try++ {
+			if _, ok := observedApaths[apathTest]; ok {
+				apathTest = apath + "_" + strconv.Itoa(try)
 			} else {
 				break
 			}
 		}
+		apath = apathTest
 
 		if _, ok := observedApaths[apath]; ok {
 			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
