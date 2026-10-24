@@ -31,7 +31,7 @@ type Chart struct {
 	importingObj *Import	// Only if this chart is imported.
 
 	filepath string			// Backing LTC archive. This may be empty.
-	cacheDir string			// This exists on demand.
+	cache file.Cache 		// This exists on demand.
 }
 
 //-- interface IChart (package internal)
@@ -135,7 +135,7 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	ret.Header.Version = this.Version.Summary()
 	ret.Header.CalendarSystem = this.CalendarSystem
 	ret.Header.NoteFormat = this.NoteFormat
-	ret.CacheDir = this.cacheDir
+	ret.Cache = this.cache
 
 	ret.Subject, moreWarns = this.Subject.export()
 	warns.Concat(moreWarns)
@@ -247,9 +247,9 @@ func (this *Chart) GetAssetPaths() []string {
 	asspaths := []string{}
 	wopaths := []string{}
 
-	cdir := this.getCacheDir()
-	if cdir != "" {
-		filepath.WalkDir(cdir, func (p string, d fs.DirEntry, err error) error {
+	cache := this.getCache()
+	if cache.IsValid() {
+		filepath.WalkDir(cache.GetBackingDirPath(), func (p string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return err
 			}
@@ -257,11 +257,11 @@ func (this *Chart) GetAssetPaths() []string {
 				return nil
 			}
 
-			rp := file.ConvPathLocalToAsset(cdir, p)
+			rp := cache.ConvPathLocalToAsset(p)
 			if d.IsDir() && strings.HasPrefix(rp, ".chart") {
 				return fs.SkipDir
 			}
-			if file.IsWhiteout(cdir, rp) {
+			if cache.IsWhiteout(rp) {
 				wopaths = append(wopaths, rp)
 			} else {
 				asspaths = append(asspaths, rp)
@@ -312,14 +312,14 @@ func (this *Chart) GetAssetOSFile(apath string) *os.File {
 		return nil
 	}
 
-	cdir := this.getCacheDir()
+	cache := this.getCache()
 	
-	if cdir != "" {
-		if file.IsWhiteout(cdir, apath) {
+	if cache.IsValid() {
+		if cache.IsWhiteout(apath) {
 			return nil
 		}
 
-		lpath := file.ConvPathAssetToLocal(cdir, apath)
+		lpath := cache.ConvPathAssetToLocal(apath)
 
 		// If not cached, cache it. 
 		if _, err := os.Stat(lpath); err != nil {
@@ -776,12 +776,12 @@ func (this *Chart) RemoveAsset(apath string) error {
 		return err
 	}
 
-	cdir := this.getCacheDir()
-	if cdir == "" {
+	cache := this.getCache()
+	if !cache.IsValid() {
 		return errors.New("No cachedir")
 	}
 
-	return file.CreateWhiteout(cdir, apath)
+	return cache.CreateWhiteout(apath)
 }
 
 func (this *Chart) ExtractAsset(apath string, lpath string) error {
@@ -950,22 +950,22 @@ func (this *Chart) Close() {
 
 //-- method (util)
 
-func (this *Chart) getCacheDir() string {
-	if this.cacheDir == "" {
+func (this *Chart) getCache() file.Cache {
+	if this.cache.IsValid() {
 		// If needed, create a cache dir.
-		this.cacheDir = file.CreateCacheDir()
+		this.cache = file.CreateCache()
 	}
 
-	return this.cacheDir
+	return this.cache
 }
 
 func (this *Chart) moveTempFileToCache(apath string, tpath string) error {
-	cdir := this.getCacheDir()
-	if cdir == "" {
+	cache := this.getCache()
+	if !cache.IsValid() {
 		return errors.New("Cannot create cache dir")
 	}
 
-	lpath := file.ConvPathAssetToLocal(cdir, apath)
+	lpath := cache.ConvPathAssetToLocal(apath)
 	os.MkdirAll(filepath.Dir(lpath), os.ModePerm)
 	err := os.Rename(tpath, lpath)
 	if err == nil {

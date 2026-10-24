@@ -134,8 +134,27 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 		return warns, errors.New("Cannot save LTC file.")
 	}
 
+	// Copy over non-overwritten assets (if any).
+	if fobj.Filepath != "" {
+		if reader, _, err := OpenLTCReader(nil, "", fobj.Filepath); err != nil {
+			warns.Add("cannot open existing LTC: %s", err.Error())
+		} else {
+			for _, f := range reader.File {
+				if strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
+					continue
+				} else if fobj.Cache.IsValid() && fobj.Cache.IsCached(f.Name) {
+					continue
+				} else if err := writer.Copy(f); err != nil {
+					warns.Add("cannot write asset '%s'.", f.Name)
+				}
+			}
+			reader.Close()
+		}
+	}
+
 	// Synchronize LTC with the cache.
-	moreWarns = applyCacheToLTCWriter(fobj.CacheDir, fobj.Filepath, writer)
+	fobj.Cache.removeAllWhiteouts()
+	moreWarns = applyCacheToLTCWriter(fobj.Cache, fobj.Filepath, writer)
 	warns.Concat(moreWarns)
 
 	// Write LTC chart.
@@ -333,6 +352,21 @@ func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser
 
 //-- private 
 
+// This doesn't clear the cache (like 'flushing'). Instead, it writes a
+// synced-up LTC to 'writer', assuming no whiteouts.
+func applyCacheToLTCWriter(cache Cache, oltcpath string, writer *zip.Writer) (warns warning.Warnings) {
+	if cache.IsValid() {
+		// Add cached assets.
+		if fs := os.DirFS(cache.GetBackingDirPath()); fs == nil {
+			warns.Add("cannot add cached assets.")
+		} else if err := writer.AddFS(fs); err != nil {
+			warns.Add("cannot write cached assets.")
+		}
+	}
+
+	return
+}
+
 func writeToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject) (warns warning.Warnings) {
 	data := fobj.getTOMLString()
 	if wr, err := writer.Create(apath); err != nil {
@@ -445,23 +479,4 @@ func loadChartLocalObject(assget AssetGetter, base string, cpath string, id stri
 	}
 
 	return nil
-}
-
-//-- vvv constants vvv
-
-type PathKind int
-const (
-	PK_Asset PathKind = iota
-	PK_Local
-	PK_Web
-)
-
-func GetPathKind(uri string) PathKind {
-	if protRe := regexp.MustCompile(`^https?://`); protRe.MatchString(uri) {
-		return PK_Web
-	} else if filepath.IsAbs(uri) || (len(uri) > 2 && uri[0:2] == "./") {
-		return PK_Local
-	} else {
-		return PK_Asset
-	}
 }
