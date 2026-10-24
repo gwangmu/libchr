@@ -118,22 +118,21 @@ func LoadEventFromURI(assget AssetGetter, uri string) (eobj *Event, warns warnin
 	return loadEventFromURIImpl(assget, "", uri)
 }
 
-func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings, error) {
-	warns := warning.Warnings{}
+func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Warnings, err error) {
+	var moreWarns warning.Warnings
+	var ltcbuf bytes.Buffer
 
+	// Diagnose it first.
 	warns.Concat(fobj.Diagnose())
 
 	// Open an LTC buffer.
 	// Reference: https://gosamples.dev/zip-file/
-	var ltcbuf bytes.Buffer
-
+	// Reference: https://go.dev/src/archive/zip/example_test.go
 	writer := zip.NewWriter(&ltcbuf)
 	if writer == nil {
 		warns.Add("cannot get a new zip archive writer.")
 		return warns, errors.New("Cannot save LTC file.")
 	}
-
-	var moreWarns warning.Warnings
 
 	// Synchronize LTC with the cache.
 	moreWarns = applyCacheToLTCWriter(fobj.CacheDir, fobj.Filepath, writer)
@@ -166,7 +165,7 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings
 		fobj.Filepath = uri
 	}
 
-	return warns, nil
+	return
 }
 
 func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
