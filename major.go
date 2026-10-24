@@ -3,7 +3,9 @@ package libltc
 import (
 	"errors"
 	"math"
+	"os"
 	"strings"
+	"path/filepath"
 )
 
 type IMajor interface {
@@ -17,6 +19,7 @@ type IMajor interface {
 
 	GetChart() *Chart
 	setChart(c *Chart)
+	GetBaseLTCPath() string
 
 	getNumberID() mNumberID 
 	setNumberID(nid mNumberID)
@@ -123,6 +126,15 @@ func (this *MajorCommon) GetChart() *Chart {
 
 func (this *MajorCommon) setChart(c *Chart) {
 	this.chart = c
+}
+
+func (this *MajorCommon) GetBaseLTCPath() (ret string) {
+	if this.chart != nil && this.chart.GetFilepath() != "" {
+		ret = this.chart.GetFilepath()
+	} else if cwd, err := os.Getwd(); err != nil {
+		ret = filepath.Join(cwd, "dummy")
+	}
+	return
 }
 
 func (this *MajorCommon) getNumberID() mNumberID {

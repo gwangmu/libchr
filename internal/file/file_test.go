@@ -1,6 +1,7 @@
 package file
 
 import (
+	"os"
 	"slices"
 	"strconv"
 	"testing"
@@ -61,7 +62,12 @@ func TestSimpleEmbedEvent_File(t *testing.T) {
 	test.AssertEQ(*file.Event[1].EmbedEvent, "./simple_embed_event.ltc?id=e0")
 
 	t.Log("Loading embedded event manually...")
-	event, ewarns, eerr := LoadEventFromURI(nil, *file.Event[1].EmbedEvent)
+	cwd, errW := os.Getwd()
+	if errW != nil {
+		t.Fatal(errW)
+	}
+	cwd += "/dummy"
+	event, ewarns, eerr := LoadEventFromURI(nil, cwd, *file.Event[1].EmbedEvent)
 	if eerr != nil {
 		t.Fatal(eerr)
 		return
@@ -106,7 +112,12 @@ func TestNestedEmbedEvent_File(t *testing.T) {
 	test.AssertEQ(*file.Event[2].EmbedEvent, "./nested_embed_event.ltc?id=e1")
 
 	t.Log("Loading embedded event manually...")
-	event, ewarns, eerr := LoadEventFromURI(nil, *file.Event[2].EmbedEvent)
+	cwd, errW := os.Getwd()
+	if errW != nil {
+		t.Fatal(errW)
+	}
+	cwd += "/dummy"
+	event, ewarns, eerr := LoadEventFromURI(nil, cwd, *file.Event[2].EmbedEvent)
 	if eerr != nil {
 		t.Fatal(eerr)
 		return
@@ -153,7 +164,12 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 	test.AssertEQ(*file.Event[2].EmbedEvent, "./nonexistent_embed_event.ltc?id=e999")
 
 	t.Log("Loading embedded event manually...")
-	_, ewarns, eerr := LoadEventFromURI(nil, *file.Event[1].EmbedEvent)
+	cwd, errW := os.Getwd()
+	if errW != nil {
+		t.Fatal(errW)
+	}
+	cwd += "/dummy"
+	_, ewarns, eerr := LoadEventFromURI(nil, cwd, *file.Event[1].EmbedEvent)
 	test.AssertNE(eerr, nil)
 	test.AssertContains(eerr.Error(), "no such file")
 
@@ -162,7 +178,7 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 	}
 
 	t.Log("Loading embedded event manually...")
-	_, e2warns, e2err := LoadEventFromURI(nil, *file.Event[2].EmbedEvent)
+	_, e2warns, e2err := LoadEventFromURI(nil, cwd, *file.Event[2].EmbedEvent)
 	test.AssertNE(e2err, nil)
 	test.AssertContains(e2err.Error(), "non-event")
 
@@ -186,7 +202,12 @@ func TestQualIDEmbedEvent_File(t *testing.T) {
 	}
 
 	t.Log("Loading embedded event manually...")
-	event, ewarns, eerr := LoadEventFromURI(nil, *file.Event[0].EmbedEvent)
+	cwd, errW := os.Getwd()
+	if errW != nil {
+		t.Fatal(errW)
+	}
+	cwd += "/dummy"
+	event, ewarns, eerr := LoadEventFromURI(nil, cwd, *file.Event[0].EmbedEvent)
 	if eerr != nil {
 		t.Fatal(eerr)
 		return
@@ -212,7 +233,7 @@ func TestReadFile_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'binary.bin'...")
-	bs, err := ReadRawDataFromURI(nil, "./binary.bin")
+	bs, err := ReadRawDataFromURI(nil, "", "./binary.bin")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,7 +245,7 @@ func TestReadFile_File(t *testing.T) {
 	test.AssertEQ(bs[3], 0xe4)
 
 	t.Log("Loading 'hello.txt'...")
-	bs2, err2 := ReadRawDataFromURI(nil, "./hello.txt")
+	bs2, err2 := ReadRawDataFromURI(nil, "", "./hello.txt")
 	if err2 != nil {
 		t.Fatal(err2)
 	}

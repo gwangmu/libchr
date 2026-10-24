@@ -548,7 +548,10 @@ func (this *Event) loadEmbeddedEvent() (warns warning.Warnings) {
 		if this.chart != nil {
 			assget = this.chart.GetAssetOSFile
 		}
-		efevent, moreWarns, err := file.LoadEventFromURI(assget, *this.eventEmbedLink)
+
+		base := this.GetBaseLTCPath() 
+		efevent, moreWarns, err := file.LoadEventFromURI(assget, base, *this.eventEmbedLink)
+
 		if err != nil {
 			warns.Add("@0@ cannot load an embedded event.", this)
 			this.embeddedEvent = CreateEmptyEvent()

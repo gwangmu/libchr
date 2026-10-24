@@ -1,6 +1,7 @@
 package file
 
 import (
+	"fmt"
 	"bytes"
 	"errors"
 	"io"
@@ -116,8 +117,8 @@ func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.
 	return
 }
 
-func LoadEventFromURI(assget AssetGetter, uri string) (eobj *Event, warns warning.Warnings, err error) {
-	return loadEventFromURIImpl(assget, "", uri)
+func LoadEventFromURI(assget AssetGetter, base string, uri string) (eobj *Event, warns warning.Warnings, err error) {
+	return loadEventFromURIImpl(assget, base, uri)
 }
 
 func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Warnings, err error) {
@@ -189,7 +190,7 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 	return
 }
 
-func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
+func ReadRawDataFromURI(assget AssetGetter, base string, uri string) ([]byte, error) {
 	_, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return []byte{}, errors.New("Cannot read chart object")
@@ -209,6 +210,15 @@ func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
 			f = _f
 		}
 	case PK_Local:
+		if base != "" && !filepath.IsAbs(uri) {
+			if !filepath.IsAbs(base) {
+				return []byte{}, errors.New("!!!INTERNAL ERROR!!! base should be abs.")
+			}
+fmt.Println("???")
+fmt.Println(base, uri)
+			uri = filepath.Join(filepath.Dir(base), uri)
+fmt.Println(uri)
+		}
 		if _f, err := os.Open(uri); err != nil {
 			return nil, err
 		} else {
@@ -291,6 +301,15 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 
 		return tmpltcaf.Name(), nil
 	case PK_Local:
+		if base != "" && !filepath.IsAbs(uri) {
+			if !filepath.IsAbs(base) {
+				return "", errors.New("!!!INTERNAL ERROR!!! base should be abs.")
+			}
+fmt.Println("!!!")
+fmt.Println(base, uri)
+			uri = filepath.Join(filepath.Dir(base), uri)
+fmt.Println(uri)
+		}
 		return uri, nil
 	case PK_Asset:
 		var ltcfe fs.File
@@ -425,14 +444,37 @@ func loadEventFromURIImpl(assget AssetGetter, base string, uri string) (eobj *Ev
 	for i, id := range ids {
 		obj := loadChartLocalObject(assget, base, cpath, id)
 
+fmt.Printf("???? %s\n", base)
 		if i < len(ids) - 1 {
 			if eobj, ok := obj.(*Event); ok && eobj.EmbedChart != nil {
 				assget = nil
-				base = cpath
+				if base != "" {
+					switch GetPathKind(cpath) {
+					case PK_Local:
+						base = filepath.Join(filepath.Dir(base), cpath) 
+					case PK_Web:
+						base = ""
+					case PK_Asset:
+						base = base
+					default:
+						return nil, warns, errors.New("Bogus path kind")
+					} 
+				}
 				cpath = *eobj.EmbedChart
 			} else if iobj, ok := obj.(*Import); ok && iobj.Link != "" {
 				assget = nil
-				base = cpath
+				if base != "" {
+					switch GetPathKind(cpath) {
+					case PK_Local:
+						base = filepath.Join(filepath.Dir(base), cpath) 
+					case PK_Web:
+						base = ""
+					case PK_Asset:
+						base = base
+					default:
+						return nil, warns, errors.New("Bogus path kind")
+					} 
+				}
 				cpath = iobj.Link
 			} else {
 				return nil, warns, errors.New("Link not continued")

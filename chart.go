@@ -227,6 +227,10 @@ func (this *Chart) getNextNumberID(kind MajorKind) mNumberID {
 
 //-- method (getters)
 
+func (this *Chart) GetFilepath() string {
+	return this.filepath
+}
+
 func (this *Chart) GetEvents() []*Event {
 	ret := []*Event{}
 	for _, evs := range this.events {

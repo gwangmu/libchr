@@ -264,7 +264,8 @@ func (this *Annex) GetRawData() ([]byte, error) {
 			if this.chart != nil {
 				assget = this.chart.GetAssetOSFile
 			}
-			if loadedData, err := file.ReadRawDataFromURI(assget, *this.indirLink); err != nil {
+			base := this.GetBaseLTCPath()
+			if loadedData, err := file.ReadRawDataFromURI(assget, base, *this.indirLink); err != nil {
 				return []byte{}, errors.New("Failed to load indirect link")
 			} else {
 				this.rawData = loadedData
