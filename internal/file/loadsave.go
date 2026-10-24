@@ -118,14 +118,77 @@ func LoadEventFromURI(assget AssetGetter, uri string) (eobj *Event, warns warnin
 }
 
 func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings, error) {
-	// TODO: create a temp zip archive.
-	// TODO: copy files not in the cache.
-	// TODO: remove whiteouts in the cache.
-	// TODO: 'AddFS' the cache.
+	warns := warning.Warnings{}
+
+	// Open an LTC buffer.
+	// Reference: https://gosamples.dev/zip-file/
+	ltcbuf, err := os.CreateTemp("", "tmpltca")
+	if err != nil {
+		warns.Add("cannot create an LTC buffer")
+		return warns, err
+	}
+	defer func() { ltcbuf.Close(); os.Remove(ltcbuf.Name()) }()
+
+	if writer := zip.NewWriter(ltcbuf); writer != nil {
+		defer writer.Close()
+
+		// Copy over non-overwritten assets (if any).
+		if fobj.Filepath != "" {
+			if reader, _, err := OpenLTCReader(nil, "", fobj.Filepath); err != nil {
+				warns.Add("cannot open existing LTC: %s", err.Error())
+			} else {
+				defer reader.Close()
+				for _, f := range reader.File {
+					if fobj.CacheDir != "" && IsCached(fobj.CacheDir, f.Name) {
+						continue
+					} else if err := writer.Copy(f); err != nil {
+						warns.Add("cannot write asset '%s'.", f.Name)
+					}
+				}
+			}
+		}
+
+		// Add cache.
+		if fobj.CacheDir != "" {
+			// Remove whiteouts.
+			filepath.WalkDir(fobj.CacheDir, func (p string, d fs.DirEntry, err error) error {
+				if err != nil {
+					return err
+				}
+				if d.IsDir() {
+					return nil
+				}
+
+				rp := ConvPathLocalToAsset(fobj.CacheDir, p)
+				if IsWhiteout(fobj.CacheDir, rp) {
+					os.Remove(p)
+				}
+				return nil
+			})
+			
+			// Add cached assets.
+			if fs := os.DirFS(fobj.CacheDir); fs == nil {
+				warns.Add("cannot add cached assets.")
+			} else if err := writer.AddFS(fs); err != nil {
+				warns.Add("cannot write cached assets.")
+			}
+		}
+	}
+
 	// TODO: do the reverse action of file.getTOMLString().
-	// TODO: move the temp zip archive to 'uri'.
-	// TODO: update 'fobj.filepath' if uri is local.
 	panic("Unimplemented")
+
+	// Write the LTC buffer to URI.
+	ltcbuf.Seek(0, io.SeekStart)
+	if err := setPathByOSFile(assset, uri, ltcbuf); err != nil {
+		warns.Add("cannot write the LTC buffer to URI.")
+		return warns, errors.New("LTC not saved")
+	} else if GetPathKind(uri) == PK_Local {
+		// Update 'fobj.Filepath' if 'uri' is local.
+		fobj.Filepath = uri
+	}
+
+	return warns, nil
 }
 
 func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
@@ -278,6 +341,36 @@ func getOSFileFromPath(assget AssetGetter, opath string) (f *os.File, err error)
 	}
 
 	return
+}
+
+// Overwrite by default.
+func setPathByOSFile(assset AssetSetter, opath string, tf *os.File) error {
+	switch GetPathKind(opath) {
+	case PK_Web:
+		// TODO
+		return errors.New("Uploading to web is unimplemented.")
+	case PK_Local:
+		if of, err := os.Create(opath); err != nil {
+			return err
+		} else {
+			if _, err := io.Copy(of, tf); err != nil {
+				return err
+			} else {
+				return nil
+			}
+		}
+	case PK_Asset:
+		if assset == nil {
+			return errors.New("Nil asset getter")
+		}
+		if err := assset(opath, tf, true); err != nil {
+			return err
+		} else {
+			return nil
+		}
+	default:
+		return errors.New("Bogus URI kind")
+	}
 }
 
 // 'assget' and 'base' are mutually exclusively zero.
