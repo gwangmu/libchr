@@ -869,7 +869,7 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 
 func CreateChart(uri string) (*Chart, warning.Warnings) {
 	if file.GetPathKind(uri) == file.PK_Asset {
-		uri = "./" + uri
+		uri = "." + string(os.PathSeparator) + uri
 	}
 
 	// Parse LTC file in TOML format.
@@ -906,7 +906,7 @@ func CreateEmptyChart() *Chart {
 
 func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
 	if file.GetPathKind(filepath) == file.PK_Asset {
-		filepath = "./" + filepath 
+		filepath = "." + string(os.PathSeparator) + filepath 
 	}
 
 	fobj, moreWarnsE := this.export()
