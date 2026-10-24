@@ -1,7 +1,6 @@
 package file
 
 import (
-	"fmt"
 	"bytes"
 	"errors"
 	"io"
@@ -214,10 +213,7 @@ func ReadRawDataFromURI(assget AssetGetter, base string, uri string) ([]byte, er
 			if !filepath.IsAbs(base) {
 				return []byte{}, errors.New("!!!INTERNAL ERROR!!! base should be abs.")
 			}
-fmt.Println("???")
-fmt.Println(base, uri)
 			uri = filepath.Join(filepath.Dir(base), uri)
-fmt.Println(uri)
 		}
 		if _f, err := os.Open(uri); err != nil {
 			return nil, err
@@ -305,10 +301,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 			if !filepath.IsAbs(base) {
 				return "", errors.New("!!!INTERNAL ERROR!!! base should be abs.")
 			}
-fmt.Println("!!!")
-fmt.Println(base, uri)
 			uri = filepath.Join(filepath.Dir(base), uri)
-fmt.Println(uri)
 		}
 		return uri, nil
 	case PK_Asset:
@@ -444,7 +437,6 @@ func loadEventFromURIImpl(assget AssetGetter, base string, uri string) (eobj *Ev
 	for i, id := range ids {
 		obj := loadChartLocalObject(assget, base, cpath, id)
 
-fmt.Printf("???? %s\n", base)
 		if i < len(ids) - 1 {
 			if eobj, ok := obj.(*Event); ok && eobj.EmbedChart != nil {
 				assget = nil
