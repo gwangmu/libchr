@@ -136,87 +136,24 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings
 	var moreWarns warning.Warnings
 
 	// Synchronize LTC with the cache.
-	moreWarns = applyCacheToLTC(fobj.CacheDir, fobj.Filepath, writer)
+	moreWarns = applyCacheToLTCWriter(fobj.CacheDir, fobj.Filepath, writer)
 	warns.Concat(moreWarns)
 
 	// Write LTC chart.
-	moreWarns = writeToZipArchive(writer, ".chart/header", &fobj.Header)
+	moreWarns = writeToLTCWriter(writer, ".chart/header", &fobj.Header)
 	warns.Concat(moreWarns)
 
-	moreWarns = writeToZipArchive(writer, ".chart/subject", &fobj.Subject)
+	moreWarns = writeToLTCWriter(writer, ".chart/subject", &fobj.Subject)
 	warns.Concat(moreWarns)
 
-	observedApaths := map[string]any{}
+	moreWarns = writeIDObjectsToLTCWriter(writer, ".chart/events", fobj.Event)
+	warns.Concat(moreWarns)
 
-	// FIXME: separate below as a function. Repetition!
-	for _, obj := range fobj.Event {
-		oid := obj.ID
-		apath := ".chart/events/" + oid 
+	moreWarns = writeIDObjectsToLTCWriter(writer, ".chart/annexs", fobj.Annex)
+	warns.Concat(moreWarns)
 
-		for try := 0; try < 10; try++ {
-			if _, ok := observedApaths[apath]; ok {
-				apath = apath + "_"
-			} else {
-				break
-			}
-		}
-
-		if _, ok := observedApaths[apath]; ok {
-			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
-			continue
-		} else {
-			observedApaths[apath] = nil
-		}
-
-		moreWarns = writeToZipArchive(writer, apath, &obj)
-		warns.Concat(moreWarns)
-	}
-
-	for _, obj := range fobj.Annex {
-		oid := obj.ID
-		apath := ".chart/annexs/" + oid 
-
-		for try := 0; try < 10; try++ {
-			if _, ok := observedApaths[apath]; ok {
-				apath = apath + "_"
-			} else {
-				break
-			}
-		}
-
-		if _, ok := observedApaths[apath]; ok {
-			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
-			continue
-		} else {
-			observedApaths[apath] = nil
-		}
-
-		moreWarns = writeToZipArchive(writer, apath, &obj)
-		warns.Concat(moreWarns)
-	}
-
-	for _, obj := range fobj.Import {
-		oid := obj.ID
-		apath := ".chart/imports/" + oid 
-
-		for try := 0; try < 10; try++ {
-			if _, ok := observedApaths[apath]; ok {
-				apath = apath + "_"
-			} else {
-				break
-			}
-		}
-
-		if _, ok := observedApaths[apath]; ok {
-			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
-			continue
-		} else {
-			observedApaths[apath] = nil
-		}
-
-		moreWarns = writeToZipArchive(writer, apath, &obj)
-		warns.Concat(moreWarns)
-	}
+	moreWarns = writeIDObjectsToLTCWriter(writer, ".chart/imports", fobj.Import)
+	warns.Concat(moreWarns)
 
 	writer.Close()
 
@@ -397,12 +334,39 @@ func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser
 
 //-- private 
 
-func writeToZipArchive(writer *zip.Writer, apath string, fobj IFileObject) (warns warning.Warnings) {
+func writeToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject) (warns warning.Warnings) {
 	data := fobj.getTOMLString()
 	if wr, err := writer.Create(apath); err != nil {
 		warns.Add("cannot add @0@ to LTC.", fobj)
 	} else if _, err := wr.Write([]byte(data)); err != nil {
 		warns.Add("cannot write @0@ to LTC.", fobj)
+	}
+	return
+}
+
+func writeIDObjectsToLTCWriter[T IIDFileObject](writer *zip.Writer, apathPrefix string, fobjs []T) (warns warning.Warnings) {
+	observedApaths := map[string]any{}
+	for _, obj := range fobjs {
+		oid := obj.GetID()
+		apath := filepath.Join(apathPrefix, oid)
+
+		for try := 0; try < 10; try++ {
+			if _, ok := observedApaths[apath]; ok {
+				apath = apath + "_"
+			} else {
+				break
+			}
+		}
+
+		if _, ok := observedApaths[apath]; ok {
+			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
+			continue
+		} else {
+			observedApaths[apath] = nil
+		}
+
+		moreWarns := writeToLTCWriter(writer, apath, obj)
+		warns.Concat(moreWarns)
 	}
 	return
 }

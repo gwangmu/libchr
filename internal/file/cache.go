@@ -69,7 +69,7 @@ func CheckAssetPathSanity(apath string, blocklist []string) error {
 // This doesn't clear the cache (like 'flushing'). Instead, it writes a
 // synced-up LTC to 'writer'. In the meantime, it removes whiteouts (both
 // from the cache and the resulting LTC).
-func applyCacheToLTC(cdir string, oltcpath string, writer *zip.Writer) (warns warning.Warnings) {
+func applyCacheToLTCWriter(cdir string, oltcpath string, writer *zip.Writer) (warns warning.Warnings) {
 	// Copy over non-overwritten assets (if any).
 	if oltcpath != "" {
 		if reader, _, err := OpenLTCReader(nil, "", oltcpath); err != nil {

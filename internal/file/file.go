@@ -43,6 +43,11 @@ type IFileObject interface {
 	getTOMLString() string
 }
 
+type IIDFileObject interface {
+	IFileObject
+	GetID() string
+}
+
 type IFileObjectPtr[T any] interface {
 	*T
 	IFileObject
@@ -116,7 +121,7 @@ func (this File) IsUnknown() bool {
 
 //-- struct File: interface IFileObject
 
-func (this *File) Diagnose() warning.Warnings {
+func (this File) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
 
 	if this.Subject.IsUnknown() {
@@ -196,7 +201,7 @@ func (this Header) IsUnknown() bool {
 
 //-- struct Header: interface IFileObject
 
-func (this *Header) Diagnose() warning.Warnings {
+func (this Header) Diagnose() warning.Warnings {
 	return warning.Warnings{}
 }
 
@@ -252,7 +257,7 @@ func (this Subject) IsUnknown() bool {
 
 //-- struct Subject: interface IFileObject
 
-func (this *Subject) Diagnose() warning.Warnings {
+func (this Subject) Diagnose() warning.Warnings {
 	return warning.Warnings{}
 }
 
@@ -356,9 +361,15 @@ func (this Event) IsUnknown() bool {
 		(this.EndDate == nil || this.EndDate.IsUnknown())
 }
 
+//-- struct Event: interface IIDFileObject
+
+func (this Event) GetID() string {
+	return this.ID
+}
+
 //-- struct Event: interface IFileObject
 
-func (this *Event) Diagnose() warning.Warnings {
+func (this Event) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
 
 	re := regexp.MustCompile(`^e[0-9]+$`)
@@ -467,9 +478,15 @@ func (this Annex) IsUnknown() bool {
 	return this.ID == "" && this.Format == ""
 }
 
+//-- struct Annex: interface IIDFileObject
+
+func (this Annex) GetID() string {
+	return this.ID
+}
+
 //-- struct Annex: interface IFileObject
 
-func (this *Annex) Diagnose() warning.Warnings {
+func (this Annex) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
 
 	re := regexp.MustCompile(`^a[0-9]+$`)
@@ -590,9 +607,15 @@ func (this Import) IsUnknown() bool {
 			this.MaskEndDate == nil && this.Offset == nil
 }
 
+//-- struct Import: interface IIDFileObject
+
+func (this Import) GetID() string {
+	return this.ID
+}
+
 //-- struct Import: interface IFileObject
 
-func (this *Import) Diagnose() warning.Warnings {
+func (this Import) Diagnose() warning.Warnings {
 	warns := warning.Warnings{}
 
 	re := regexp.MustCompile(`^i[0-9]+$`)
@@ -808,7 +831,7 @@ func (this Time) IsUnknown() bool {
 
 //-- struct Time: interface IFileObject
 
-func (this *Time) Diagnose() warning.Warnings {
+func (this Time) Diagnose() warning.Warnings {
 	return warning.Warnings{}
 }
 

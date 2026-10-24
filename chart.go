@@ -753,30 +753,6 @@ func (this *Chart) AddAssetByURI(apath string, uri string, overwrite bool) error
 	}
 }
 
-/*
-func (this *Chart) AddAssetByOSFile(apath string, f *os.File, overwrite bool) error {
-	blist := []string{}
-	if !overwrite {
-		blist = this.GetAssetPaths()
-	}
-		
-	if err := file.CheckAssetPathSanity(apath, blist); err != nil {
-		return err
-	}
-
-	if tmpltcaf, err := os.CreateTemp("", "tmpltca"); err != nil {
-		return err
-	} else {
-		defer tmpltcaf.Close()
-		if _, err := io.Copy(tmpltcaf, f); err != nil {
-			return err
-		} else {
-			return this.moveTempFileToCache(apath, tmpltcaf.Name())
-		}
-	}
-}
-*/
-
 func (this *Chart) ReserveEventCategory(category string) {
 	if _, ok := this.events[category]; !ok {
 		this.events[category] = []*Event{}
