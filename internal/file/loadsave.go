@@ -1,6 +1,7 @@
 package file
 
 import (
+	"bytes"
 	"errors"
 	"io"
 	"os"
@@ -16,7 +17,7 @@ import (
 )
 
 type AssetGetter = func (string) *os.File 
-type AssetSetter = func (string, *os.File, bool) error
+type AssetSetter = func (string, []byte, bool) error
 
 func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.Warnings, err error) {
 	_, ids := splitURIIntoPathAndIDs(uri)
@@ -120,69 +121,109 @@ func LoadEventFromURI(assget AssetGetter, uri string) (eobj *Event, warns warnin
 func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings, error) {
 	warns := warning.Warnings{}
 
+	warns.Concat(fobj.Diagnose())
+
 	// Open an LTC buffer.
 	// Reference: https://gosamples.dev/zip-file/
-	ltcbuf, err := os.CreateTemp("", "tmpltca")
-	if err != nil {
-		warns.Add("cannot create an LTC buffer")
-		return warns, err
+	var ltcbuf bytes.Buffer
+
+	writer := zip.NewWriter(&ltcbuf)
+	if writer == nil {
+		warns.Add("cannot get a new zip archive writer.")
+		return warns, errors.New("Cannot save LTC file.")
 	}
-	defer func() { ltcbuf.Close(); os.Remove(ltcbuf.Name()) }()
 
-	if writer := zip.NewWriter(ltcbuf); writer != nil {
-		defer writer.Close()
+	var moreWarns warning.Warnings
 
-		// Copy over non-overwritten assets (if any).
-		if fobj.Filepath != "" {
-			if reader, _, err := OpenLTCReader(nil, "", fobj.Filepath); err != nil {
-				warns.Add("cannot open existing LTC: %s", err.Error())
+	// Synchronize LTC with the cache.
+	moreWarns = applyCacheToLTC(fobj.CacheDir, fobj.Filepath, writer)
+	warns.Concat(moreWarns)
+
+	// Write LTC chart.
+	moreWarns = writeToZipArchive(writer, ".chart/header", &fobj.Header)
+	warns.Concat(moreWarns)
+
+	moreWarns = writeToZipArchive(writer, ".chart/subject", &fobj.Subject)
+	warns.Concat(moreWarns)
+
+	observedApaths := map[string]any{}
+
+	// FIXME: separate below as a function. Repetition!
+	for _, obj := range fobj.Event {
+		oid := obj.ID
+		apath := ".chart/events/" + oid 
+
+		for try := 0; try < 10; try++ {
+			if _, ok := observedApaths[apath]; ok {
+				apath = apath + "_"
 			} else {
-				defer reader.Close()
-				for _, f := range reader.File {
-					if fobj.CacheDir != "" && IsCached(fobj.CacheDir, f.Name) {
-						continue
-					} else if err := writer.Copy(f); err != nil {
-						warns.Add("cannot write asset '%s'.", f.Name)
-					}
-				}
+				break
 			}
 		}
 
-		// Add cache.
-		if fobj.CacheDir != "" {
-			// Remove whiteouts.
-			filepath.WalkDir(fobj.CacheDir, func (p string, d fs.DirEntry, err error) error {
-				if err != nil {
-					return err
-				}
-				if d.IsDir() {
-					return nil
-				}
-
-				rp := ConvPathLocalToAsset(fobj.CacheDir, p)
-				if IsWhiteout(fobj.CacheDir, rp) {
-					os.Remove(p)
-				}
-				return nil
-			})
-			
-			// Add cached assets.
-			if fs := os.DirFS(fobj.CacheDir); fs == nil {
-				warns.Add("cannot add cached assets.")
-			} else if err := writer.AddFS(fs); err != nil {
-				warns.Add("cannot write cached assets.")
-			}
+		if _, ok := observedApaths[apath]; ok {
+			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
+			continue
+		} else {
+			observedApaths[apath] = nil
 		}
+
+		moreWarns = writeToZipArchive(writer, apath, &obj)
+		warns.Concat(moreWarns)
 	}
 
-	// TODO: do the reverse action of file.getTOMLString().
-	panic("Unimplemented")
+	for _, obj := range fobj.Annex {
+		oid := obj.ID
+		apath := ".chart/annexs/" + oid 
+
+		for try := 0; try < 10; try++ {
+			if _, ok := observedApaths[apath]; ok {
+				apath = apath + "_"
+			} else {
+				break
+			}
+		}
+
+		if _, ok := observedApaths[apath]; ok {
+			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
+			continue
+		} else {
+			observedApaths[apath] = nil
+		}
+
+		moreWarns = writeToZipArchive(writer, apath, &obj)
+		warns.Concat(moreWarns)
+	}
+
+	for _, obj := range fobj.Import {
+		oid := obj.ID
+		apath := ".chart/imports/" + oid 
+
+		for try := 0; try < 10; try++ {
+			if _, ok := observedApaths[apath]; ok {
+				apath = apath + "_"
+			} else {
+				break
+			}
+		}
+
+		if _, ok := observedApaths[apath]; ok {
+			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
+			continue
+		} else {
+			observedApaths[apath] = nil
+		}
+
+		moreWarns = writeToZipArchive(writer, apath, &obj)
+		warns.Concat(moreWarns)
+	}
+
+	writer.Close()
 
 	// Write the LTC buffer to URI.
-	ltcbuf.Seek(0, io.SeekStart)
-	if err := setPathByOSFile(assset, uri, ltcbuf); err != nil {
+	if err := WriteRawDataToURI(assset, uri, ltcbuf.Bytes()); err != nil {
 		warns.Add("cannot write the LTC buffer to URI.")
-		return warns, errors.New("LTC not saved")
+		return warns, err
 	} else if GetPathKind(uri) == PK_Local {
 		// Update 'fobj.Filepath' if 'uri' is local.
 		fobj.Filepath = uri
@@ -192,14 +233,40 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warning.Warnings
 }
 
 func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
-	path, ids := splitURIIntoPathAndIDs(uri)
+	_, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return []byte{}, errors.New("Cannot read chart object")
 	}
 
-	f, errL := getOSFileFromPath(assget, path)
-	if errL != nil {
-		return []byte{}, errL
+	var f *os.File
+
+	switch GetPathKind(uri) {
+	case PK_Web:
+		// TODO: send a http request with '?id=<id>'.
+		// TODO: if failed, fall back to downloading 'path' and find 'id' locally.
+		if lpath, err := LocalizeURI(nil, "", uri); err != nil {
+			return nil, err
+		} else if _f, err := os.Open(lpath); err != nil {
+			return nil, err
+		} else {
+			f = _f
+		}
+	case PK_Local:
+		if _f, err := os.Open(uri); err != nil {
+			return nil, err
+		} else {
+			f = _f
+		}
+	case PK_Asset:
+		if assget == nil {
+			return []byte{}, errors.New("Nil asset getter")
+		} else if _f := assget(uri); f == nil {
+			return []byte{}, errors.New("No such asset") 
+		} else {
+			f = _f
+		}
+	default:
+		return []byte{}, errors.New("Bogus URI kind")
 	}
 	defer f.Close()
 
@@ -208,6 +275,35 @@ func ReadRawDataFromURI(assget AssetGetter, uri string) ([]byte, error) {
 		return []byte{}, err
 	} else {
 		return bs, nil
+	}
+}
+
+// Overwrite by default.
+func WriteRawDataToURI(assset AssetSetter, uri string, data []byte) error {
+	switch GetPathKind(uri) {
+	case PK_Web:
+		// TODO
+		return errors.New("Uploading to web is unimplemented.")
+	case PK_Local:
+		if of, err := os.Create(uri); err != nil {
+			return err
+		} else {
+			if _, err := of.Write(data); err != nil {
+				return err
+			} else {
+				return nil
+			}
+		}
+	case PK_Asset:
+		if assset == nil {
+			return errors.New("Nil asset getter")
+		} else if err := assset(uri, data, true); err != nil {
+			return err
+		} else {
+			return nil
+		}
+	default:
+		return errors.New("Bogus URI kind")
 	}
 }
 
@@ -256,6 +352,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 		} else {
 			ltcfe = assget(path)
 		}
+		defer ltcfe.Close()
 
 		tmpltcaf, errC := os.CreateTemp("", "tmpltca")
 		if errC != nil {
@@ -300,6 +397,16 @@ func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser
 
 //-- private 
 
+func writeToZipArchive(writer *zip.Writer, apath string, fobj IFileObject) (warns warning.Warnings) {
+	data := fobj.getTOMLString()
+	if wr, err := writer.Create(apath); err != nil {
+		warns.Add("cannot add @0@ to LTC.", fobj)
+	} else if _, err := wr.Write([]byte(data)); err != nil {
+		warns.Add("cannot write @0@ to LTC.", fobj)
+	}
+	return
+}
+
 func splitURIIntoPathAndIDs(uri string) (string, []string) {
 	re := regexp.MustCompile(`\?id=(.*?)$`)
 	if matches := re.FindStringSubmatchIndex(uri); matches != nil {
@@ -308,68 +415,6 @@ func splitURIIntoPathAndIDs(uri string) (string, []string) {
 		return path, ids
 	} else {
 		return uri, []string{}
-	}
-}
-
-func getOSFileFromPath(assget AssetGetter, opath string) (f *os.File, err error) {
-	switch GetPathKind(opath) {
-	case PK_Web:
-		// TODO: send a http request with '?id=<id>'.
-		// TODO: if failed, fall back to downloading 'path' and find 'id' locally.
-		if lpath, err := LocalizeURI(nil, "", opath); err != nil {
-			return nil, err
-		} else if f, err := os.Open(lpath); err != nil {
-			return nil, err
-		} else {
-			return f, nil
-		}
-	case PK_Local:
-		if f, err := os.Open(opath); err != nil {
-			return nil, err
-		} else {
-			return f, nil
-		}
-	case PK_Asset:
-		if assget == nil {
-			return nil, errors.New("Nil asset getter")
-		}
-		if f := assget(opath); f == nil {
-			return nil, errors.New("No such asset") 
-		} else {
-			return f, nil
-		}
-	}
-
-	return
-}
-
-// Overwrite by default.
-func setPathByOSFile(assset AssetSetter, opath string, tf *os.File) error {
-	switch GetPathKind(opath) {
-	case PK_Web:
-		// TODO
-		return errors.New("Uploading to web is unimplemented.")
-	case PK_Local:
-		if of, err := os.Create(opath); err != nil {
-			return err
-		} else {
-			if _, err := io.Copy(of, tf); err != nil {
-				return err
-			} else {
-				return nil
-			}
-		}
-	case PK_Asset:
-		if assset == nil {
-			return errors.New("Nil asset getter")
-		}
-		if err := assset(opath, tf, true); err != nil {
-			return err
-		} else {
-			return nil
-		}
-	default:
-		return errors.New("Bogus URI kind")
 	}
 }
 

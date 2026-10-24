@@ -12,6 +12,26 @@ import (
 	"github.com/gwangmu/libltc/warning"
 )
 
+// Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
+// without re-implementing a whole TOML writer:
+//  - for struct-based common objects (i.e., name and time), wrap it with 
+// a dummy struct with an array, decode it, and remove the dummy part of the 
+// string. (As of writing this, 'BurntSushi/toml' only inlines a table if
+// it's embedded in a list.)
+//  - for other common objects, return as it is.
+//  - otherwise, just assemble strings.
+// Why do I use this convoluted measure? For two primary reasons:
+//  1) It'll save some typing, for sure. Maybe a week-long labor can be
+//     reduced to an hour-long one.
+//  2) TOML is a general format, meanting that it _still_ has some quirks
+//     in the specification that are hard to miss if I implement a
+//     TOML(-compatible) writer from the ground up.
+// Now, I admit that it could have been a **lot** simplier if 'BurntSushi/toml'
+// have supported forced inline table outputs (and it could be implemented
+// in the future because it's not rocket science), but right now, I'm fairly
+// lazy to place a feature request and also object-oriented (object:
+// the first LTC editor reference implementation).
+
 type wse = warning.SummaryElement
 
 type IFileObjectTypes interface {
@@ -122,7 +142,8 @@ func (this *File) Diagnose() warning.Warnings {
 }
 
 func (this File) getTOMLString() string {
-	// You shouldn't use it, but I'll just leave it here for future ref.
+	// I shouldn't use it, but will just leave it here for future ref.
+	// This was written when an entire LTC chart format was planned to be TOML.
 
 	r := []string{}
 

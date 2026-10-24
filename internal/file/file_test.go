@@ -235,7 +235,6 @@ func TestReadFile_File(t *testing.T) {
 	t.Log("End test.")
 }
 
-/*
 func TestSave_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
@@ -244,12 +243,13 @@ func TestSave_File(t *testing.T) {
 		fse, _, _ := LoadFileFromURI(nil, "./single_event.ltc")
 
 		t.Logf("Saving...")
-		sses, wses, _ := SaveToString(fse)
-		test.PrintAllWarnings(wses)
-		t.Log(sses)
-
-		SaveToURI("out/single_event.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/single_event.ltc", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
+	/*
 	{
 		t.Logf("Loading 'single_annex.ltc'...")
 		fse, _, _ := LoadFileFromURI(nil, "./single_annex.ltc")
@@ -305,7 +305,7 @@ func TestSave_File(t *testing.T) {
 
 		SaveToURI("out/notes.ltc", fse)
 	}
+	*/
 
 	t.Log("End test.")
 }
-*/
