@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 )
 
+// FIXME: ideally, this should have a backing LTC file so that the cache
+// operations can be done silently without having to export 'cdir'.
 type Cache struct {
 	cdir string
 }

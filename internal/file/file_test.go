@@ -238,6 +238,7 @@ func TestReadFile_File(t *testing.T) {
 func TestSave_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
+	// TODO: automate this test.
 	{
 		t.Logf("Loading 'single_event.ltc'...")
 		fse, _, _ := LoadFileFromURI(nil, "./single_event.ltc")
@@ -249,63 +250,61 @@ func TestSave_File(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	/*
 	{
 		t.Logf("Loading 'single_annex.ltc'...")
 		fse, _, _ := LoadFileFromURI(nil, "./single_annex.ltc")
 
 		t.Logf("Saving...")
-		sses, wses, _ := SaveToString(fse)
-		test.PrintAllWarnings(wses)
-		t.Log(sses)
-
-		SaveToURI("out/single_annex.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/single_annex.ltc", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	{
 		t.Logf("Loading 'single_import.ltc'...")
 		fse, _, _ := LoadFileFromURI(nil, "./single_import.ltc")
 
 		t.Logf("Saving...")
-		sses, wses, _ := SaveToString(fse)
-		test.PrintAllWarnings(wses)
-		t.Log(sses)
-
-		SaveToURI("out/single_import.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/single_import.ltc", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	{
 		t.Logf("Loading 'linked_objs_2.ltc'...")
 		fse, _, _ := LoadFileFromURI(nil, "./linked_objs_2.ltc")
 
 		t.Logf("Saving...")
-		sses, wses, _ := SaveToString(fse)
-		test.PrintAllWarnings(wses)
-		t.Log(sses)
-
-		SaveToURI("out/linked_objs_2.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/linked_objs_2.ltc", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	{
 		t.Logf("Loading 'times.ltc'...")
 		fse, _, _ := LoadFileFromURI(nil, "./times.ltc")
 
 		t.Logf("Saving...")
-		sses, wses, _ := SaveToString(fse)
-		test.PrintAllWarnings(wses)
-		t.Log(sses)
-
-		SaveToURI("out/times.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/times.ltc", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	{
 		t.Logf("Loading 'notes.ltc'...")
 		fse, _, _ := LoadFileFromURI(nil, "./notes.ltc")
 
 		t.Logf("Saving...")
-		sses, wses, _ := SaveToString(fse)
-		test.PrintAllWarnings(wses)
-		t.Log(sses)
-
-		SaveToURI("out/notes.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/notes.ltc", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
-	*/
 
 	t.Log("End test.")
 }
