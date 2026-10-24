@@ -609,7 +609,7 @@ func TestAssetControl_Chart(t *testing.T) {
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
-	test.AssertEQ(chart.cacheDir, "")
+	test.AssertEQ(chart.cache.IsValid(), false) 
 	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.ltc" })
 	if bs, err := chart.GetAsset("hello.txt"); err != nil {
 		t.Fatal(err)
@@ -732,7 +732,6 @@ func TestAssetControl_Chart(t *testing.T) {
 	t.Log("End test.")
 }	
 
-/*
 func TestSave_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
@@ -744,6 +743,7 @@ func TestSave_Chart(t *testing.T) {
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
+	/*
 	{
 		t.Logf("Loading and saving 'single_annex.ltc'...")
 		cse, wse1 := CreateChart("single_annex.ltc")
@@ -784,7 +784,7 @@ func TestSave_Chart(t *testing.T) {
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
+	*/
 
 	t.Log("End test.")
 }
-*/

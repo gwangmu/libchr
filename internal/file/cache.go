@@ -81,6 +81,13 @@ func (this Cache) ConvPathLocalToAsset(lpath string) string {
 	return strings.TrimPrefix(lpath, this.cdir + string(os.PathSeparator))
 }
 
+func (this *Cache) Nuke() {
+	if this.cdir != "" {
+		os.RemoveAll(this.cdir)
+		this.cdir = ""
+	}
+}
+
 func (this Cache) removeAllWhiteouts() {
 	if !this.IsValid() { 
 		return

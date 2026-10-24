@@ -896,11 +896,15 @@ func CreateEmptyChart() *Chart {
 		embeddingEvent: nil,
 
 		filepath: "",
-		cacheDir: "",
+		cache: file.Cache{}, 
 	}
 }
 
 func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
+	if file.GetPathKind(filepath) == file.PK_Asset {
+		filepath = "./" + filepath 
+	}
+
 	fobj, moreWarnsE := this.export()
 	warns.Concat(moreWarnsE)
 
@@ -940,9 +944,8 @@ func (this *Chart) Close() {
 	}
 		
 	// Nuke cache.
-	if this.cacheDir != "" {
-		os.RemoveAll(this.cacheDir)
-		this.cacheDir = ""
+	if this.cache.IsValid() {
+		this.cache.Nuke()
 	}
 
 	*this = *CreateEmptyChart()
@@ -951,7 +954,7 @@ func (this *Chart) Close() {
 //-- method (util)
 
 func (this *Chart) getCache() file.Cache {
-	if this.cache.IsValid() {
+	if !this.cache.IsValid() {
 		// If needed, create a cache dir.
 		this.cache = file.CreateCache()
 	}
