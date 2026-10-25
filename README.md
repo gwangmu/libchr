@@ -47,7 +47,7 @@ An LTC file is a chart object represented in zip64 format, containing the main L
 
 Each file representing an object is in TOML v1.1.0 format. If the corresponding file or subdirectory does not exist, the object(s) are assumed to be empty. See below for the specifications for each object type. The sample LTC file can be found in the ["sample" directory](./sample). Below, unless specified, "LTC chart" refers to the _main_ LTC chart in the LTC file.
 
-Asset files are the non-main-chart data files included in the LTC file, such as images, short video clips, or even other LTC files. Asset files are intended only for data that should be distributed with the LTC file, and it's discouraged to include large data (e.g., long video) as an asset; for large data, it's recommended to place it in/under the directory of the LTC file and to reference it via a local path. It's illegal to have an asset named `.chart`.
+Asset files are the non-main-chart data files included in the LTC file, such as images, short video clips, or even other LTC files. Asset files are intended only for data that should be distributed with the LTC file, and it's discouraged to include large data (e.g., long video) as an asset; for large data, it's recommended to place it in/under the directory of the LTC file and to reference it via a [local URI](#URI). It's illegal to have an asset named `.chart`.
 
 The _default_ is applied when the corresponding field is unspecified or invalid. Unrecognized fields are ignored, reported, and discarded on the next LTC file save. Unrecognized attributes are also ignored and reported, but preserved on the next LTC file save. If not specified separately, the specification is based on the lowest version (`26.09.1`).
 
