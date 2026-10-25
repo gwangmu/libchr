@@ -10,27 +10,30 @@ The format follows the [calendar versioning scheme](https://calver.org/), "YY.MM
 
 ### Principle
 
-The LTC format is intended to record the _whole lifetime_ of a subject, so becoming inaccessible in some way (e.g., if an editing tool is discontinued or a file-hosting service closes) potentially means losing the entire history of the subject. To prevent this destructive scenario, the format is designed based on the following principles:
+The LTC format is intended to record the _whole lifetime_ of a subject, so becoming inaccessible in some way (e.g., if an editing tool is discontinued) potentially means losing the entire history of the subject. To prevent this destructive scenario, the format is designed based on the following principles:
 
- - The format should be _human-understandable_ via a text editor. Even without detailed knowledge of the specification, users should be able to deduce the meaning of the contents using a text editor.
- - The format (and the file written in it) should be _always accessible_, otherwise some LTC files may end up being locked into some private business.
+ - The format should be _easy to acces_. Even without detailed knowledge of the specification, users should be able to investigate and manipulate it under reasonable circumstances.
  - The format should be _lenient_ so that some deviations from the specification shouldn't invalidate the whole file.
  - The format should be _backward compatible_, otherwise an LTC file may not be accessible if a tool does not support an old format.
 
 The LTC format implements the above principles as follows:
 
- - The format is based on the [TOML](https://toml.io/en/) format.
- - The format is _open_ (conditioned MIT License), and the license includes an "always-downloadable" condition for files written in it.
+ - The format is based on the [zip64](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) and the [TOML](https://toml.io/en/) formats so users may investigate or manipulate it with normal compression tools and text editors available on most platforms. The format is also _publicly open_ (MIT License).
  - The format attempts to _auto-correct_ the deviations from the specification in a sensible way, and reports them when it does.
  - A recent version of the format is a _strict superset_ of any preceding versions.
 
 ## Specification
 
-The ["sample" directory](./sample) collects the sample LTC file for each version. The sample file is for demonstration purposes only; it is syntactically correct but may be semantically invalid (e.g., mutually incompatible attributes). The _default_ is applied when the corresponding field is unspecified or invalid. Unrecognized fields are ignored, reported, and discarded on the next LTC file save. Unrecognized attributes are also ignored and reported, but preserved on the next LTC file save. If not specified separately, the specification is based on the lowest version (`26.09.1`).
+The ["sample" directory](./sample) collects the sample LTC file for each version. The _default_ is applied when the corresponding field is unspecified or invalid. Unrecognized fields are ignored, reported, and discarded on the next LTC file save. Unrecognized attributes are also ignored and reported, but preserved on the next LTC file save. If not specified separately, the specification is based on the lowest version (`26.09.1`).
 
 ### LTC Object Taxonomy
 
-The format consists of _LTC objects_ that specify a dedicated aspect of the chart. LTC objects are divided into four categories: common, preamble, major, and chart. Common objects represent chart-independent generic concepts embedded in other objects. Preamble objects represent introductory information about the chart. Major objects represent information that makes up the chart. Chart objects represent a chart itself. The default value of objects can be overridden depending on how they are used in the enclosing object.
+The format consists of _LTC objects_ that specify a dedicated aspect of the chart. LTC objects are divided into four categories: common, preamble, major, and chart. 
+ - Common object: chart-independent generic concepts embedded in other objects.
+ - Preamble object: introductory information about the chart.
+ - Major object: information that makes up the chart.
+ - Chart object: a chart itself.
+The default values of objects can be overridden by the enclosing object's usage.
 
 Each LTC object type matches a specific TOML object type, but other equivalent TOML object types are also valid. For example, an LTC object corresponding to an inline TOML table _may_ be represented as a fully expanded TOML table, too.
 
