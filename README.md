@@ -33,7 +33,7 @@ The format consists of _LTC objects_ that specify a dedicated aspect of the char
  - Major object: information that makes up the chart.
  - Chart object: a chart itself.
 
-The enclosing object's usage can override the default values of objects. 
+The enclosing object can override the default values of its constituent objects. 
 
 ### Structure
 
@@ -96,10 +96,10 @@ Note on subtracting two date kinds: since an end kind is the latest of the speci
 
 #### Name
 
- - TOML object: inline table
+ - TOML object: inline table (`First`, `Middle`, `Last` as strings, and `Attrs` as an attribute list object)
  - Default: empty for all fields
 
-A name object consists of three optional string-typed fields: `First`, `Middle`, and `Last`. If no field is specified, the name is considered _unknown_, and the corresponding field in the enclosing object may be omitted in the LTC file. The stringified version concatenates non-empty `First`, non-empty `Middle`, and non-empty `Last`, separated by a space. `Attrs` is an attribute list. 
+A name object consists of three optional string-typed fields (`First`, `Middle`, and `Last`) and an attribute list object (`Attrs`). If no field is specified, the name is considered _unknown_, and the corresponding field in the enclosing object may be omitted in the LTC file. The stringified version concatenates non-empty `First`, non-empty `Middle`, and non-empty `Last`, separated by a space.
 
 #### ID
 
@@ -127,7 +127,7 @@ A note object is a specialized string with time-demarcation capability. A time t
 
 The lines are regarded as created/edited at the preceding time tag (or at _unknown_ time if there is no preceding time tag). In time tags, the time portion (`hh:MM:ss`) can omit seconds (`:00` assumed) or entirely be omitted (`00:00:00` assumed). `tz` (Timezone) can also be omitted (`UTC` assumed). Unrecognized time tags are assumed to be _unknown_ and are reported to users. Times in time tags are always considered Gregorian.
 
-In time tags, multiple whitespaces between fields are regarded as one, and there must be at least one whitespace between the day (`dd`) and the hour (`hh`), if any. An empty line above each time tag is ignored.
+In time tags, multiple whitespaces between fields are regarded as one whitespace, and there must be at least one whitespace between the day (`dd`) and the hour (`hh`), if any. An empty line above each time tag is ignored.
 
 Posthumously editing the lines after the tagged time is strongly discouraged. For this purpose, the front-end LTC tool should (at least) warn users if they attempt to edit any lines whose time tag is not the latest, or lines with the latest time tag more than 30 days after. Lines with unknown time tags are not subject to this.
 
@@ -141,8 +141,6 @@ The note object is _sliced_ along time tag boundaries, meaning any formatting el
 
 #### Header
 
- - TOML object: top-level table
-
 The header object specifies basic information about the LTC file. Fields below:
 
  - `FormatVersion`: (string) The format version of this LTC file. (default: the lowest version)
@@ -150,8 +148,6 @@ The header object specifies basic information about the LTC file. Fields below:
  - `NoteFormat`: (string) The format of notes for [chart-local events](#Event). (default: `"Markdown"`)
 
 #### Subject
-
- - TOML object: `Subject` table
 
 The subject object specifies basic information about the LTC file's subject. The subject is primarily a person, but it can also be a non-person, such as a group of people (e.g., race, country, company, friend group, ...) or a time-sensitive event sequence (e.g., global conflict, curriculum, public gathering, ...). Fields below:
 
@@ -171,8 +167,6 @@ An unknown `EndDate` is considered _ongoing_.
 Major objects are divided into two _kinds_: chart-local and imported. Chart-local objects are those contained in the current LTC file. Imported objects are those imported from other LTC files via [import objects](#Import). 
 
 #### Event
-
- - TOML object: table in the `Event` table array
 
 An event object is a fundamental object of the LTC file. It describes a specific event or period during the subject's lifetime. Note that _period_ is not a syntactic concept in the LTC format because the boundary between an event and a period is unclear. Instead, the format does not distinguish them and uses the same event object,
 
@@ -206,8 +200,6 @@ Note on the distinction between `AmbiguousPeriod` and `Approx` start/end dates: 
 
 #### Annex
 
- - TOML object: table in the `Annex` table array
-
 An annex object represents data attached to the LTC file: photos, text snippets, links, etc. Fields below:
 
  - `ID`: (ID object) The ID of the annex. Must be "a[0-9]+". (default: ID object default)
@@ -229,8 +221,6 @@ By default, `Format` is specific to the front-end LTC tool, except `txt` for tex
  - `ExtraNoteOf:<qual_id>`: use `Note` of this annex object as an _extra note_ of the object with a qualified ID `<qual_id>`. This is useful if the target object is imported, so there is no direct way to add notes on it. An object can have multiple extra notes, and the front-end LTC tool must treat each extra note (and the normal note) separately.
 
 #### Import
-
- - TOML object: table in the `Import` table array
 
 An import object declares an external LTC file to merge into the current LTC file, adding the event objects inside to the same-name category or creating new categories if they don't already exist. See [referencing](#Referencing) for the nested import limit. Fields below:
 
@@ -283,9 +273,9 @@ A qualified ID can be _relative_ to a subchart; in this case, the ID prefix belo
 
 #### URIs
 
-An LTC object (referenceable by the local qualified ID) and an asset have both _a local URI_ and _a web URI_. The local URI is a relative or an absolute filesystem path of the LTC file, plus `?id=<qual_id>` at the end if it's not a chart object (`<qual_id>`: the object's qualified ID). For example, given an LTC file at `/home/john/chart.ltc` that contains an event object `e001`, the local URIs of the chart and the event are `/home/john/chart.ltc` and `/home/john/chart.ltc?id=e001`, respectively. A Local URI may only specify the qualified ID of the reference object (i.e., may omit the LTC file's filesystem path and the following `?id=`) if it belongs to the same LTC file. For example, the qualified ID `i001/e002` is the same as the local URI `/home/john/chart.ltc?id=i001/e002` inside the LTC file `/home/john/chart.ltc`. The relative local URI is used to refer to an object or an asset _in_ the same LTC file, while the absolute one is used to specify the one in the local filesystem.
+URIs fall into three kinds: _asset_, _local_. and _web_. The asset URI references an asset file included in the LTC file, represented as a relative path _not trailed by `./`_. The local URI references a file in the local filesystem, represented as an absolute path or a relative path _trailed by `./`_ (relative to the directory of the LTC file). The web URI references a web resource, represented as a web URL. Asset and local URIs use a forward slash (`/`) as the path separator, regardless of the underlying platform.
 
-The web URI may follow the same rule as the local URI, but it may depend on the provider that hosts the LTC file. If the rule is the same, a web address to an LTC file is combined with an HTML query key `id` at the end (similar to local URIs). For example, if `https://myltc.com/john` is a web address to an LTC file, the web URI of the event object `e001` in such a file is `https://myltc.com/john?id=e001`. 
+If a URL resolves to an LTC file, it can be suffixed with `?id=<qual_id>` to reference a major object inside it (`<qual_id>`: the object's qualified ID). For example, an event object `e001` in an LTC file at `/home/john/chart.ltc` has a local URI of `/home/john/chart.ltc?id=e001`. As an exception, the web URI may follow a different provider-dependent rule to reference contained major objects. 
 
 #### Inside Notes
 
