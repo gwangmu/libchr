@@ -731,7 +731,12 @@ func TestAssetControl_Chart(t *testing.T) {
 		test.AssertEQ(err.Error(), "Cannot find asset")
 	}
 
-	// TODO: save test. (cacheDir == "" after 'flush')
+	// Save test. Manually inspect.
+	sws := chart.SaveAt("out/TestAssetControl.ltc")
+	test.PrintAllWarnings(sws)
+
+	chart.Close()
+	test.AssertEQ(chart.cache.IsValid(), false)
 
 	t.Log("End test.")
 }	

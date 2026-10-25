@@ -93,6 +93,7 @@ func (this Cache) removeAllWhiteouts() {
 		return
 	}
 
+	// Remove whiteouts.
 	filepath.WalkDir(this.cdir, func (p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -107,4 +108,27 @@ func (this Cache) removeAllWhiteouts() {
 		}
 		return nil
 	})
+
+	// Purge empty directories.
+	// FIXME: unnecessary syscalls.
+	for {
+		redo := false
+
+		// Remove whiteouts.
+		filepath.WalkDir(this.cdir, func (p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				if err := os.Remove(p); err == nil {
+					redo = true
+				}
+			}
+			return nil
+		})
+
+		if !redo {
+			break
+		}
+	}
 }
