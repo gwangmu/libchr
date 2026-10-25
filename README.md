@@ -33,9 +33,8 @@ The format consists of _LTC objects_ that specify a dedicated aspect of the char
  - Preamble object: introductory information about the chart.
  - Major object: information that makes up the chart.
  - Chart object: a chart itself.
-The default values of objects can be overridden by the enclosing object's usage.
 
-Each LTC object type matches a specific TOML object type, but other equivalent TOML object types are also valid. For example, an LTC object corresponding to an inline TOML table _may_ be represented as a fully expanded TOML table, too.
+The default values of objects can be overridden by the enclosing object's usage. Except for a chart object (represented in a zip64 archive), each LTC object type matches a specific TOML object type (or an equivalent one; such as tables for inline tables).
 
 ### Common Objects
 
