@@ -743,7 +743,6 @@ func TestSave_Chart(t *testing.T) {
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
-	/*
 	{
 		t.Logf("Loading and saving 'single_annex.ltc'...")
 		cse, wse1 := CreateChart("single_annex.ltc")
@@ -784,7 +783,6 @@ func TestSave_Chart(t *testing.T) {
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
-	*/
 
 	t.Log("End test.")
 }
