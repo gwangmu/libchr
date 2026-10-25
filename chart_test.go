@@ -496,6 +496,10 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 	test.AssertEQ(len(nax1.AttachTo.Get()), 1)
 	test.AssertEQ(len(e1e1.Attached.Get()), 0)
 
+	// Save test. Manually inspect.
+	sws := chart.SaveAt("out/TestComplexSubchartEmbedding.ltc")
+	test.PrintAllWarnings(sws)
+
 	t.Logf("End test.")
 }
 
