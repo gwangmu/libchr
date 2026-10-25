@@ -24,17 +24,32 @@ The LTC format implements the above principles as follows:
 
 ## Specification
 
-The ["sample" directory](./sample) collects the sample LTC file for each version. The _default_ is applied when the corresponding field is unspecified or invalid. Unrecognized fields are ignored, reported, and discarded on the next LTC file save. Unrecognized attributes are also ignored and reported, but preserved on the next LTC file save. If not specified separately, the specification is based on the lowest version (`26.09.1`).
-
 ### LTC Object Taxonomy
 
 The format consists of _LTC objects_ that specify a dedicated aspect of the chart. LTC objects are divided into four categories: common, preamble, major, and chart. 
+
  - Common object: chart-independent generic concepts embedded in other objects.
  - Preamble object: introductory information about the chart.
  - Major object: information that makes up the chart.
  - Chart object: a chart itself.
 
-The default values of objects can be overridden by the enclosing object's usage. Except for a chart object (represented in a zip64 archive), each LTC object type matches a specific TOML object type (or an equivalent one; such as tables for inline tables).
+The enclosing object's usage can override the default values of objects. 
+
+### Structure
+
+An LTC file is a chart object represented in zip64 format, containing the main LTC chart in the `.chart` directory and asset files outside it. The main LTC chart finds the constituting objects at the following paths:
+
+ - Header object: in the `.chart/header` file
+ - Subject object: in the `.chart/subject` file
+ - Event objects: files in the `.chart/events` subdirectory
+ - Annex objects: files in the `.chart/annexs` subdirectory
+ - Import objects: files in the `.chart/imports` subdirectory
+
+Each file representing an object is in TOML v1.1.0 format. If the corresponding file or subdirectory does not exist, the object(s) are assumed to be empty. See below for the specifications for each object type. The sample LTC file can be found in the ["sample" directory](./sample). Below, unless specified, "LTC chart" refers to the _main_ LTC chart in the LTC file.
+
+Asset files are the non-chart data files included in the LTC file, such as images, short video clips, or even other LTC files. Asset files are intended only for data that should be distributed with the LTC file, and it's discouraged to include large data (e.g., long video) as an asset; for large data, it's recommended to place it in/under the directory of the LTC file and to reference it via a local path. It's illegal to have an asset named `.chart`.
+
+The _default_ is applied when the corresponding field is unspecified or invalid. Unrecognized fields are ignored, reported, and discarded on the next LTC file save. Unrecognized attributes are also ignored and reported, but preserved on the next LTC file save. If not specified separately, the specification is based on the lowest version (`26.09.1`).
 
 ### Common Objects
 
@@ -45,28 +60,32 @@ The default values of objects can be overridden by the enclosing object's usage.
 
 An attribute list is an array of strings, each representing a colon-separated (`:`) key-value attribute pair. If multiple colons exist in a string, the leftmost colon separates the key-value pair. If no colon exists, the attribute is given an empty value (`""`).
 
-The same attribute key can appear multiple times in an attribute list. In this case, the duplicated attribute key's values are chained together under the same key.
+The same attribute key can appear multiple times in an attribute list. In that case, the values for the duplicated attribute key are chained together under the same key.
 
 By default, the `Attrs` field of any major object is considered an attribute list of the enclosing object.
 
 #### Time
 
- - TOML object: inline table
- - Default: `"UTC"` for `Timezone`, empty for `Attrs`. For time components;
-    - As an interval end: the latest time of the specified components (i.e., infinity for `Year`, Gregorian final month of the year for `Month`, Gregorian final day of the month for `Day`, `23` for `Hour`, `59` for `Minute` and `Second`.)
-    - Otherwise: the earliest time of the specified components (i.e., `1` for `Year`, `Month`, and `Day`, `0` for `Hour`, `Minute`, and `Second`.)
+ - TOML object: inline table (`Timezone` as string, `Attrs` as an attribute list object, and `Year`, `Month`, `Day`, `Hour`, `Minute`, `Second` as integers)
+ - Default: `"UTC"` for `Timezone`, empty for `Attrs`. For integer time components, see below.
 
-A time object consists of six optional integer-typed fields (`Year`, `Month`, `Day`, `Hour`, `Minute`, and `Second`) and one optional string-typed field (`Timezone`). If no field is specified, the time is considered _unknown_, and the corresponding field in the enclosing object may be omitted in the LTC file. If `Year` or `Month` is unspecified even after considering the `Incremental` attribute (see below), the time is considered _ambiguous_.
+A time object consists of six optional integer-typed fields (`Year`, `Month`, `Day`, `Hour`, `Minute`, and `Second`), one optional string-typed field (`Timezone`), and an attribute list (`Attrs`). If no field is specified, the time is considered _unknown_, and the corresponding field in the enclosing object may be omitted in the LTC file. If `Year` or `Month` is unspecified, the time is considered _ambiguous_.
 
 `Timezone` is a TZ identifier or abbreviation defined in the IANA Time Zone database. Although `Timezone` is `"UTC"` by default, if `Timezone` is unspecified, chart readers may assume the time to be the local time of the subject in the context of the enclosing object. `Attrs` is an attribute list.
 
-Times have two primary kinds; date and amount. A date kind specifies a date in the specified calendar system, while an amount kind specifies a length of time. Below defines the addition and subtraction behavior by operand time types.
+Times have four kinds: start date, end date, general date, and amount. All date kinds indicate a date in the specified calendar system, while an amount kind specifies a length of time. The default value of the integer time components differs depending on the kind:
 
- - Between amount kinds: a month and a year are defined as 30 and 365 days, respectively, and zero month and year are legal. The resulting type is an amount kind.
- - Between a date kind and an amount kind: the month and the year length of the amount kind depends on the valid calendar of the date kind. the resulting type is a date kind.
- - Between date kinds: for addition, the right-hand-side operand time is assumed as an amount kind, but it's generally **discouraged**. For subtraction, the resulting type is an amount kind.
+ - For the start date kind, the default value is the **latest** of the specified details. (e.g., `{ Year = 2026, Month = 1, Day = 1 }` means `01-01-2026 23:59:59` _plus a few nanoseconds_.)
+ - For the end and general date kinds, the default value is the **earliest** of the specified details. (e.g., `{ Year = 2026, Month = 1, Day = 1 }` means `01-01-2026 00:00:00` _minus a few nanoseconds_.)
+ - For the amount kind, the default value is `0` for all components.
 
-Recognized attributes below:
+The following defines addition and subtraction behavior by operand time types.
+
+ - Between amount kinds: a month and a year are defined as `30` and `365` days, respectively, and zero month and year are legal. The result is an amount kind.
+ - Between a date kind and an amount kind: the month and the year length of the amount kind depends on the valid calendar of the date kind. The result is a date kind.
+ - Between date kinds: for addition, the right-hand-side operand is assumed to be an amount kind, but it's generally **discouraged**. For subtraction, the result is an amount kind.
+
+Note on subtracting two date kinds: since an end kind is the latest of the specified details, date subtraction may produce a confusing result with one extra spurious second. To avoid this, keep both date-kind times the same. Recognized attributes below:
 
  - `Approx`: The time is approximate.
  - `Untracked`: At the boundary of a certain period, the time outside this period is untracked.
@@ -74,10 +93,6 @@ Recognized attributes below:
  - `InfinitePast`: The time is infinitely past.
  - `InfiniteFuture`: The time is infinitely future.
  - `Negative`: The specified `Year`, `Month`, `Day`, `Hour`, `Minute`, and `Second` are negated.
- - `Amount`: The time is an amount kind. 
- - `Date`: The time is a date kind.
-
-Note on subtracting two date kinds: the interval end is the latest of the specified time (e.g., if only `Minute` is specified to `0`, `Second` is equivalent as `59.999...`), which may result in a confusing result from the date substraction with one more spurious second. To avoid this, keep the usage of both date-kind times the same.
 
 #### Name
 
