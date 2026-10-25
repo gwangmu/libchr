@@ -600,6 +600,9 @@ func (this *Event) loadEmbeddedChart() (warns warning.Warnings) {
 			for _, obj := range echart.GetAllMajors(true) {
 				this.chart.resolveReferenceTo(obj)
 			}
+
+			// Update embedded chart's parent.
+			echart.embeddingEvent = this
 		}
 	}
 	return

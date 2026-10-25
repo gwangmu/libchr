@@ -730,11 +730,23 @@ func TestAssetControl_Chart(t *testing.T) {
 		_, err := chart.GetAsset("subdir1/subdir2/hahaha.txt")
 		test.AssertEQ(err.Error(), "Cannot find asset")
 	}
-
+	
 	// Save test. Manually inspect.
+	nev := CreateEmptyEvent()
+	nev.SetEmbedChartLink("single_annex.ltc")
+	if err := chart.AddObject(nev); err != nil {
+		t.Fatal(err)
+		return
+	}
+	ec, scw := nev.GetSubchart()
+	test.PrintAllWarnings(scw)
+	ecws := ec.SaveAt("out/single_annex_embedded.ltc")
+	test.PrintAllWarnings(ecws)
+
 	sws := chart.SaveAt("out/TestAssetControl.ltc")
 	test.PrintAllWarnings(sws)
 
+	// Close chart.
 	chart.Close()
 	test.AssertEQ(chart.cache.IsValid(), false)
 
