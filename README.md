@@ -69,7 +69,7 @@ By default, the `Attrs` field of any major object is considered an attribute lis
  - TOML object: inline table (`Timezone` as string, `Attrs` as an attribute list object, and `Year`, `Month`, `Day`, `Hour`, `Minute`, `Second` as integers)
  - Default: `"UTC"` for `Timezone`, empty for `Attrs`. For integer time components, see below.
 
-A time object consists of six optional integer-typed fields (`Year`, `Month`, `Day`, `Hour`, `Minute`, and `Second`), one optional string-typed field (`Timezone`), and an attribute list (`Attrs`). If no field is specified, the time is considered _unknown_, and the corresponding field in the enclosing object may be omitted in the LTC file. If `Year` or `Month` is unspecified, the time is considered _ambiguous_.
+A time object consists of six optional integer-typed fields (`Year`, `Month`, `Day`, `Hour`, `Minute`, and `Second`), one optional string-typed field (`Timezone`), and an attribute list (`Attrs`). If no field is specified, the time is considered _unknown_, and the corresponding field in the enclosing object may be omitted in the LTC file. If `Year` or `Month` is unspecified, the time is considered _ambiguous_. If a time is unknown but not infinite, it's considered _floating_.
 
 `Timezone` is a TZ identifier or abbreviation defined in the IANA Time Zone database. Although `Timezone` is `"UTC"` by default, if `Timezone` is unspecified, chart readers may assume the time to be the local time of the subject in the context of the enclosing object. `Attrs` is an attribute list.
 
@@ -158,9 +158,7 @@ The subject object specifies basic information about the LTC file's subject. The
 
 Note on the _identified_ sex: Because the identified gender can change over time, it's better to specify it as a [period](#Event) in a separate category (e.g., "Identified Gender") rather than as a field in the subject object that lacks the representation capability of the passage of time.
 
-`StartDate` is considered _floating_ if only `Day` is set to `0`. Floating `StartDate`s may be useful when the subject `StartDate` cannot be pinpointed to a specific time, but all events should be specified relative to it (e.g., an academic curriculum). When `StartDate` is floating, every other time object should have `Incremental` attributes. If not, the `Incremental` attributes are auto-inserted across the LTC file load/save boundary.
-
-An unknown `EndDate` is considered _ongoing_.
+Unknown `StartDate` and `EndDate` are considered infinite past and future, respectively.
 
 ### Major Objects 
 
@@ -170,26 +168,26 @@ Major objects are divided into two _kinds_: chart-local and imported. Chart-loca
 
 An event object is a fundamental object of the LTC file. It describes a specific event or period during the subject's lifetime. Note that _period_ is not a syntactic concept in the LTC format because the boundary between an event and a period is unclear. Instead, the format does not distinguish them and uses the same event object,
 
-Event objects have three _types_: plain and embedding. Plain event objects have no external reference (except in their notes). Embedding event objects embed an event of an external LTC file or an entire external LTC file. Fields below:
+Event objects have two _types_: plain and embedding. Plain event objects have no external reference (except in their notes). Embedding event objects embed an external event object or an entire external LTC file. Fields below:
 
  - `ID`: (ID object) The ID of the event. Must be "e[0-9]+". (default: ID object default)
  - `Title`: (string) The descriptive summary ("title") of the event. (default: empty)
  - `Category`: (string) The category of the event. (default: empty)
- - `StartDate`: (time object) The start date of the event. (default: time object default, _date kind_)
- - `EndDate`: (time object) The end date of the event. (default: time object default, _date kind_)
+ - `StartDate`: (time object) The start date of the event. (default: time object default, _start date kind_)
+ - `EndDate`: (time object) The end date of the event. (default: time object default, _end date kind_)
  - `EmbedChart`: (string) The URI to an embed-target LTC file as a "subchart". See [referencing](#Referencing) for a valid URI. (default: empty)
  - `EmbedEvent`: (string) The URI to an embed-target event. See [referencing](#Referencing) for a valid URI. (default: empty)
  - `Note`: (note object) The note of the event. (default: note object default)
 
-An event object is _embedding-typed_ with a non-empty `Embed*` field or _plain-typed_ otherwise. The `EmbedChart` and `EmbedEvent` fields are mutually exclusive; if they both exist, `EmbedEvent` is preferred, and the front-end LTC tool should report that the other was ignored. `EmbedChart`s can reference the current LTC file, and `EmbedEvent`s can reference an event in the current LTC file. See [referencing](#Referencing) for nested references.
+An event object is _embedding-typed_ with a non-empty `EmbedChart` or `EmbedEvent` field (_plain-typed_ otherwise). The `EmbedChart` and `EmbedEvent` fields are mutually exclusive; if they both exist, `EmbedEvent` is preferred, and the front-end LTC tool should report that the other was ignored. `EmbedChart`s can reference the current LTC file, and `EmbedEvent`s can reference an event in the current LTC file. See [referencing](#Referencing) for nested references.
+
+The event embedded through `EmbedEvent` is _not_ subject to any offset of the import objects in between. See the [import object](#Import) for offsets.
 
 For event-embedding event objects, specifying `StartDate`, `EndDate`, and `Title` will override the embedded event's `StartDate`, `EndDate`, and `Title`, respectively. For chart-embedding event objects, specifying `Title` will override the subchart subject's stringified `Name`. `Note` is valid for all event object types.
 
 `StartDate` should be earlier than or equal to `EndDate`; otherwise, the dates are swapped across the LTC file load/save boundary. 
 
-If either `StartDate` or `EndDate` is unknown, it is assumed to be infinitely past or future; this means the event is ongoing if `EndDate`s are unknown both for the event and for the subject. If either `StartDate` or `EndDate` is ambiguous, the year or the month is auto-calculated to the closest valid year or month from the unambiguous counterpart.
-
-If both `StartDate` and `EndDate` are unknown or ambiguous, the front-end LTC tool should display these events separately and not on the timeline. Recognized attributes below:
+If either `StartDate` or `EndDate` is floating, it is assumed to be infinitely past or future; this means the event is ongoing if `EndDate`s are unknown both for the event and for the subject. If either `StartDate` or `EndDate` is ambiguous, the year or the month is auto-calculated to the closest valid year or month from the unambiguous counterpart. If both `StartDate` and `EndDate` are floating, the front-end LTC tool should display these events separately and not on the timeline. Recognized attributes below:
 
  - `ContinuedFrom:<qual_id>`: This event is continued from another event with a qualified ID `<qual_id>`. See [ID Qualification](#ID-Qualification) for a qualified ID.
  - `AmbiguousPeriod`: This event has an ambiguous period overall.
@@ -204,18 +202,11 @@ An annex object represents data attached to the LTC file: photos, text snippets,
 
  - `ID`: (ID object) The ID of the annex. Must be "a[0-9]+". (default: ID object default)
  - `Title`: (string) The descriptive title of the annex. (default: empty)
- - `CreateDate`: (time object) The creation time of the annex. (default: time object default, _date kind_)
- - `Format`: (string) The data Format of the annex. (default: "txt")
- - `Encoding`: (string) The data encoding of the annex. (default: "none")
- - `Data`: (string) The encoded data of the annex. (default: empty)
- - `Indirect`: (string) The URI to external data. (default: empty)
+ - `CreateDate`: (time object) The creation time of the annex. (default: time object default, _general date kind_)
+ - `Indirect`: (string) The URI to data. (default: empty)
  - `Note`: (note object) The note of the annex. (default: note object default)
 
-The `none` encoding performs no encoding. Since the LTC format is text-based, any binary data should be encoded into a text representation before being included in an LTC file. If `Data` is still binary before saving to an LTC file, it should be encoded in base64, add the old non-empty `Encoding` to the attribute list as the key `OrgEncoding`, and replace `Encoding` with `base64`. 
-
-The `Data` and `Indirect` fields are mutually exclusive; if they both exist, `Data` is preferred, and the front-end LTC tool should report that the other was ignored. If `Indirect` is set, `Format` and `Encoding` are unused.
-
-By default, `Format` is specific to the front-end LTC tool, except `txt` for text data and `png` for PNG image data. The front-end LTC tool should assume unrecognized `Format`s (including an empty `Format`) as `txt` and report it to users. Recognized attributes below:
+Recognized attributes below:
 
  - `AttachTo:<qual_id>`: attach this annex to the object with a qualified ID `<qual_id>`. Chained attachments (e.g., an event object `e001` attaching an annex object `a002` that attaches another annex object `a003`) are flattened to the same-level attachments at the final referenced object. This attribute is ignored if `<qual_id>` is itself.
  - `ExtraNoteOf:<qual_id>`: use `Note` of this annex object as an _extra note_ of the object with a qualified ID `<qual_id>`. This is useful if the target object is imported, so there is no direct way to add notes on it. An object can have multiple extra notes, and the front-end LTC tool must treat each extra note (and the normal note) separately.
@@ -226,33 +217,29 @@ An import object declares an external LTC file to merge into the current LTC fil
 
  - `ID`: (ID object) The ID of the import. Must be "i[0-9]+". (default: ID object default)
  - `Link`: (string) The URI to an import-target LTC file. See [referencing](#Referencing) for a valid URI. (default: empty)
- - `MaskStartDate`: (time object) The mask start date of the import. (default: time object default)
- - `MaskEndDate`: (time object) The mask end date of the import. (default: time object default)
+ - `MaskStartDate`: (time object) The mask start date of the import. (default: time object default, _start date kind_)
+ - `MaskEndDate`: (time object) The mask end date of the import. (default: time object default, _end date kind_)
  - `MaskCategories`: (array of strings) Mask categories to import. (default: all)
  - `Offset`: (time object) The offset date applied to all imported event objects' dates. (default: time object default, _amount kind_)
  - `Note`: (note object) The note of the import. (default: note object default)
 
-`MaskStartDate` and `MaskEndDate` act as a _period mask_ for imported events. Specifically, after treating unknown or ambiguous `MaskStartDate` and `MaskEndDate` the same way as other [event objects](#Event),
+`MaskStartDate` and `MaskEndDate` are a _period mask_ for imported events. Specifically, after treating unknown or ambiguous `MaskStartDate` and `MaskEndDate` the same way as other [event objects](#Event),
 
  - For the event objects with unknown or ambiguous `MaskStartDate` and `MaskEndDate`, they are imported unconditionally. 
  - For the event objects that ended before `MaskStartDate` or started after `MaskEndDate`, they are not imported.
  - For the event objects that started after `MaskStartDate` and ended before `MaskEndDate` (inclusive), they are imported as they are.
  - For the event objects that started between `MaskStartDate` and `MaskEndDate` (exclusive) but ended after `MaskEndDate`, their `MaskEndDate` is corrected to the import object's `MaskEndDate` with an `Untracked` attribute.
  - For the event objects that ended between `MaskStartDate` and `MaskEndDate` (exclusive) but started before `MaskStartDate`, their `MaskStartDate` is corrected to the import object's `MaskStartDate` with an `Untracked` attribute.
- 
-The `MaskStartDate` or `MaskEndDate` that remains unknown or ambiguous even after treatment is treated as infinitely past or future, respectively. `MaskCategories` also acts as a _category mask_ for imported events, meaning only the event objects in specified categories are imported. `OffsetDate` is applied after all masking. Recognized attributes below:
+
+Annex objects follow the same criteria above with `CreateDate`. Import objects are exempt from the `MaskStartDate` and `MaskEndDate` mask. The floating `MaskStartDate` or `MaskEndDate` are considered infinitely past or future, respectively. 
+
+`MaskCategories` also acts as a _category mask_ for imported events, meaning only the event objects in specified categories are imported. `Offset` is applied after all masking. Recognized attributes below:
 
  - `ExcludeCategory:<name>`: don't import the events in the category `<name>`. This category will not be imported even if it is specified in `Categories`.
-
-An LTC file with a floating `StartDate` can only import another LTC file with a floating `StartDate`. In such a case, unknown `OffsetDate`s will be considered `0`, and the `Incremental` times of imported event objects are calculated based on the imported chart's subject `StartDate`, not the current chart's. An LTC file with a non-floating `StartDate` can import another LTC file with a floating `StartDate` _only if_ `OffsetDate` is specified and unambiguous. In such a case, `OffsetDate` will act like a new `StartDate` for imported event objects. Any violations of the above will be reported to users, and the imported chart is assumed to be empty.
-
-All annex and import objects in the imported chart are imported regardless of `StartDate`, `EndDate`, or `Categories`.
 
 Note: use [embedding event objects](#Event) to import individual event objects.
 
 ### Chart Object
-
- - TOML object: the entire TOML file
 
 A chart object represents the entire chart described in an LTC file. A valid LTC file must have a file extension `ltc`. An _empty_ chart is defined as a chart with empty major objects.
 
