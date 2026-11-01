@@ -1176,6 +1176,12 @@ func (this *Subject) DiagnoseLocal() (warns warning.Warnings) {
 	if this.Name.IsUnknown() {
 		warns.Add("unknown subject.")
 	}
+
+	if this.StartDate.IsInfiniteFuture() && this.EndDate.IsFloating() {
+		this.EndDate = InfiniteFuture
+	} else if this.EndDate.IsInfinitePast() && this.StartDate.IsFloating() {
+		this.StartDate = InfinitePast
+	}
        
 	amb, inv := this.correctStartEndDates()
 	if amb {
