@@ -1177,10 +1177,14 @@ func (this *Subject) DiagnoseLocal() (warns warning.Warnings) {
 		warns.Add("unknown subject.")
 	}
 
-	if this.StartDate.IsInfiniteFuture() && this.EndDate.IsFloating() {
+	if this.EndDate.IsFloating() {
 		this.EndDate = InfiniteFuture
-	} else if this.EndDate.IsInfinitePast() && this.StartDate.IsFloating() {
+		this.EndDate.SetUsage(TUK_End)
+	}
+
+	if this.StartDate.IsFloating() {
 		this.StartDate = InfinitePast
+		this.StartDate.SetUsage(TUK_End)
 	}
        
 	amb, inv := this.correctStartEndDates()
@@ -1207,13 +1211,13 @@ func (this *Subject) export() (ret file.Subject, warns warning.Warnings) {
 	ret.Name, moreWarns = this.Name.export()
 	warns.Concat(moreWarns)
 
-	if !this.StartDate.IsFloating() {
+	if !this.StartDate.IsInfinitePast() && !this.StartDate.IsFloating() {
 		ft, moreWarns := this.StartDate.export()
 		warns.Concat(moreWarns)
 		ret.StartDate = &ft
 	}
 
-	if !this.EndDate.IsFloating() {
+	if !this.EndDate.IsInfiniteFuture() && !this.EndDate.IsFloating() {
 		ft, moreWarns := this.EndDate.export()
 		warns.Concat(moreWarns)
 		ret.EndDate = &ft

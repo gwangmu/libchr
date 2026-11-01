@@ -227,9 +227,9 @@ type Subject struct {
 func (this Subject) Equal(that Subject) bool {
 	return this.Name.Equal(that.Name) &&
 		((this.StartDate == nil && that.StartDate == nil) ||
-		 (this.StartDate.Equal(*that.StartDate))) &&
+		 (this.StartDate != nil && that.StartDate != nil && this.StartDate.Equal(*that.StartDate))) &&
 		((this.EndDate == nil && that.EndDate == nil) ||
-		 (this.EndDate.Equal(*that.EndDate))) &&
+		 (this.EndDate != nil && that.EndDate != nil && this.EndDate.Equal(*that.EndDate))) &&
 		this.Sex == that.Sex
 }
 
