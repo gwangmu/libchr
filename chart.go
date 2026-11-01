@@ -1176,6 +1176,14 @@ func (this *Subject) DiagnoseLocal() (warns warning.Warnings) {
 	if this.Name.IsUnknown() {
 		warns.Add("unknown subject.")
 	}
+       
+	amb, inv := this.correctStartEndDates()
+	if amb {
+        warns.Add("@0@ had an ambiguous date. corrected.", this)
+    }
+	if inv {
+        warns.Add("@0@ had an inverted start/end date pair. corrected.", this)
+    }
 
 	return
 }
@@ -1228,6 +1236,26 @@ func createSubjectFromParsed(o file.Subject) (Subject, warning.Warnings) {
 	warns := subject.DiagnoseLocal()
 
 	return subject, warns
+}
+
+//-- struct Subject: method (private)
+
+func (this *Subject) correctStartEndDates() (ambiguous bool, inverted bool) {
+	nts, nte, amb, inv := correctStartEndDatePair(this.StartDate, this.EndDate)
+
+	// Reflect corrected results.
+	if !this.StartDate.Equal(nts) {
+		this.StartDate = nts
+	}
+
+	if !this.EndDate.Equal(nte) {
+		this.EndDate = nte
+	}
+
+	ambiguous = amb
+	inverted = inv
+
+	return
 }
 
 //-- vvv Constants vvv

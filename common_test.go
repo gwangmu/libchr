@@ -282,7 +282,7 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.AssertEQ(te1e.Sub(te1s).String(), "1h")
 	test.AssertEQ(te0e.Sub(te0e).String(), "0s")
 	test.AssertEQ(te0s.Sub(te1s).String(), "2m 3s")
-	test.AssertEQ(te0e.Sub(te0s).String(), "2h 0m 1s")
+	test.AssertEQ(te0e.Sub(te0s).String(), "1h 0m 1s")
 
 	t.Log("End test.")
 }

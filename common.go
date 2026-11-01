@@ -701,8 +701,8 @@ func (this Time) IsAfter(that Time) bool {
 			correctPseudoGregorianTimeValue(thisv, this.GetTimezone())
 			correctPseudoGregorianTimeValue(thatv, that.GetTimezone())
 
-			_, tzoff1 := time.Now().In(this.GetTimezone()).Zone()
-			_, tzoff2 := time.Now().In(that.GetTimezone()).Zone()
+			_, tzoff1 := this.GetGOTime().Zone()
+			_, tzoff2 := that.GetGOTime().Zone()
 			tzoff := tzoff2 - tzoff1
 			
 			thatv[5] += tzoff
@@ -1495,8 +1495,8 @@ func timeSubDateDate(this Time, that Time) Time {
 
 	// If the timezone is different, assume Gregorian calendars.
 	if this.GetTimezone() != that.GetTimezone() {
-		_, tzoff1 := time.Now().In(this.GetTimezone()).Zone()
-		_, tzoff2 := time.Now().In(that.GetTimezone()).Zone()
+		_, tzoff1 := this.GetGOTime().Zone()
+		_, tzoff2 := that.GetGOTime().Zone()
 		tzoff := tzoff2 - tzoff1
 		
 		that = that.Add(TimeAmount(0, 0, 0, 0, 0, tzoff))

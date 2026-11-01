@@ -463,7 +463,7 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 	test.AssertEQ(chart.GetObjectByQualifiedID("e1/a1").(*Annex).ExtraNoteOf.Get()[0].(*Event).GetTitle(), "Event0")
 	test.AssertEQ(len(chart.GetObjectByQualifiedID("e1/e1").(*Event).ContinuedFrom.Get()), 1)
 	test.AssertEQ(sc2.GetObjectByQualifiedID("e1").(*Event).ContinuedFrom.Get()[0].IsUnresolved(), true) 
-	test.AssertEQ(sc2.GetObjectByQualifiedID("e1").(*Event).ContinuedFrom.Get()[0].GetQualifiedID(), "e4") 
+	test.AssertEQ(sc2.GetObjectByQualifiedID("e1").(*Event).ContinuedFrom.Get()[0].GetQualifiedID(), "e1/e4") 
 
 	nax1 := CreateEmptyAnnex()
 	e1e1 := sc2.GetObjectByIntrinsicID("e1").(*Event)
