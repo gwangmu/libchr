@@ -570,6 +570,46 @@ func (this Time) GetSecondString() string {
 	}
 }
 
+func (this Time) GetSeconds() int {
+	if this.IsInfiniteFuture() {
+		return TKValue_Max
+	} else if this.IsInfinitePast() {
+		return TKValue_Min
+	} else if this.IsFloating() {
+		return TKValue_Unknown
+	} else if this.IsAmount() {
+		ret := 0
+		var v int
+		v = this.GetSecond()
+		if v != TKValue_Unknown {
+			ret += v
+		}
+		v = this.GetMinute()
+		if v != TKValue_Unknown {
+			ret += v*60
+		}
+		v = this.GetHour()
+		if v != TKValue_Unknown {
+			ret += v*60*60
+		}
+		v = this.GetDay()
+		if v != TKValue_Unknown {
+			ret += v*60*60*24
+		}
+		v = this.GetMonth()
+		if v != TKValue_Unknown {
+			ret += v*60*60*24*30
+		}
+		v = this.GetYear()
+		if v != TKValue_Unknown {
+			ret += v*60*60*24*365
+		}
+		return ret
+	} else {
+		return int(this.GetGOTime().Unix())
+	}
+}
+
 func (this Time) GetTimezone() *time.Location {
 	if this.timezone == nil {
 		utcloc, err := time.LoadLocation("UTC")
