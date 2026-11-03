@@ -10,8 +10,6 @@ import (
 type Import struct {
 	MajorCommon
 
-	Note Note
-
 	localTitle *string
 
 	link string
@@ -183,7 +181,7 @@ func (this *Import) export() (ret file.Import, warns warning.Warnings) {
 		ret.Offset = &t
 	}
 
-	ret.Note = file.Note(this.Note.String())
+	ret.Note = file.Note(this.note.String())
 	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	// Convert excluded categories.
@@ -670,7 +668,7 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 
 	note, moreWarns := CreateNoteFromString(o.Note)
 	warns.Concat(moreWarns)
-	cimport.Note = note
+	cimport.note = note
 
 	if o.Title != nil {
 		title := *o.Title
@@ -730,8 +728,6 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 func CreateEmptyImport() *Import {
 	cimport := &Import{
 		MajorCommon: *CreateEmptyMajorCommon(),
-
-		Note: Note{},
 
 		link: "",
 		loadedChart: nil,

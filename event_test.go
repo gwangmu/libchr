@@ -40,9 +40,9 @@ func TestSingleEvent_Event(t *testing.T) {
 	test.AssertEQ(event.HasAttrKey("Attr5"), true)
 	test.AssertEQ(event.GetAttrs("Attr5")[0], "Val0")
 	test.AssertEQ(event.GetAttrs("Attr5")[1], "Val1")
-	test.AssertEQ(event.Note.Title, "")
-	test.AssertEQ(event.Note.Snippets[0].Time.String(), "(unknown)")
-	test.AssertEQ(event.Note.Snippets[0].Text, "Some note")
+	test.AssertEQ(event.GetNote().Title, "")
+	test.AssertEQ(event.GetNote().Snippets[0].Time.String(), "(unknown)")
+	test.AssertEQ(event.GetNote().Snippets[0].Text, "Some note")
 
 	t.Log("End test.")
 }
@@ -155,9 +155,9 @@ func TestEventEmbeddingEvent_Event(t *testing.T) {
 	test.AssertEQ(e2.GetTitle(), "Wherever")
 	test.AssertEQ(e2.GetStartDate().Summary(), "1991-03-29 __:__:__.___ (Attr0)")
 	test.AssertEQ(e2.GetEndDate().Summary(), "1991-04-** **:**:**.*** (Attr1)")
-	test.AssertEQ(e2.GetEmbeddedEvent().Note.Title, "")
-	test.AssertEQ(e2.GetEmbeddedEvent().Note.Snippets[0].Time.String(), "(unknown)")
-	test.AssertEQ(e2.GetEmbeddedEvent().Note.Snippets[0].Text, "Some note")
+	test.AssertEQ(e2.GetEmbeddedEvent().GetNote().Title, "")
+	test.AssertEQ(e2.GetEmbeddedEvent().GetNote().Snippets[0].Time.String(), "(unknown)")
+	test.AssertEQ(e2.GetEmbeddedEvent().GetNote().Snippets[0].Text, "Some note")
 
 	t.Logf("Loading event (partial overriding)...")
 	e3, w3 := createEventFromParsed(file.Event[3])

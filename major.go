@@ -16,6 +16,7 @@ type IMajor interface {
 	GetEnclosingObject() IMajor
 
 	GetTitle() string
+	GetNote() *Note
 
 	GetChart() *Chart
 	setChart(c *Chart)
@@ -68,6 +69,7 @@ type MajorCommon struct {
 	unresRelQualID string		// **UNRESOLVED** local qualified ID
 	unresRefcer IMajor 			// Referencer of **UNRESOLVED** obj (=this) 
 
+	note Note
 	attrs map[string][]string	// Attributes
 
 	ExtraNote	// Pointed by 'ExtraNoteOf' 
@@ -113,6 +115,10 @@ func (this *MajorCommon) GetTitle() string {
 		}
 	}
 	return "(unknown)"
+}
+
+func (this *MajorCommon) GetNote() *Note {
+	return &this.note
 }
 
 // Relationship Taxonomy:

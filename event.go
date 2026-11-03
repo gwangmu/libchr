@@ -10,8 +10,6 @@ import (
 type Event struct {
 	MajorCommon
 
-	Note Note 
-
 	localTitle *string
 	localStartDate *Time
 	localEndDate *Time
@@ -231,7 +229,7 @@ func (this *Event) export() (ret file.Event, warns warning.Warnings) {
 		ret.EndDate = &t
 	}
 
-	ret.Note = file.Note(this.Note.String())
+	ret.Note = file.Note(this.note.String())
 	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	// Convert links.
@@ -453,7 +451,7 @@ func createEventFromParsed(o file.Event) (*Event, warning.Warnings) {
 
 	note, moreWarns := CreateNoteFromString(o.Note)
 	warns.Concat(moreWarns)
-	event.Note = note
+	event.note = note
 
 	if o.Title != nil {
 		localTitle := *o.Title
@@ -523,8 +521,6 @@ func createEventFromParsed(o file.Event) (*Event, warning.Warnings) {
 func CreateEmptyEvent() *Event {
 	eobj := &Event{
 		MajorCommon: *CreateEmptyMajorCommon(),
-
-		Note: Note{},
 
 		localTitle: nil, 
 		localStartDate: nil,

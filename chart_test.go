@@ -31,9 +31,9 @@ func TestSingleEvent_Chart(t *testing.T) {
 	test.AssertEQ(event.HasAttrKey("Attr5"), true)
 	test.AssertEQ(event.GetAttrs("Attr5")[0], "Val0")
 	test.AssertEQ(event.GetAttrs("Attr5")[1], "Val1")
-	test.AssertEQ(event.Note.Title, "")
-	test.AssertEQ(event.Note.Snippets[0].Time.String(), "(unknown)")
-	test.AssertEQ(event.Note.Snippets[0].Text, "Some note")
+	test.AssertEQ(event.GetNote().Title, "")
+	test.AssertEQ(event.GetNote().Snippets[0].Time.String(), "(unknown)")
+	test.AssertEQ(event.GetNote().Snippets[0].Text, "Some note")
 
 	t.Logf("End test.")
 }

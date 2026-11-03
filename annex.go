@@ -12,8 +12,6 @@ import (
 type Annex struct {
 	MajorCommon
 
-	Note Note
-
 	title string
 	createDate Time
 
@@ -206,7 +204,7 @@ func (this *Annex) export() (ret file.Annex, warns warning.Warnings) {
 		ret.Data = this.encodedData
 	}
 
-	ret.Note = file.Note(this.Note.String())
+	ret.Note = file.Note(this.note.String())
 	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	// Convert links.
@@ -374,7 +372,7 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 
 	note, moreWarns := CreateNoteFromString(o.Note)
 	warns.Concat(moreWarns)
-	annex.Note = note
+	annex.note = note
 
 	annex.title = o.Title
 	annex.format = o.Format
@@ -415,8 +413,6 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 func CreateEmptyAnnex() *Annex {
 	aobj := &Annex{
 		MajorCommon: *CreateEmptyMajorCommon(),
-
-		Note: Note{},
 
 		title: "",
 		createDate: CreateEmptyTime(TUK_General),
