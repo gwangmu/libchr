@@ -223,7 +223,7 @@ func ReadRawDataFromURI(assget AssetGetter, base string, uri string) ([]byte, er
 	case PK_Asset:
 		if assget == nil {
 			return []byte{}, errors.New("Nil asset getter")
-		} else if _f := assget(uri); f == nil {
+		} else if _f := assget(uri); _f == nil {
 			return []byte{}, errors.New("No such asset") 
 		} else {
 			f = _f

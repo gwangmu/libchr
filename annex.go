@@ -264,7 +264,7 @@ func (this *Annex) GetRawData() ([]byte, error) {
 			}
 			base := this.GetBaseLTCPath()
 			if loadedData, err := file.ReadRawDataFromURI(assget, base, *this.indirLink); err != nil {
-				return []byte{}, errors.New("Failed to load indirect link")
+				return []byte{}, err
 			} else {
 				this.rawData = loadedData
 				this.isDecoded = true

@@ -807,3 +807,26 @@ func TestSave_Chart(t *testing.T) {
 
 	t.Log("End test.")
 }
+
+func TestIndirectAnnexFromAsset_Chart(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	t.Logf("Loading 'indirect_annex_2.ltc'...")
+	chart, wc := CreateChart("indirect_annex_2.ltc")
+	test.PrintAllWarnings(wc)
+
+	t.Log(chart.GetAssetPaths())
+
+	t.Logf("Loading annex...")
+	a0 := chart.GetObjectByQualifiedID("a0").(*Annex)
+
+	t.Logf("Investigating loaded annex...")
+	r0, e0 := a0.GetRawData()
+	if e0 != nil {
+		t.Fatal(e0)
+		return
+	}
+	_ = r0
+
+	t.Log("End test.")
+}
