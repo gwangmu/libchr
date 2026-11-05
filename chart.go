@@ -22,6 +22,8 @@ type Chart struct {
 
 	Subject Subject
 
+	attrs map[string][]string
+
 	// `events`, `annexs`, and `imports` will contain imported objects, too.
 	events map[string][]*Event			// By category, sorted by StartDate
 	annexs []*Annex
@@ -135,6 +137,7 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	ret.Header.Version = this.Version.Summary()
 	ret.Header.CalendarSystem = this.CalendarSystem
 	ret.Header.NoteFormat = this.NoteFormat
+	ret.Header.Attrs = convAttrsChartToFile(this.attrs)
 	ret.Cache = this.cache
 
 	ret.Subject, moreWarns = this.Subject.export()
@@ -818,6 +821,7 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	chart.Version = GetVersion(o.Header.Version)
 	chart.CalendarSystem = o.Header.CalendarSystem
 	chart.NoteFormat = o.Header.NoteFormat
+	chart.attrs = convAttrsFileToChart(o.Header.Attrs)
 
 	// Load subject object.
 	subject, moreWarns := createSubjectFromParsed(o.Subject)
