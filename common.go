@@ -248,6 +248,36 @@ func (this Time) export() (ret file.Time, warn warning.Warnings) {
 	return
 }
 
+//-- struct Time: methods (testers)
+
+func (this Time) HasYear() bool {
+	return this.year != nil
+}
+
+func (this Time) HasMonth() bool {
+	return this.month != nil
+}
+
+func (this Time) HasDay() bool {
+	return this.day != nil
+}
+
+func (this Time) HasHour() bool {
+	return this.hour != nil
+}
+
+func (this Time) HasMinute() bool {
+	return this.minute != nil
+}
+
+func (this Time) HasSecond() bool {
+	return this.second != nil
+}
+
+func (this Time) HasTimezone() bool {
+	return this.timezone != nil
+}
+
 //-- struct Time: methods (getters and setters)
 
 func (this Time) GetGOTime() time.Time {
