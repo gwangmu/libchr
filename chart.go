@@ -360,10 +360,47 @@ func (this *Chart) GetAssetOSFile(apath string) *os.File {
 	return nil
 }
 
+func (this *Chart) GetAttrs(key string) []string {
+	if attrlist, ok := this.attrs[key]; ok {
+		// `attrlist` CANNOT be an empty list. (at least [""])
+		return attrlist
+	} else {
+		return []string{}
+	}
+}
+
+func (this *Chart) HasAttrKey(key string) bool {
+	_, ok := this.attrs[key]
+	return ok 
+}
+
 //-- method (setters)
 
 func (this *Chart) setEmbeddingEvent(o *Event) {
 	this.embeddingEvent = o
+}
+
+func (this *Chart) AddAttr(key string, value string) {
+	if _, ok := this.attrs[key]; !ok {
+		this.attrs[key] = []string{}
+	}
+	this.attrs[key] = append(this.attrs[key], value)
+}
+
+func (this *Chart) RemoveAttr(key string, value string) {
+	if attrlist, ok := this.attrs[key]; ok {
+		for i, elem := range attrlist {
+			if elem == value {
+				newattrlist := append(attrlist[:i], attrlist[i+1:]...)
+				if len(newattrlist) != 0 {
+					this.attrs[key] = newattrlist
+				} else {
+					delete(this.attrs, key)
+				}
+				return
+			}
+		}
+	}
 }
 
 //-- method (main object manipulation)
