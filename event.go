@@ -419,6 +419,17 @@ func (this *Event) SetEndDate(t Time) {
     this.correctLocalStartEndDates(oldStartDate)
 }
 
+// 'SetStartDate' and 'SetEndDate' without sanitization inbetween.
+func (this *Event) SetStartEndDatePair(st Time, et Time) {
+	oldStartDate := this.GetStartDate()
+	st.SetUsage(TUK_Start)
+	et.SetUsage(TUK_End)
+    this.localStartDate = &st
+    this.localEndDate = &et
+	this.sanitizeLocalStartEndDates(true)
+	this.correctLocalStartEndDates(oldStartDate)
+}
+
 // Combination of 'SetStartDate' and 'SetEndDate'.
 func (this *Event) SetDate(t Time) {
 	this.SetStartDate(t)
