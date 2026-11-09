@@ -243,10 +243,12 @@ func (this *MajorCommon) setParent(p IMajor) {
 }
 
 func (this *MajorCommon) GetDefaultTimezone() *time.Location {
-	if this.chart != nil {
+	if this.chart != nil && this.chart.DefaultTimezone != nil {
 		return this.chart.DefaultTimezone
+	} else if utctz, err := time.LoadLocation("UTC"); err == nil {
+		return utctz
 	} else {
-		return nil
+		panic("Cannot load UTC")
 	}
 }
 

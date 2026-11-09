@@ -20,8 +20,8 @@ func TestSingleEvent_Chart(t *testing.T) {
 
 	test.AssertEQ(event.GetTitle(), "Wherever")
 	test.AssertEQ(event.GetCategory(), "Residence")
-	test.AssertEQ(event.GetStartDate().Summary(), "1991-03-29 __:__:__.___ (Attr0)")
-	test.AssertEQ(event.GetEndDate().Summary(), "1991-04-** **:**:**.*** (Attr1)")
+	test.AssertEQ(event.GetStartDate().Summary(), "1991-03-29 __:__:__.___ (UTC, Attr0)")
+	test.AssertEQ(event.GetEndDate().Summary(), "1991-04-** **:**:**.*** (UTC, Attr1)")
 	test.AssertEQ(event.HasAttrKey("Attr2"), true)
 	test.AssertEQ(event.GetAttrs("Attr2")[0], "")
 	test.AssertEQ(event.HasAttrKey("Attr3"), true)

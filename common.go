@@ -137,11 +137,15 @@ func (this Time) String() (ret string) {
 		ret += strings.Join(stime, " ")
 	}
 
+	return
+}
+
+func (this Time) StringWithTimezone() string {
+	ret := this.String()
 	if this.timezone != nil {
 		ret += " (" + this.timezone.String() + ")"
 	}
-
-	return
+	return ret
 }
 
 //-- struct Time: interface WarningObj
@@ -199,8 +203,7 @@ func (this Time) Summary() (ret string) {
 
 func (this Time) IsUnknown() bool {
 	return this.year == nil && this.month == nil && this.day == nil &&
-		this.hour == nil && this.minute == nil && this.second == nil &&
-		this.timezone == nil
+		this.hour == nil && this.minute == nil && this.second == nil
 }
 
 //-- struct Subject: interface IExportable[file.Time]
@@ -996,7 +999,7 @@ func (this *Time) ToTimeTag() string {
 	} else {
 		t := *this
 		t.Attrs = map[string][]string{}
-		return "<!-- Edit: " + t.String() + " -->"
+		return "<!-- Edit: " + t.StringWithTimezone() + " -->"
 	}	
 }
 

@@ -142,6 +142,11 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	ret.Header.Attrs = convAttrsChartToFile(this.attrs)
 	ret.Cache = this.cache
 
+	if this.DefaultTimezone != nil {
+		tzname := this.DefaultTimezone.String()
+		ret.Header.DefaultTimezone = &tzname
+	}
+
 	ret.Subject, moreWarns = this.Subject.export()
 	warns.Concat(moreWarns)
 
@@ -865,12 +870,8 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	if o.Header.DefaultTimezone != nil {
 		if deftz, err := time.LoadLocation(*o.Header.DefaultTimezone); err == nil {
 			chart.DefaultTimezone = deftz
-		} else if utctz, err := time.LoadLocation("UTC"); err == nil {
-			chart.DefaultTimezone = utctz
 		} else {
-			warns := warning.Warnings{}
-			warns.Add("!!!INTERNAL WARNING!!! Neither default nor UTC cannot be loaded.")
-			return CreateEmptyChart(), warns
+			chart.DefaultTimezone = nil 
 		}
 	}
 
