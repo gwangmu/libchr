@@ -878,6 +878,7 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	subject, moreWarns := createSubjectFromParsed(o.Subject)
 	warns.Concat(moreWarns)
 	chart.Subject = subject
+	subject.setParent(chart)
 
 	// Load event objects.
 	for _, fevent := range o.Event {
@@ -1201,6 +1202,7 @@ type Subject struct {
 	Name Name
 	Sex string
 
+	chart *Chart
 	startDate Time
 	endDate Time
 }
@@ -1260,15 +1262,31 @@ func (this *Subject) DiagnoseNonLocal() warning.Warnings {
 
 //-- struct Subject: method (getters)
 
+func (this *Subject) GetParent() *Chart {
+	return this.chart
+}
+
 func (this *Subject) GetStartDate() Time {
-	return this.startDate
+	r := this.startDate.Clone()
+	if !r.HasTimezone() && this.chart != nil {
+		r.SetTimezone(this.chart.DefaultTimezone)
+	}
+	return r
 }
 
 func (this *Subject) GetEndDate() Time {
-	return this.endDate
+	r := this.endDate.Clone()
+	if !r.HasTimezone() && this.chart != nil {
+		r.SetTimezone(this.chart.DefaultTimezone)
+	}
+	return r
 }
 
 //-- struct Subject: method (setters)
+
+func (this *Subject) setParent(c *Chart) {
+	this.chart = c
+}
 
 func (this *Subject) SetStartDate(t Time) {
 	t.SetUsage(TUK_Start)

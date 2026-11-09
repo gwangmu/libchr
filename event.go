@@ -310,32 +310,46 @@ func (this *Event) IsChartEmbedding() bool {
 }
 
 // NOTE: 'Get{Start,End}Date' should be either both floating or both non-floating.
-func (this *Event) GetStartDate() Time {
+func (this *Event) GetStartDate() (r Time) {
 	if this.localStartDate != nil {
-		return this.localStartDate.Clone()
+		r = this.localStartDate.Clone()
 	} else if this.embeddedEvent != nil {
-		return this.embeddedEvent.GetStartDate()
+		r = this.embeddedEvent.GetStartDate()
 	} else {
-		return CreateEmptyTime(TUK_Start) 
+		r = CreateEmptyTime(TUK_Start) 
 	}
+
+	if !r.HasTimezone() {
+		r.SetTimezone(this.GetDefaultTimezone())
+	}
+	
+	return
 }
 
 // NOTE: 'Get{Start,End}Date' should be either both floating or both non-floating.
-func (this *Event) GetEndDate() Time {
+func (this *Event) GetEndDate() (r Time) {
 	if this.localEndDate != nil {
-		return this.localEndDate.Clone()
+		r = this.localEndDate.Clone()
 	} else if this.embeddedEvent != nil {
-		return this.embeddedEvent.GetEndDate()
+		r = this.embeddedEvent.GetEndDate()
 	} else {
-		return CreateEmptyTime(TUK_End) 
+		r = CreateEmptyTime(TUK_End) 
 	}
+
+	if !r.HasTimezone() {
+		r.SetTimezone(this.GetDefaultTimezone())
+	}
+	
+	return
 }
 
 func (this *Event) GetLocalStartDate() *Time {
+	// NOTE: this is not affected by the default timezone.
 	return this.localStartDate
 }
 
 func (this *Event) GetLocalEndDate() *Time {
+	// NOTE: this is not affected by the default timezone.
 	return this.localEndDate
 }
 

@@ -213,27 +213,45 @@ func (this *Import) GetLink() string {
 	return this.link
 }
 
-func (this *Import) GetMaskStartDate() Time {
+func (this *Import) GetMaskStartDate() (r Time) {
 	if this.mask.startDate != nil {
-		return this.mask.startDate.Clone()
+		r = this.mask.startDate.Clone()
 	} else {
-		return CreateEmptyTime(TUK_Start) 
+		r = CreateEmptyTime(TUK_Start) 
 	}
+
+	if !r.HasTimezone() {
+		r.SetTimezone(this.GetDefaultTimezone())
+	}
+	
+	return
 }
 
-func (this *Import) GetMaskEndDate() Time {
+func (this *Import) GetMaskEndDate() (r Time) {
 	if this.mask.endDate != nil {
-		return this.mask.endDate.Clone()
+		r = this.mask.endDate.Clone()
 	} else {
-		return CreateEmptyTime(TUK_End) 
+		r = CreateEmptyTime(TUK_End) 
 	}
+
+	if !r.HasTimezone() {
+		r.SetTimezone(this.GetDefaultTimezone())
+	}
+	
+	return
 }
-func (this *Import) GetOffsetDate() Time {
+func (this *Import) GetOffsetDate() (r Time) {
 	if this.offset != nil {
-		return this.offset.Clone()
+		r = this.offset.Clone()
 	} else {
-		return CreateEmptyTime(TUK_General) 
+		r = CreateEmptyTime(TUK_General) 
 	}
+
+	if !r.HasTimezone() {
+		r.SetTimezone(this.GetDefaultTimezone())
+	}
+	
+	return
 }
 
 
