@@ -181,6 +181,7 @@ type Header struct {
 	Version string			`toml:"FormatVersion"`
 	CalendarSystem string	`toml:"CalendarSystem,omitempty"`
 	NoteFormat string		`toml:"NoteFormat,omitempty"`
+	DefaultTimezone *string	`toml:"DefaultTimezone,omitempty"`
 	Attrs AttrList 			`toml:"Attrs,omitempty"`
 }
 

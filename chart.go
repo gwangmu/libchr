@@ -6,6 +6,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
 	"maps"
 	"regexp"
 	"io/fs"
@@ -19,6 +20,7 @@ type Chart struct {
 	Version Version
 	CalendarSystem string
 	NoteFormat string
+	DefaultTimezone *time.Location
 
 	Subject Subject
 
@@ -860,6 +862,18 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	chart.NoteFormat = o.Header.NoteFormat
 	chart.attrs = convAttrsFileToChart(o.Header.Attrs)
 
+	if o.Header.DefaultTimezone != nil {
+		if deftz, err := time.LoadLocation(*o.Header.DefaultTimezone); err == nil {
+			chart.DefaultTimezone = deftz
+		} else if utctz, err := time.LoadLocation("UTC"); err == nil {
+			chart.DefaultTimezone = utctz
+		} else {
+			warns := warning.Warnings{}
+			warns.Add("!!!INTERNAL WARNING!!! Neither default nor UTC cannot be loaded.")
+			return CreateEmptyChart(), warns
+		}
+	}
+
 	// Load subject object.
 	subject, moreWarns := createSubjectFromParsed(o.Subject)
 	warns.Concat(moreWarns)
@@ -1185,9 +1199,10 @@ func removeMajorFromSlice[T any, TPtr iMajorPtr[T]](objs []TPtr, obj TPtr) []TPt
 
 type Subject struct {
 	Name Name
-	StartDate Time
-	EndDate Time
 	Sex string
+
+	startDate Time
+	endDate Time
 }
 
 //-- struct Subject: interface IWarningObj
@@ -1197,8 +1212,8 @@ func (this Subject) Summary() (ret string) {
 	
 	extraStr := warning.BuildSummaryString(
 		wse{"", this.Sex}, 
-		wse{"started", this.StartDate},
-		wse{"ended", this.EndDate},
+		wse{"started", this.startDate},
+		wse{"ended", this.endDate},
 	)
 	if (len(extraStr) > 0) {
 		ret += " (" + extraStr + ")"
@@ -1207,8 +1222,8 @@ func (this Subject) Summary() (ret string) {
 }
 
 func (this Subject) IsUnknown() bool {
-	return this.Name.IsUnknown() && this.StartDate.IsUnknown() &&
-			this.EndDate.IsUnknown() && this.Sex == ""
+	return this.Name.IsUnknown() && this.startDate.IsUnknown() &&
+			this.endDate.IsUnknown() && this.Sex == ""
 }
 
 //-- struct Subject: interface IDiagnosable
@@ -1218,14 +1233,14 @@ func (this *Subject) DiagnoseLocal() (warns warning.Warnings) {
 		warns.Add("unknown subject.")
 	}
 
-	if this.EndDate.IsFloating() {
-		this.EndDate = InfiniteFuture
-		this.EndDate.SetUsage(TUK_End)
+	if this.endDate.IsFloating() {
+		this.endDate = InfiniteFuture
+		this.endDate.SetUsage(TUK_End)
 	}
 
-	if this.StartDate.IsFloating() {
-		this.StartDate = InfinitePast
-		this.StartDate.SetUsage(TUK_End)
+	if this.startDate.IsFloating() {
+		this.startDate = InfinitePast
+		this.startDate.SetUsage(TUK_End)
 	}
        
 	amb, inv := this.correctStartEndDates()
@@ -1243,6 +1258,38 @@ func (this *Subject) DiagnoseNonLocal() warning.Warnings {
 	return warning.Warnings{}
 }
 
+//-- struct Subject: method (getters)
+
+func (this *Subject) GetStartDate() Time {
+	return this.startDate
+}
+
+func (this *Subject) GetEndDate() Time {
+	return this.endDate
+}
+
+//-- struct Subject: method (setters)
+
+func (this *Subject) SetStartDate(t Time) {
+	t.SetUsage(TUK_Start)
+	this.startDate = t
+	this.correctStartEndDates()
+}
+
+func (this *Subject) SetEndDate(t Time) {
+	t.SetUsage(TUK_End)
+	this.endDate = t
+	this.correctStartEndDates()
+}
+
+func (this *Subject) SetStartEndDatePair(st Time, et Time) {
+	st.SetUsage(TUK_Start)
+	et.SetUsage(TUK_End)
+	this.startDate = st
+	this.endDate = et
+	this.correctStartEndDates()
+}
+
 //-- struct Subject: interface IExportable[file.Subject]
 
 func (this *Subject) export() (ret file.Subject, warns warning.Warnings) {
@@ -1252,14 +1299,14 @@ func (this *Subject) export() (ret file.Subject, warns warning.Warnings) {
 	ret.Name, moreWarns = this.Name.export()
 	warns.Concat(moreWarns)
 
-	if !this.StartDate.IsInfinitePast() && !this.StartDate.IsFloating() {
-		ft, moreWarns := this.StartDate.export()
+	if !this.startDate.IsInfinitePast() && !this.startDate.IsFloating() {
+		ft, moreWarns := this.startDate.export()
 		warns.Concat(moreWarns)
 		ret.StartDate = &ft
 	}
 
-	if !this.EndDate.IsInfiniteFuture() && !this.EndDate.IsFloating() {
-		ft, moreWarns := this.EndDate.export()
+	if !this.endDate.IsInfiniteFuture() && !this.endDate.IsFloating() {
+		ft, moreWarns := this.endDate.export()
 		warns.Concat(moreWarns)
 		ret.EndDate = &ft
 	}
@@ -1274,15 +1321,17 @@ func (this *Subject) export() (ret file.Subject, warns warning.Warnings) {
 func createSubjectFromParsed(o file.Subject) (Subject, warning.Warnings) {
 	subject := Subject{
 		Name: Name{},
-		StartDate: CreateEmptyTime(TUK_Start),
-		EndDate: CreateEmptyTime(TUK_End),
 		Sex: "",
+
+		startDate: CreateEmptyTime(TUK_Start),
+		endDate: CreateEmptyTime(TUK_End),
 	}
 
 	subject.Name = createNameFromParsed(o.Name)
-	subject.StartDate = createTimeFromParsed(o.StartDate, TUK_Start)
-	subject.EndDate = createTimeFromParsed(o.EndDate, TUK_End)
 	subject.Sex = o.Sex
+
+	subject.startDate = createTimeFromParsed(o.StartDate, TUK_Start)
+	subject.endDate = createTimeFromParsed(o.EndDate, TUK_End)
 
 	warns := subject.DiagnoseLocal()
 
@@ -1292,15 +1341,15 @@ func createSubjectFromParsed(o file.Subject) (Subject, warning.Warnings) {
 //-- struct Subject: method (private)
 
 func (this *Subject) correctStartEndDates() (ambiguous bool, inverted bool) {
-	nts, nte, amb, inv := correctStartEndDatePair(this.StartDate, this.EndDate)
+	nts, nte, amb, inv := correctStartEndDatePair(this.startDate, this.endDate)
 
 	// Reflect corrected results.
-	if !this.StartDate.Equal(nts) {
-		this.StartDate = nts
+	if !this.startDate.Equal(nts) {
+		this.startDate = nts
 	}
 
-	if !this.EndDate.Equal(nte) {
-		this.EndDate = nte
+	if !this.endDate.Equal(nte) {
+		this.endDate = nte
 	}
 
 	ambiguous = amb

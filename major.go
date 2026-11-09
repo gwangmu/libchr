@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"strings"
+	"time"
 	"path/filepath"
 )
 
@@ -36,6 +37,8 @@ type IMajor interface {
 
 	GetParent() IMajor
 	setParent(p IMajor)
+
+	GetDefaultTimezone() *time.Location
 
 	IsImported() bool	// Imported by an import object?
 	IsEmbedded() bool	// Embedded in an event object? (incl. subchart objs)
@@ -237,6 +240,14 @@ func (this *MajorCommon) GetParent() IMajor {
 
 func (this *MajorCommon) setParent(p IMajor) {
 	this.parent = p
+}
+
+func (this *MajorCommon) GetDefaultTimezone() *time.Location {
+	if this.chart != nil {
+		return this.chart.DefaultTimezone
+	} else {
+		return nil
+	}
 }
 
 func (this *MajorCommon) IsImported() bool {
