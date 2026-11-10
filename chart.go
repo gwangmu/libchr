@@ -383,6 +383,12 @@ func (this *Chart) HasAttrKey(key string) bool {
 
 //-- method (setters)
 
+func (this *Chart) SetSubject(subject Subject) {
+	this.Subject.setParent(nil)
+	this.Subject = subject
+	subject.setParent(this)
+}
+
 func (this *Chart) setEmbeddingEvent(o *Event) {
 	this.embeddingEvent = o
 }
