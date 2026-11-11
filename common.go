@@ -1593,7 +1593,10 @@ func timeSubDateDate(this Time, that Time) Time {
 	// Subtract time portion.
 	time1 := time.Date(2026, time.Month(1), 1, thisv[3], thisv[4], thisv[5], 0, this.GetTimezone())
 	time2 := time.Date(2026, time.Month(1), 1, thatv[3], thatv[4], thatv[5], 0, this.GetTimezone())
-	timediff := int(time2.Sub(time1) / 1000000000)
+	timediff := (int(time2.Sub(time1) / 1000000000)) % (24*60*60)
+
+	fmt.Println(thisv, thatv)
+	fmt.Println(time1, time2)
 
 	// Subtract date portion.
 	// Day diff code snippet: https://dev.to/samwho/get-the-number-of-days-between-two-dates-in-go-5bf3
@@ -1606,6 +1609,9 @@ func timeSubDateDate(this Time, that Time) Time {
 	// Migrate results.
 	retv := []int{ 0, 0, days, 0, 0, timediff }
 	regularlizeTimeAmount(retv)
+
+	fmt.Println(thisd.YearDay(), thatd.YearDay(), days)
+	fmt.Println(retv)
 
 	sidx := 0
 	for ; sidx < 6; sidx++ {
