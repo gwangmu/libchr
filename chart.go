@@ -956,6 +956,8 @@ func CreateEmptyChart() *Chart {
 
 		Subject: Subject{},
 
+		attrs: map[string][]string{},
+
 		events: map[string][]*Event{},
 		annexs: []*Annex{},
 		imports: []*Import{},
