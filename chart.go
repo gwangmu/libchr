@@ -135,7 +135,7 @@ func (this Chart) IsUnknown() bool {
 func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	var moreWarns warning.Warnings
 
-	ret.Filepath = this.filepath
+	ret.Filepath = filepath.ToSlash(this.filepath)
 	ret.Header.Version = this.Version.Summary()
 	ret.Header.CalendarSystem = this.CalendarSystem
 	ret.Header.NoteFormat = this.NoteFormat
@@ -867,7 +867,7 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	warns := warning.Warnings{}
 
 	// Load small preamble objects.
-	chart.filepath = o.Filepath
+	chart.filepath = filepath.FromSlash(o.Filepath)
 	chart.Version = GetVersion(o.Header.Version)
 	chart.CalendarSystem = o.Header.CalendarSystem
 	chart.NoteFormat = o.Header.NoteFormat

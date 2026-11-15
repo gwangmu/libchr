@@ -2,6 +2,7 @@ package libltc
 
 import (
 	"regexp"
+	"path/filepath"
 
 	"github.com/gwangmu/libltc/warning"
 	"github.com/gwangmu/libltc/internal/file"
@@ -208,12 +209,12 @@ func (this *Event) export() (ret file.Event, warns warning.Warnings) {
 	ret.Category = this.category
 
 	if this.chartEmbedLink != nil {
-		l := *this.chartEmbedLink
+		l := filepath.ToSlash(*this.chartEmbedLink)
 		ret.EmbedChart = &l
 	}
 
 	if this.eventEmbedLink != nil {
-		l := *this.eventEmbedLink
+		l := filepath.ToSlash(*this.eventEmbedLink)
 		ret.EmbedEvent = &l
 	}
 
@@ -514,12 +515,12 @@ func createEventFromParsed(o file.Event) (*Event, warning.Warnings) {
 	event.category = o.Category
 
 	if o.EmbedChart != nil {
-		embedChart := *o.EmbedChart
+		embedChart := filepath.FromSlash(*o.EmbedChart)
 		event.chartEmbedLink = &embedChart
 	}
 
 	if o.EmbedEvent != nil {
-		embedEvent := *o.EmbedEvent
+		embedEvent := filepath.FromSlash(*o.EmbedEvent)
 		event.eventEmbedLink = &embedEvent
 
 		// Eagerly load embedded event. Warn if it failed.

@@ -32,6 +32,10 @@ import (
 // lazy to place a feature request and also object-oriented (object:
 // the first LTC editor reference implementation).
 
+// A small note: internal file struct's file paths should all contain forward 
+// slashes for file seps. The main LTC struct's file paths should contain OS-
+// specific paths.
+
 type wse = warning.SummaryElement
 
 type IFileObjectTypes interface {

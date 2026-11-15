@@ -3,6 +3,7 @@ package libltc
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 
 	"github.com/gwangmu/libltc/warning"
 	"github.com/gwangmu/libltc/internal/coder"
@@ -198,7 +199,7 @@ func (this *Annex) export() (ret file.Annex, warns warning.Warnings) {
 	ret.Encoding = this.encoding
 
 	if this.IsIndirect() {
-		l := *this.indirLink
+		l := filepath.ToSlash(*this.indirLink)
 		ret.Indirect = &l
 	} else {
 		ret.Data = this.encodedData
@@ -337,6 +338,11 @@ func (this *Annex) SetRawData(data []byte) error {
 	}
 }
 
+func (this *Annex) SetIndirect(path string) {
+	this.isDecoded = false
+	this.indirLink = &path
+}
+
 // `(un)resolve*` kind of methods: only for the objects that can be "unresolved."
 // For the lists having `(un)resolve*`, its `remove*` function accepts a
 // qualified ID instead of an object pointer because the underlying object
@@ -390,7 +396,7 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 	annex.isDecoded = false		// NOTE: lazy decode.
 
 	if o.Indirect != nil {
-		indirLink := *o.Indirect
+		indirLink := filepath.FromSlash(*o.Indirect)
 		annex.indirLink = &indirLink
 	}
 	

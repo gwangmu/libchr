@@ -2,6 +2,7 @@ package libltc
 
 import (
 	"slices"
+	"path/filepath"
 
 	"github.com/gwangmu/libltc/warning"
 	"github.com/gwangmu/libltc/internal/file"
@@ -151,7 +152,7 @@ func (this *Import) DiagnoseNonLocal() (warns warning.Warnings) {
 
 func (this *Import) export() (ret file.Import, warns warning.Warnings) {
 	ret.ID = this.GetIntrinsicID()
-	ret.Link = this.link
+	ret.Link = filepath.ToSlash(this.link)
 	
 	if this.localTitle != nil {
 		title := *this.localTitle
@@ -693,7 +694,7 @@ func createImportFromParsed(o file.Import) (*Import, warning.Warnings) {
 		cimport.localTitle = &title
 	}
 
-	cimport.link = o.Link
+	cimport.link = filepath.FromSlash(o.Link)
 
 	if o.MaskStartDate != nil {
 		startDate := createTimeFromParsed(o.MaskStartDate, TUK_Start)
