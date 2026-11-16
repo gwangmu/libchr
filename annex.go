@@ -298,6 +298,14 @@ func (this *Annex) GetEncodedData() (string, error) {
 	}
 }
 
+func (this *Annex) GetIndirect() string {
+	if this.indirLink != nil {
+		return *this.indirLink
+	} else {
+		return ""
+	}
+}
+
 func (this *Annex) IsIndirect() bool {
 	return this.indirLink != nil
 }
