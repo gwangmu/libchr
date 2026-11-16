@@ -2,6 +2,7 @@ package libltc
 
 import (
 	"regexp"
+	"slices"
 	"path/filepath"
 
 	"github.com/gwangmu/libltc/warning"
@@ -230,18 +231,21 @@ func (this *Event) export() (ret file.Event, warns warning.Warnings) {
 		ret.EndDate = &t
 	}
 
-	ret.Note = file.Note(this.note.String())
-	ret.Attrs = convAttrsChartToFile(this.attrs)
-
 	// Convert links.
 	if len(this.ContinuedFrom.Get()) > 0 {
 		if _, ok := this.attrs["ContinuedFrom"]; !ok {
 			this.attrs["ContinuedFrom"] = []string{}
 		}
+		for _, eobj := range this.ContinuedFrom.Get() {
+			relid := eobj.GetRelQualifiedID(this.chart)
+			if !slices.Contains(this.attrs["ContinuedFrom"], relid) {
+				this.attrs["ContinuedFrom"] = append(this.attrs["ContinuedFrom"], relid)
+			}
+		}
 	}
-	for _, eobj := range this.ContinuedFrom.Get() {
-		this.attrs["ContinuedFrom"] = append(this.attrs["ContinuedFrom"], eobj.GetRelQualifiedID(this.chart))
-	}
+
+	ret.Note = file.Note(this.note.String())
+	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	return
 }

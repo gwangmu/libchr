@@ -182,9 +182,6 @@ func (this *Import) export() (ret file.Import, warns warning.Warnings) {
 		ret.Offset = &t
 	}
 
-	ret.Note = file.Note(this.note.String())
-	ret.Attrs = convAttrsChartToFile(this.attrs)
-
 	// Convert excluded categories.
 	if len(this.mask.exclCates) > 0 {
 		if _, ok := this.attrs["ExcludedCategory"]; !ok {
@@ -194,6 +191,9 @@ func (this *Import) export() (ret file.Import, warns warning.Warnings) {
 	for _, cate := range this.mask.exclCates {
 		this.attrs["ExcludedCategory"] = append(this.attrs["ExcludedCategory"], cate)
 	}
+
+	ret.Note = file.Note(this.note.String())
+	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	return
 }

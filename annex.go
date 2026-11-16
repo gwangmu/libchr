@@ -3,6 +3,7 @@ package libltc
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"path/filepath"
 
 	"github.com/gwangmu/libltc/warning"
@@ -205,27 +206,33 @@ func (this *Annex) export() (ret file.Annex, warns warning.Warnings) {
 		ret.Data = this.encodedData
 	}
 
-	ret.Note = file.Note(this.note.String())
-	ret.Attrs = convAttrsChartToFile(this.attrs)
-
 	// Convert links.
 	if len(this.AttachTo.Get()) > 0 {
 		if _, ok := this.attrs["AttachTo"]; !ok {
 			this.attrs["AttachTo"] = []string{}
 		}
-	}
-	for _, obj := range this.AttachTo.Get() {
-		this.attrs["AttachTo"] = append(this.attrs["AttachTo"], obj.GetRelQualifiedID(this.chart))
+		for _, obj := range this.AttachTo.Get() {
+			relid := obj.GetRelQualifiedID(this.chart)
+			if !slices.Contains(this.attrs["AttachTo"], relid) {
+				this.attrs["AttachTo"] = append(this.attrs["AttachTo"], relid)
+			}
+		}
 	}
 
 	if len(this.ExtraNoteOf.Get()) > 0 {
 		if _, ok := this.attrs["ExtraNoteOf"]; !ok {
 			this.attrs["ExtraNoteOf"] = []string{}
 		}
+		for _, obj := range this.ExtraNoteOf.Get() {
+			relid := obj.GetRelQualifiedID(this.chart)
+			if !slices.Contains(this.attrs["ExtraNoteOf"], relid) {
+				this.attrs["ExtraNoteOf"] = append(this.attrs["ExtraNoteOf"], relid)
+			}
+		}
 	}
-	for _, obj := range this.ExtraNoteOf.Get() {
-		this.attrs["ExtraNoteOf"] = append(this.attrs["ExtraNoteOf"], obj.GetRelQualifiedID(this.chart))
-	}
+
+	ret.Note = file.Note(this.note.String())
+	ret.Attrs = convAttrsChartToFile(this.attrs)
 
 	return
 }

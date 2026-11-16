@@ -326,6 +326,8 @@ func TestExport_Annex(t *testing.T) {
 	eaa1, _ := caa1.export()
 
 	t.Logf("Investigating loaded event...")
+	t.Log(eaa0)
+	t.Log(faa0)
 	test.AssertEQ(faa0.Equal(eaa0), true)
 	test.AssertEQ(faa1.Equal(eaa1), true)
 
