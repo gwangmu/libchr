@@ -969,7 +969,7 @@ func CreateEmptyChart() *Chart {
 	}
 }
 
-func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
+func (this *Chart) SaveAt(filepath string) (warns warning.Warnings, err error) {
 	if file.GetPathKind(filepath) == file.PK_Asset {
 		filepath = "." + string(os.PathSeparator) + filepath 
 	}
@@ -985,14 +985,14 @@ func (this *Chart) SaveAt(filepath string) (warns warning.Warnings) {
 		warns.Add("file not saved.")
 	}
 
-	return
+	return warns, err
 }
 
-func (this *Chart) Save() warning.Warnings {
+func (this *Chart) Save() (warning.Warnings, error) {
 	if this.filepath == "" {
 		warns := warning.Warnings{}
 		warns.Add("no backing LTC. cannot save.")
-		return warns
+		return warns, errors.New("no backing file")
 	} else {
 		return this.SaveAt(this.filepath)
 	}
