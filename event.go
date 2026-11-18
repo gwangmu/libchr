@@ -720,3 +720,7 @@ func (this *Event) correctLocalStartEndDates(oldStartDate Time) (ambiguous bool,
 
 	return
 }
+
+func (this *Event) setCategoryRaw(c string) {
+	this.category = c
+}

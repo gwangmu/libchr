@@ -816,6 +816,18 @@ func (this *Chart) ReserveEventCategory(category string) {
 	}
 }
 
+func (this *Chart) RenameEventCategory(oldname string, newname string) {
+	if _, ok := this.events[oldname]; ok {
+		events := this.events[oldname]
+		delete(this.events, oldname)
+
+		for _, eobj := range events {
+			eobj.setCategoryRaw(newname)
+		}
+		this.events[newname] = events
+	}
+}
+
 // Remove the category only if it's empty.
 func (this *Chart) RemoveEventCategory(category string) error {
 	if evs, ok := this.events[category]; ok {
