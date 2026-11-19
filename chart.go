@@ -817,6 +817,10 @@ func (this *Chart) ReserveEventCategory(category string) {
 }
 
 func (this *Chart) RenameEventCategory(oldname string, newname string) {
+	if oldname == newname {
+		return
+	}
+
 	if _, ok := this.events[oldname]; ok {
 		events := this.events[oldname]
 		delete(this.events, oldname)
