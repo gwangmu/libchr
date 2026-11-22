@@ -864,9 +864,28 @@ func (this *Chart) ExtractAsset(apath string, lpath string) error {
 
 	if tpath, err := file.LocalizeURI(this.GetAssetOSFile, "", apath); err != nil {
 		return err
-	} else if err := os.Rename(tpath, lpath); err != nil {
-		os.Remove(tpath)
-		return err
+	} else {
+		defer os.Remove(tpath)
+		err := os.Rename(tpath, lpath)
+		if err != nil {
+			// Last resort: copy file.
+			tfile, err := os.Open(tpath)
+			if err != nil {
+				return err
+			}
+			defer tfile.Close()
+
+			lfile, err := os.Create(lpath)
+			if err != nil {
+				return err
+			}
+			defer lfile.Close()
+
+			_, err = io.Copy(lfile, tfile)
+			if err != nil {
+				return err
+			}
+		}
 	}
 
 	return nil
