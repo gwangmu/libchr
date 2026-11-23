@@ -171,26 +171,16 @@ func (this *Event) DiagnoseNonLocal() (warns warning.Warnings) {
 		}
 	}
 
-	for akey, avals := range this.attrs {
-		if akey == "ContinuedFrom" {
-			for _, aval := range avals {
-				var eobjFrom *Event
-				for _, eobjIn := range this.ContinuedFrom.Get() {
-					if eobjIn.GetRelQualifiedID(this.GetChart()) == aval {
-						eobjFrom = eobjIn
-						break
-					}
-				}
+	for _, eobjIn := range this.ContinuedFrom.Get() {
+		oid := eobjIn.GetRelQualifiedID(this.GetChart())
 
-				if eobjFrom == nil || eobjFrom.IsUnresolved() {
-					warns.Add("@0@ has a dangling 'ContinuedFrom' to '%s'.", this, aval)
-				} 
+		if eobjIn.IsUnresolved() {
+			warns.Add("@0@ has a dangling 'ContinuedFrom' to '%s'.", this, oid)
+		} 
 
-				if eobjFrom != nil && !eobjFrom.IsUnresolved() && !eobjFrom.ContinuedTo.Has(this) {
-					warns.Add("!!!INTERNAL WARN!!! @0@ has 'ContinuedFrom' to '%s', but it doesn't reference back. corrected.", this, aval)
-                    eobjFrom.ContinuedTo.add(this)
-				}
-			}
+		if !eobjIn.IsUnresolved() && !eobjIn.ContinuedTo.Has(this) {
+			warns.Add("!!!INTERNAL WARN!!! @0@ has 'ContinuedFrom' to '%s', but it doesn't reference back. corrected.", this, oid)
+			eobjIn.ContinuedTo.add(this)
 		}
 	}
 
@@ -544,6 +534,8 @@ func createEventFromParsed(o file.Event) (*Event, warning.Warnings) {
 			}
 		}
 	}
+
+	delete(event.attrs, "ContinuedFrom")
 
 	return event, warns
 }

@@ -139,45 +139,29 @@ func (this *Annex) DiagnoseNonLocal() (warns warning.Warnings) {
 		}
 	}
 
-	for akey, avals := range this.attrs {
-		if akey == "AttachTo" {
-			for _, aval := range avals {
-				var objTo IMajor
-				for _, aobjIn := range this.AttachTo.Get() {
-					if aobjIn.GetRelQualifiedID(this.GetChart()) == aval {
-						objTo = aobjIn
-						break
-					}
-				}
+	for _, objIn := range this.AttachTo.Get() {
+		oid := objIn.GetRelQualifiedID(this.GetChart())
 
-				if objTo == nil || objTo.IsUnresolved() {
-					warns.Add("@0@ has a dangling 'AttachTo' to '%s'.", this, aval)
-				} 
+		if objIn.IsUnresolved() {
+			warns.Add("@0@ has a dangling 'AttachTo' to '%s'.", this, oid)
+		} 
 
-				if objTo != nil && !objTo.IsUnresolved() && !objTo.GetCommon().Attached.Has(this) {
-					warns.Add("!!!INTERNAL WARN!!! @0@ has 'AttachTo' to '%s', but it doesn't reference back. corrected.", this, aval)
-					objTo.GetCommon().Attached.add(this)
-				}
-			}
-		} else if akey == "ExtraNoteOf" {
-			for _, aval := range avals {
-				var objOf IMajor
-				for _, aobjIn := range this.ExtraNoteOf.Get() {
-					if aobjIn.GetRelQualifiedID(this.GetChart()) == aval {
-						objOf = aobjIn
-						break
-					}
-				}
+		if !objIn.IsUnresolved() && !objIn.GetCommon().Attached.Has(this) {
+			warns.Add("!!!INTERNAL WARN!!! @0@ has 'AttachTo' to '%s', but it doesn't reference back. corrected.", this, oid)
+			objIn.GetCommon().Attached.add(this)
+		}
+	}
 
-				if objOf == nil || objOf.IsUnresolved() {
-					warns.Add("@0@ has a dangling 'ExtraNoteOf' to '%s'.", this, aval)
-				} 
+	for _, objIn := range this.ExtraNoteOf.Get() {
+		oid := objIn.GetRelQualifiedID(this.GetChart())
 
-				if objOf != nil && !objOf.IsUnresolved() && !objOf.GetCommon().ExtraNote.Has(this) {
-					warns.Add("!!!INTERNAL WARN!!! @0@ has 'ExtraNoteOf' to '%s', but it doesn't reference back. corrected.", this, aval)
-					objOf.GetCommon().ExtraNote.add(this)
-				}
-			}
+		if objIn.IsUnresolved() {
+			warns.Add("@0@ has a dangling 'ExtraNoteOf' to '%s'.", this, oid)
+		} 
+
+		if !objIn.IsUnresolved() && !objIn.GetCommon().ExtraNote.Has(this) {
+			warns.Add("!!!INTERNAL WARN!!! @0@ has 'ExtraNoteOf' to '%s', but it doesn't reference back. corrected.", this, oid)
+			objIn.GetCommon().ExtraNote.add(this)
 		}
 	}
 
@@ -431,6 +415,9 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 			}
 		}
 	}
+
+	delete(annex.attrs, "AttachTo")
+	delete(annex.attrs, "ExtraNoteOf")
 
 	return annex, warns
 }
