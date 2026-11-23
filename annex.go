@@ -47,8 +47,8 @@ func (this *Annex) resolveReferenceTo(c *Chart) {
 
 func (this *Annex) unresolveReferenceTo(c *Chart) {
 	for _, cobj := range c.GetAllMajors(true) {
-		this.AttachTo.Unlink(cobj)
-		this.ExtraNoteOf.Unlink(cobj)
+		this.AttachTo.Unlink(cobj, false)
+		this.ExtraNoteOf.Unlink(cobj, false)
 	}
 }
 

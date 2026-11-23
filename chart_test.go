@@ -308,7 +308,7 @@ func TestLinkedObjects_Chart(t *testing.T) {
 	test.AssertEQ(nev3.ContinuedFrom.Get()[0].GetTitle(), "Event0")
 	test.AssertEQ(e0.ContinuedTo.Get()[0].GetTitle(), "New event 2")
 
-	e1.ContinuedFrom.Unlink(nev3)
+	e1.ContinuedFrom.Unlink(nev3, false)
 	test.AssertEQ(len(e1.ContinuedFrom.Get()), 1)
 	test.AssertEQ(len(nev3.ContinuedTo.Get()), 0)
 	test.AssertEQ(e1.ContinuedFrom.Get()[0].IsUnresolved(), true)

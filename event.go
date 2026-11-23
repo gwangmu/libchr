@@ -48,7 +48,7 @@ func (this *Event) resolveReferenceTo(c *Chart) {
 func (this *Event) unresolveReferenceTo(c *Chart) {
 	for _, category := range c.GetEventCategories() {
 		for _, eobj := range c.GetEventsInCategory(category) {
-			this.ContinuedFrom.Unlink(eobj)			
+			this.ContinuedFrom.Unlink(eobj, false)	
 		}
 	}
 }

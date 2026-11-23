@@ -90,7 +90,7 @@ func linkImpl[SrcT IMajor, SinkT IMajor](
 		// Update sink endpoint(s).
 		if !oldOsink.Equal(osink) {
 			epSrc.swap(idx, osink)
-			unlinkImpl[SrcT, SinkT](osrc, getepSource, oldOsink, getepSink, createUnres)
+			unlinkImpl[SrcT, SinkT](osrc, getepSource, oldOsink, getepSink, createUnres, false)
 			if !osink.IsUnresolved() {
 				// Add 'osrc'.
 				epSink.add(osrc)
@@ -108,7 +108,7 @@ func linkImpl[SrcT IMajor, SinkT IMajor](
 }
 
 func unlinkImpl[SrcT IMajor, SinkT IMajor](
-		osrc SrcT, getepSource func(SrcT) *epSource[SrcT, SinkT], osink SinkT, getepSink func(SinkT) *epSink[SrcT], createUnres func(string, SrcT) SinkT) {
+		osrc SrcT, getepSource func(SrcT) *epSource[SrcT, SinkT], osink SinkT, getepSink func(SinkT) *epSink[SrcT], createUnres func(string, SrcT) SinkT, remove bool) {
 	epSrc := getepSource(osrc)
 	epSink := getepSink(osink)
 
@@ -119,8 +119,13 @@ func unlinkImpl[SrcT IMajor, SinkT IMajor](
 
 	// Break the link between the two objects, if exist.
 	if idx != -1 {
-		unresOsink := createUnres(osrc.convIDAbsToRel(absQualID), osrc)
-		epSrc.swap(idx, unresOsink)
+		if !remove {
+			unresOsink := createUnres(osrc.convIDAbsToRel(absQualID), osrc)
+			epSrc.swap(idx, unresOsink)
+		} else {
+			epSrc.remove(idx)
+		}
+
 		if !osink.IsUnresolved() {
 			srcIdx := epSink.find(func (elem SrcT) bool {
 				return elem.Equal(osrc)
@@ -144,7 +149,7 @@ func unreserveLinkImpl[SrcT IMajor, SinkT IMajor](
 	if idx != -1 {
 		osink := epSrc.Get()[idx]
 		if !osink.IsUnresolved() {
-			unlinkImpl[SrcT, SinkT](osrc, getepSource, osink, getepSink, createUnres)
+			unlinkImpl[SrcT, SinkT](osrc, getepSource, osink, getepSink, createUnres, false)
 		}
 		epSrc.remove(idx)
 	}
@@ -165,9 +170,9 @@ func (this AttachTo) Link(obj IMajor, force bool) {
 		linkImpl[*Annex, IMajor](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink, force)
 	}
 }
-func (this AttachTo) Unlink(obj IMajor) {
+func (this AttachTo) Unlink(obj IMajor, remove bool) {
 	if aobj := this.base; aobj != nil {
-		unlinkImpl[*Annex, IMajor](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink)
+		unlinkImpl[*Annex, IMajor](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink, remove)
 	}
 }
 func (this AttachTo) Unreserve(absQualID string) {
@@ -209,9 +214,9 @@ func (this ExtraNoteOf) Link(obj IMajor, force bool) {
 		linkImpl[*Annex, IMajor](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink, force)
 	}
 }
-func (this ExtraNoteOf) Unlink(obj IMajor) {
+func (this ExtraNoteOf) Unlink(obj IMajor, remove bool) {
 	if aobj := this.base; aobj != nil {
-		unlinkImpl[*Annex, IMajor](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink)
+		unlinkImpl[*Annex, IMajor](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink, remove)
 	}
 }
 func (this ExtraNoteOf) Unreserve(absQualID string) {
@@ -253,9 +258,9 @@ func (this ContinuedFrom) Link(obj *Event, force bool) {
 		linkImpl[*Event, *Event](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink, force)
 	}
 }
-func (this ContinuedFrom) Unlink(obj *Event) {
+func (this ContinuedFrom) Unlink(obj *Event, remove bool) {
 	if aobj := this.base; aobj != nil {
-		unlinkImpl[*Event, *Event](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink)
+		unlinkImpl[*Event, *Event](aobj, this.getepSource, obj, this.getepSink, this.createUnresolvedSink, remove)
 	}
 }
 func (this ContinuedFrom) Unreserve(absQualID string) {

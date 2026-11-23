@@ -84,15 +84,15 @@ func (this *Chart) unresolveReferenceTo(obj IMajor) {
 
 		for _, evs := range this.events {
 			for _, event := range evs {
-				event.ContinuedFrom.Unlink(eobj)
+				event.ContinuedFrom.Unlink(eobj, false)
 			}
 		}
 	}
 
 	// Unresolve the references from existing annexs to 'obj'.
 	for _, annex := range this.annexs {
-		annex.AttachTo.Unlink(obj)
-		annex.ExtraNoteOf.Unlink(obj)
+		annex.AttachTo.Unlink(obj, false)
+		annex.ExtraNoteOf.Unlink(obj, false)
 	}
 }
 
