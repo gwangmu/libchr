@@ -367,6 +367,10 @@ func (this *Chart) GetAssetOSFile(apath string) *os.File {
 	return nil
 }
 
+func (this *Chart) GetAttrKeys() []string {
+	return slices.Collect(maps.Keys(this.attrs))
+}
+
 func (this *Chart) GetAttrs(key string) []string {
 	if attrlist, ok := this.attrs[key]; ok {
 		// `attrlist` CANNOT be an empty list. (at least [""])

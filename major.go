@@ -2,8 +2,10 @@ package libltc
 
 import (
 	"errors"
+	"maps"
 	"math"
 	"os"
+	"slices"
 	"strings"
 	"time"
 	"path/filepath"
@@ -45,6 +47,7 @@ type IMajor interface {
 	IsIncluded() bool	// Imported or embedded?
 	IsLocallyImported() bool	// Imported within a subchart? 
 
+	GetAttrKeys() []string
 	GetAttrs(key string) []string
 	HasAttrKey(key string) bool
 	AddAttr(key string, value string)
@@ -282,6 +285,10 @@ func (this *MajorCommon) IsIncluded() bool {
 
 func (this *MajorCommon) IsLocallyImported() bool {
 	return this.parent != nil && this.parent.GetKind() == MOK_Import 
+}
+
+func (this *MajorCommon) GetAttrKeys() []string {
+	return slices.Collect(maps.Keys(this.attrs))
 }
 
 func (this *MajorCommon) GetAttrs(key string) []string {
