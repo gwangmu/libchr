@@ -404,6 +404,12 @@ func (this *Chart) AddAttr(key string, value string) {
 	this.attrs[key] = append(this.attrs[key], value)
 }
 
+func (this *Chart) RemoveAttrs(key string) {
+	if _, ok := this.attrs[key]; ok {
+		delete(this.attrs, key)
+	}
+}
+
 func (this *Chart) RemoveAttr(key string, value string) {
 	if attrlist, ok := this.attrs[key]; ok {
 		for i, elem := range attrlist {
