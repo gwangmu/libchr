@@ -52,6 +52,7 @@ type IMajor interface {
 	HasAttrKey(key string) bool
 	AddAttr(key string, value string)
 	RemoveAttr(key string, value string)
+	ClearAttrs()
 
 	convIDRelToAbs(relid string) string
 	convIDAbsToRel(absid string) string
@@ -329,6 +330,10 @@ func (this *MajorCommon) RemoveAttr(key string, value string) {
 			}
 		}
 	}
+}
+
+func (this *MajorCommon) ClearAttrs() {
+	this.attrs = map[string][]string{}
 }
 
 func (this *MajorCommon) convIDRelToAbs(relid string) string {

@@ -420,6 +420,10 @@ func (this *Chart) RemoveAttr(key string, value string) {
 	}
 }
 
+func (this *Chart) ClearAttrs() {
+	this.attrs = map[string][]string{}
+}
+
 //-- method (main object manipulation)
 
 func (this *Chart) GetObjectByQualifiedID(absQualID string) IMajor {
