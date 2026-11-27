@@ -1,18 +1,18 @@
-package libltc
+package libchr
 
 import (
 	"slices"
 	"strconv"
 	"testing"
-	"github.com/gwangmu/libltc/internal/file"
-	"github.com/gwangmu/libltc/internal/test"
+	"github.com/gwangmu/libchr/internal/file"
+	"github.com/gwangmu/libchr/internal/test"
 )
 
 func TestSingleImport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'single_import.ltc'...")
-	chart, wc := CreateChart("single_import.ltc")
+	t.Logf("Loading 'single_import.chr'...")
+	chart, wc := CreateChart("single_import.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -31,9 +31,9 @@ func TestSingleImport_Import(t *testing.T) {
 	test.AssertEQ(ieobj.GetCategory(), "Residence")
 	test.AssertEQ(chart.GetEventsInCategory("Residence")[0], ieobj)
 
-	t.Logf("Changing import target to 'single_annex.ltc'...")
+	t.Logf("Changing import target to 'single_annex.chr'...")
 	iobj := chart.GetImports()[0]
-	wc2 := iobj.SetLink("./single_annex.ltc")
+	wc2 := iobj.SetLink("./single_annex.chr")
 	test.PrintAllWarnings(wc2)
 
 	test.AssertEQ(len(chart.GetEvents()), 0)
@@ -65,8 +65,8 @@ func TestSingleImport_Import(t *testing.T) {
 		test.AssertSetEQ(gotIDs, wantIDs)
 	}
 
-	t.Logf("Changing import target to 'single_annex.ltc'...")
-	wc4 := iobj.SetLink("./single_annex.ltc")
+	t.Logf("Changing import target to 'single_annex.chr'...")
+	wc4 := iobj.SetLink("./single_annex.chr")
 	test.PrintAllWarnings(wc4)
 
 	test.AssertEQ(len(chart.GetEvents()), 0)
@@ -106,8 +106,8 @@ func TestSingleImport_Import(t *testing.T) {
 func TestNestedImport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'nested_import.ltc'...")
-	chart, wc := CreateChart("nested_import.ltc")
+	t.Logf("Loading 'nested_import.chr'...")
+	chart, wc := CreateChart("nested_import.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -120,9 +120,9 @@ func TestNestedImport_Import(t *testing.T) {
 		test.AssertSetEQ(gotIDs, wantIDs)
 	}
 
-	t.Logf("Adding import './single_import.ltc'...")
+	t.Logf("Adding import './single_import.chr'...")
 	i1 := CreateEmptyImport()
-	i1.SetLink("./single_import.ltc")
+	i1.SetLink("./single_import.chr")
 	chart.AddObject(i1)
 	{
 		gotIDs := []string{}
@@ -133,9 +133,9 @@ func TestNestedImport_Import(t *testing.T) {
 		test.AssertSetEQ(gotIDs, wantIDs)
 	}
 
-	t.Logf("Adding import './nested_import.ltc'...")
+	t.Logf("Adding import './nested_import.chr'...")
 	i2 := CreateEmptyImport()
-	i2.SetLink("./nested_import.ltc")
+	i2.SetLink("./nested_import.chr")
 	chart.AddObject(i2)
 	{
 		gotIDs := []string{}
@@ -148,8 +148,8 @@ func TestNestedImport_Import(t *testing.T) {
 		test.AssertSetEQ(gotIDs, wantIDs)
 	}
 
-	t.Logf("Changing import from './nested_import.ltc' to './single_event.ltc...")
-	i2.SetLink("./single_event.ltc")
+	t.Logf("Changing import from './nested_import.chr' to './single_event.chr...")
+	i2.SetLink("./single_event.chr")
 	{
 		gotIDs := []string{}
 		wantIDs := []string{ "e0", "e1", "i0", "i0/i0", "i0/i0/e0", "i1", "i1/i0", "i1/i0/e0", "i2", "i2/e0" }
@@ -159,7 +159,7 @@ func TestNestedImport_Import(t *testing.T) {
 		test.AssertSetEQ(gotIDs, wantIDs)
 	}
 
-	t.Logf("Removing import './single_import.ltc'...")
+	t.Logf("Removing import './single_import.chr'...")
 	chart.RemoveObject(i1)
 	{
 		gotIDs := []string{}
@@ -176,8 +176,8 @@ func TestNestedImport_Import(t *testing.T) {
 func TestLinkedObjectsAcrossImport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'linked_objs_2.ltc'...")
-	chart, wc := CreateChart("linked_objs_2.ltc")
+	t.Logf("Loading 'linked_objs_2.chr'...")
+	chart, wc := CreateChart("linked_objs_2.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -186,7 +186,7 @@ func TestLinkedObjectsAcrossImport_Import(t *testing.T) {
 	test.AssertEQ(e0.ContinuedFrom.Get()[0].GetQualifiedID(), "i0/e1")
 
 	a0 := chart.GetObjectByQualifiedID("a0").(*Annex)
-	test.AssertEQ(a0.AttachTo.Get()[0].(*Import).GetLink(), "./single_event.ltc")
+	test.AssertEQ(a0.AttachTo.Get()[0].(*Import).GetLink(), "./single_event.chr")
 	test.AssertEQ(a0.AttachTo.Get()[0].GetQualifiedID(), "i0/i0/i0")
 
 	a1 := chart.GetObjectByQualifiedID("a1").(*Annex)
@@ -194,9 +194,9 @@ func TestLinkedObjectsAcrossImport_Import(t *testing.T) {
 	test.AssertEQ(a1.ExtraNoteOf.Get()[1].(*Event).GetTitle(), "Wherever")
 	test.AssertEQ(a1.ExtraNoteOf.Get()[1].GetQualifiedID(), "i0/i0/i0/e0")
 
-	t.Logf("Adding import './single_event.ltc'...")
+	t.Logf("Adding import './single_event.chr'...")
 	i1 := CreateEmptyImport()
-	i1.SetLink("./single_event.ltc")
+	i1.SetLink("./single_event.chr")
 	chart.AddObject(i1)
 	test.AssertEQ(a0.AttachTo.Get()[1].IsUnresolved(), false)
 	test.AssertEQ(a0.AttachTo.Get()[1].(*Event).GetTitle(), "Wherever")
@@ -212,7 +212,7 @@ func TestLinkedObjectsAcrossImport_Import(t *testing.T) {
 	test.AssertEQ(a1.AttachTo.Get()[0].GetQualifiedID(), "i1/e0")
 
 	i1 = CreateEmptyImport()
-	i1.SetLink("./single_event.ltc")
+	i1.SetLink("./single_event.chr")
 	chart.AddObject(i1)
 	test.AssertEQ(a1.AttachTo.Get()[0].(*Event).GetTitle(), "Wherever")
 
@@ -222,8 +222,8 @@ func TestLinkedObjectsAcrossImport_Import(t *testing.T) {
 func TestImportStartEndDates_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'start_end_import.ltc'...")
-	chart, wc := CreateChart("start_end_import.ltc")
+	t.Logf("Loading 'start_end_import.chr'...")
+	chart, wc := CreateChart("start_end_import.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -286,8 +286,8 @@ func TestImportStartEndDates_Import(t *testing.T) {
 func TestImportOffsetDate_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'offset_import.ltc'...")
-	chart, wc := CreateChart("offset_import.ltc")
+	t.Logf("Loading 'offset_import.chr'...")
+	chart, wc := CreateChart("offset_import.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -380,8 +380,8 @@ func TestImportOffsetDate_Import(t *testing.T) {
 func TestExport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading imports from 'single_import.ltc'...")
-	fs, _, _ := file.LoadFileFromURI(nil, "./single_import.ltc")
+	t.Logf("Loading imports from 'single_import.chr'...")
+	fs, _, _ := file.LoadFileFromURI(nil, "./single_import.chr")
 
 	fsa := fs.Import[0]
 	csa, _ := createImportFromParsed(fsa)
@@ -390,8 +390,8 @@ func TestExport_Import(t *testing.T) {
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(fsa.Equal(esa), true)
 
-	t.Logf("Loading imports from 'offset_import.ltc'...")
-	fi, _, _ := file.LoadFileFromURI(nil, "./offset_import.ltc")
+	t.Logf("Loading imports from 'offset_import.chr'...")
+	fi, _, _ := file.LoadFileFromURI(nil, "./offset_import.chr")
 	slices.SortFunc(fi.Import, func (ea, eb file.Import) int {
 		aid, _ := strconv.Atoi(ea.ID[1:])
 		bid, _ := strconv.Atoi(eb.ID[1:])
@@ -418,8 +418,8 @@ func TestExport_Import(t *testing.T) {
 	test.AssertEQ(eia7.Equal(eia8), true)
 	test.AssertEQ(eia8.Equal(eia6), true)
 
-	t.Logf("Loading imports from 'start_end_import.ltc'...")
-	fe, _, _ := file.LoadFileFromURI(nil, "./start_end_import.ltc")
+	t.Logf("Loading imports from 'start_end_import.chr'...")
+	fe, _, _ := file.LoadFileFromURI(nil, "./start_end_import.chr")
 
 	fea12 := fe.Import[12]
 	cea12, _ := createImportFromParsed(fea12)

@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 
 	"github.com/BurntSushi/toml"
-	"github.com/gwangmu/libltc/warning"
+	"github.com/gwangmu/libchr/warning"
 )
 
 type AssetGetter = func (string) *os.File 

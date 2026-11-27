@@ -1,17 +1,17 @@
-package libltc
+package libchr
 
 import (
 	"slices"
 	"testing"
-	"github.com/gwangmu/libltc/internal/file"
-	"github.com/gwangmu/libltc/internal/test"
+	"github.com/gwangmu/libchr/internal/file"
+	"github.com/gwangmu/libchr/internal/test"
 )
 
 func TestSingleEvent_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'single_event.ltc'...")
-	chart, wc := CreateChart("single_event.ltc")
+	t.Logf("Loading 'single_event.chr'...")
+	chart, wc := CreateChart("single_event.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
@@ -41,8 +41,8 @@ func TestSingleEvent_Chart(t *testing.T) {
 func TestDuplicateIDEvents_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'dup_id_events.ltc'...")
-	chart, wc := CreateChart("dup_id_events.ltc")
+	t.Logf("Loading 'dup_id_events.chr'...")
+	chart, wc := CreateChart("dup_id_events.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
@@ -62,8 +62,8 @@ func TestDuplicateIDEvents_Chart(t *testing.T) {
 func TestBrokenEvents_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'broken_event.ltc'...")
-	chart, wc:= CreateChart("broken_event.ltc")
+	t.Logf("Loading 'broken_event.chr'...")
+	chart, wc:= CreateChart("broken_event.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
@@ -95,8 +95,8 @@ func TestBrokenEvents_Chart(t *testing.T) {
 func TestBrokenIDAnnex_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'broken_id_annex.ltc'...")
-	chart, wc:= CreateChart("broken_id_annex.ltc")
+	t.Logf("Loading 'broken_id_annex.chr'...")
+	chart, wc:= CreateChart("broken_id_annex.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
@@ -123,8 +123,8 @@ func TestBrokenIDAnnex_Chart(t *testing.T) {
 func TestLinkedObjects_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'linked_objs.ltc'...")
-	chart, wc := CreateChart("linked_objs.ltc")
+	t.Logf("Loading 'linked_objs.chr'...")
+	chart, wc := CreateChart("linked_objs.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
@@ -363,8 +363,8 @@ func TestLinkedObjects_Chart(t *testing.T) {
 func TestSimpleSubchartEmbedding_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'subchart_embed_simple.ltc'...")
-	chart, wc := CreateChart("subchart_embed_simple.ltc")
+	t.Logf("Loading 'subchart_embed_simple.chr'...")
+	chart, wc := CreateChart("subchart_embed_simple.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Loading single_event subchart...")
@@ -403,8 +403,8 @@ func TestSimpleSubchartEmbedding_Chart(t *testing.T) {
 func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'subchart_embed_complex.ltc'...")
-	chart, wc := CreateChart("subchart_embed_complex.ltc")
+	t.Logf("Loading 'subchart_embed_complex.chr'...")
+	chart, wc := CreateChart("subchart_embed_complex.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Loading subchart_embed_simple subchart...")
@@ -497,7 +497,7 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 	test.AssertEQ(len(e1e1.Attached.Get()), 0)
 
 	// Save test. Manually inspect.
-	sws, _ := chart.SaveAt("out/TestComplexSubchartEmbedding.ltc")
+	sws, _ := chart.SaveAt("out/TestComplexSubchartEmbedding.chr")
 	test.PrintAllWarnings(sws)
 
 	t.Logf("End test.")
@@ -506,8 +506,8 @@ func TestComplexSubchartEmbedding_Chart(t *testing.T) {
 func TestGetEventsBetween_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'linked_objs.ltc'...")
-	chart, wc := CreateChart("linked_objs.ltc")
+	t.Logf("Loading 'linked_objs.chr'...")
+	chart, wc := CreateChart("linked_objs.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
@@ -578,24 +578,24 @@ func TestGetEventsBetween_Chart(t *testing.T) {
 func TestExport_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading chart from 'single_event.ltc'...")
-	fse, _, _ := file.LoadFileFromURI(nil, "./single_event.ltc")
+	t.Logf("Loading chart from 'single_event.chr'...")
+	fse, _, _ := file.LoadFileFromURI(nil, "./single_event.chr")
 	cse, _ := createChartFromParsed(fse)
 	ese, _ := cse.export()
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(fse.Equal(ese), true)
 
-	t.Logf("loading chart from 'linked_objs.ltc'...")
-	flo1, _, _ := file.LoadFileFromURI(nil, "./linked_objs.ltc")
+	t.Logf("loading chart from 'linked_objs.chr'...")
+	flo1, _, _ := file.LoadFileFromURI(nil, "./linked_objs.chr")
 	clo1, _ := createChartFromParsed(flo1)
 	elo1, _ := clo1.export()
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(flo1.Equal(elo1), true)
 
-	t.Logf("loading chart from 'linked_objs_2.ltc'...")
-	flo2, _, _ := file.LoadFileFromURI(nil, "./linked_objs_2.ltc")
+	t.Logf("loading chart from 'linked_objs_2.chr'...")
+	flo2, _, _ := file.LoadFileFromURI(nil, "./linked_objs_2.chr")
 	clo2, _ := createChartFromParsed(flo2)
 	elo2, _ := clo2.export()
 
@@ -608,13 +608,13 @@ func TestExport_Chart(t *testing.T) {
 func TestAssetControl_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'assets.ltc'...")
-	chart, wc := CreateChart("assets.ltc")
+	t.Logf("Loading 'assets.chr'...")
+	chart, wc := CreateChart("assets.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(chart.cache.IsValid(), false) 
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("hello.txt"); err != nil {
 		t.Fatal(err)
 	} else {
@@ -631,7 +631,7 @@ func TestAssetControl_Chart(t *testing.T) {
 
 	data = []byte("hello, world!")
 	chart.AddAsset("another_hello.txt", data, false)
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("another_hello.txt"); err != nil {
 		t.Fatal(err)
 	} else {
@@ -639,7 +639,7 @@ func TestAssetControl_Chart(t *testing.T) {
 	}
 
 	chart.RemoveAsset("hello.txt")
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "another_hello.txt", "single_annex.chr" })
 	{
 		_, err := chart.GetAsset("hello.txt")
 		test.AssertEQ(err.Error(), "Cannot find asset")
@@ -647,7 +647,7 @@ func TestAssetControl_Chart(t *testing.T) {
 
 	chart.RemoveAsset("hello.txt")
 	t.Log(chart.GetAssetPaths())
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "another_hello.txt", "single_annex.chr" })
 	{
 		_, err := chart.GetAsset("hello.txt")
 		test.AssertEQ(err.Error(), "Cannot find asset")
@@ -655,7 +655,7 @@ func TestAssetControl_Chart(t *testing.T) {
 	
 	data = []byte("I returned!")
 	chart.AddAsset("hello.txt", data, false)
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("hello.txt"); err != nil {
 		t.Fatal(err)
 	} else {
@@ -663,7 +663,7 @@ func TestAssetControl_Chart(t *testing.T) {
 	}
 
 	chart.RemoveAsset("another_hello.txt")
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "single_annex.chr" })
 	{
 		_, err := chart.GetAsset("another_hello.txt")
 		test.AssertEQ(err.Error(), "Cannot find asset")
@@ -671,7 +671,7 @@ func TestAssetControl_Chart(t *testing.T) {
 	
 	data = []byte("Me too!")
 	chart.AddAsset("another_hello.txt", data, false)
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("another_hello.txt"); err != nil {
 		t.Fatal(err)
 	} else {
@@ -679,10 +679,10 @@ func TestAssetControl_Chart(t *testing.T) {
 	}
 
 	chart.RemoveAsset("nonexistent")
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 
 	chart.AddAssetByURI("hahaha.txt", "./hahaha.txt", false)
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("hahaha.txt"); err != nil {
 		t.Fatal(err)
 	} else {
@@ -691,7 +691,7 @@ func TestAssetControl_Chart(t *testing.T) {
 
 	data = []byte("Overwritten")
 	chart.AddAsset("hahaha.txt", data, true)
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("hahaha.txt"); err != nil {
 		t.Fatal(err)
 	} else {
@@ -700,14 +700,14 @@ func TestAssetControl_Chart(t *testing.T) {
 
 	data = []byte("Not overwritten")
 	chart.AddAsset("hahaha.txt", data, false)
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("hahaha.txt"); err != nil {
 		t.Fatal(err)
 	} else {
 		test.AssertEQ(string(bs), "Overwritten")
 	}
 
-	achart, awarn, aerr := file.LoadFileFromURI(chart.GetAssetOSFile, "single_annex.ltc")
+	achart, awarn, aerr := file.LoadFileFromURI(chart.GetAssetOSFile, "single_annex.chr")
 	test.PrintAllWarnings(awarn)
 	if aerr != nil {
 		t.Fatal(aerr)
@@ -717,7 +717,7 @@ func TestAssetControl_Chart(t *testing.T) {
 	test.AssertEQ(*achart.Annex[0].CreateDate.Year, 2026)
 
 	chart.AddAssetByURI("subdir1/subdir2/hahaha.txt", "./hahaha.txt", false)
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "subdir1/subdir2/hahaha.txt", "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "subdir1/subdir2/hahaha.txt", "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	if bs, err := chart.GetAsset("subdir1/subdir2/hahaha.txt"); err != nil {
 		t.Fatal(err)
 	} else {
@@ -725,7 +725,7 @@ func TestAssetControl_Chart(t *testing.T) {
 	}
 
 	chart.RemoveAsset("subdir1/subdir2/hahaha.txt")
-	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.ltc" })
+	test.AssertSetEQ(chart.GetAssetPaths(), []string{ "hahaha.txt", "binary.bin", "hello.txt", "another_hello.txt", "single_annex.chr" })
 	{
 		_, err := chart.GetAsset("subdir1/subdir2/hahaha.txt")
 		test.AssertEQ(err.Error(), "Cannot find asset")
@@ -733,17 +733,17 @@ func TestAssetControl_Chart(t *testing.T) {
 	
 	// Save test. Manually inspect.
 	nev := CreateEmptyEvent()
-	nev.SetEmbedChartLink("single_annex.ltc")
+	nev.SetEmbedChartLink("single_annex.chr")
 	if err := chart.AddObject(nev); err != nil {
 		t.Fatal(err)
 		return
 	}
 	ec, scw := nev.GetSubchart()
 	test.PrintAllWarnings(scw)
-	ecws, _ := ec.SaveAt("out/single_annex_embedded.ltc")
+	ecws, _ := ec.SaveAt("out/single_annex_embedded.chr")
 	test.PrintAllWarnings(ecws)
 
-	sws, _ := chart.SaveAt("out/TestAssetControl.ltc")
+	sws, _ := chart.SaveAt("out/TestAssetControl.chr")
 	test.PrintAllWarnings(sws)
 
 	// Close chart.
@@ -757,49 +757,49 @@ func TestSave_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	{
-		t.Logf("Loading and saving 'single_event.ltc'...")
-		cse, wse1 := CreateChart("single_event.ltc")
-		wse2, _ := cse.SaveAt("out/single_event.ltc")
+		t.Logf("Loading and saving 'single_event.chr'...")
+		cse, wse1 := CreateChart("single_event.chr")
+		wse2, _ := cse.SaveAt("out/single_event.chr")
 
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
 	{
-		t.Logf("Loading and saving 'single_annex.ltc'...")
-		cse, wse1 := CreateChart("single_annex.ltc")
-		wse2, _ := cse.SaveAt("out/single_annex.ltc")
+		t.Logf("Loading and saving 'single_annex.chr'...")
+		cse, wse1 := CreateChart("single_annex.chr")
+		wse2, _ := cse.SaveAt("out/single_annex.chr")
 
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
 	{
-		t.Logf("Loading and saving 'single_import.ltc'...")
-		cse, wse1 := CreateChart("single_import.ltc")
-		wse2, _ := cse.SaveAt("out/single_import.ltc")
+		t.Logf("Loading and saving 'single_import.chr'...")
+		cse, wse1 := CreateChart("single_import.chr")
+		wse2, _ := cse.SaveAt("out/single_import.chr")
 
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
 	{
-		t.Logf("Loading and saving 'linked_objs_2.ltc'...")
-		cse, wse1 := CreateChart("linked_objs_2.ltc")
-		wse2, _ := cse.SaveAt("out/linked_objs_2.ltc")
+		t.Logf("Loading and saving 'linked_objs_2.chr'...")
+		cse, wse1 := CreateChart("linked_objs_2.chr")
+		wse2, _ := cse.SaveAt("out/linked_objs_2.chr")
 
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
 	{
-		t.Logf("Loading and saving 'times.ltc'...")
-		cse, wse1 := CreateChart("times.ltc")
-		wse2, _ := cse.SaveAt("out/times.ltc")
+		t.Logf("Loading and saving 'times.chr'...")
+		cse, wse1 := CreateChart("times.chr")
+		wse2, _ := cse.SaveAt("out/times.chr")
 
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
 	}
 	{
-		t.Logf("Loading and saving 'notes.ltc'...")
-		cse, wse1 := CreateChart("notes.ltc")
-		wse2, _ := cse.SaveAt("out/notes.ltc")
+		t.Logf("Loading and saving 'notes.chr'...")
+		cse, wse1 := CreateChart("notes.chr")
+		wse2, _ := cse.SaveAt("out/notes.chr")
 
 		test.PrintAllWarnings(wse1)
 		test.PrintAllWarnings(wse2)
@@ -811,8 +811,8 @@ func TestSave_Chart(t *testing.T) {
 func TestIndirectAnnexFromAsset_Chart(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'indirect_annex_2.ltc'...")
-	chart, wc := CreateChart("indirect_annex_2.ltc")
+	t.Logf("Loading 'indirect_annex_2.chr'...")
+	chart, wc := CreateChart("indirect_annex_2.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Log(chart.GetAssetPaths())

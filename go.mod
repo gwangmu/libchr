@@ -1,4 +1,4 @@
-module github.com/gwangmu/libltc
+module github.com/gwangmu/libchr
 
 go 1.25.0
 

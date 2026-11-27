@@ -1,18 +1,18 @@
-package libltc 
+package libchr 
 
 import (
 	"slices"
 	"strconv"
 	"testing"
-	"github.com/gwangmu/libltc/internal/file"
-	"github.com/gwangmu/libltc/internal/test"
+	"github.com/gwangmu/libchr/internal/file"
+	"github.com/gwangmu/libchr/internal/test"
 )
 
 func TestNotes_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'notes.ltc'...")
-	file, _, err := file.LoadFileFromURI(nil, "./notes.ltc")
+	t.Logf("Loading 'notes.chr'...")
+	file, _, err := file.LoadFileFromURI(nil, "./notes.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -115,8 +115,8 @@ func TestNotes_Common(t *testing.T) {
 func TestTimes_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'times.ltc'...")
-	file, _, err := file.LoadFileFromURI(nil, "./times.ltc")
+	t.Logf("Loading 'times.chr'...")
+	file, _, err := file.LoadFileFromURI(nil, "./times.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -212,8 +212,8 @@ func TestTimes_Common(t *testing.T) {
 func TestTimeComparison_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'times.ltc'...")
-	file, _, err := file.LoadFileFromURI(nil, "./times.ltc")
+	t.Logf("Loading 'times.chr'...")
+	file, _, err := file.LoadFileFromURI(nil, "./times.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -290,8 +290,8 @@ func TestTimeComparison_Common(t *testing.T) {
 func TestExportNote_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'notes.ltc'...")
-	file, _, err := file.LoadFileFromURI(nil, "./notes.ltc")
+	t.Logf("Loading 'notes.chr'...")
+	file, _, err := file.LoadFileFromURI(nil, "./notes.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -338,8 +338,8 @@ func TestExportNote_Common(t *testing.T) {
 func TestExportTime_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'times.ltc'...")
-	file, _, err := file.LoadFileFromURI(nil, "./times.ltc")
+	t.Logf("Loading 'times.chr'...")
+	file, _, err := file.LoadFileFromURI(nil, "./times.chr")
 	if err != nil {
 		t.Fatal(err)
 		return

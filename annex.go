@@ -1,4 +1,4 @@
-package libltc
+package libchr
 
 import (
 	"errors"
@@ -6,9 +6,9 @@ import (
 	"slices"
 	"path/filepath"
 
-	"github.com/gwangmu/libltc/warning"
-	"github.com/gwangmu/libltc/internal/coder"
-	"github.com/gwangmu/libltc/internal/file"
+	"github.com/gwangmu/libchr/warning"
+	"github.com/gwangmu/libchr/internal/coder"
+	"github.com/gwangmu/libchr/internal/file"
 )
 
 type Annex struct {

@@ -1,4 +1,4 @@
-package libltc 
+package libchr 
 
 // endpoints are the "endpoints" of links. Each main object should include it
 // with an appropriate field name.

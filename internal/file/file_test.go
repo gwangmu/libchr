@@ -5,14 +5,14 @@ import (
 	"slices"
 	"strconv"
 	"testing"
-	"github.com/gwangmu/libltc/internal/test"
+	"github.com/gwangmu/libchr/internal/test"
 )
 
 func TestSingleEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
-	t.Log("Loading 'single_event.ltc'...")
-	file, warns, err := LoadFileFromURI(nil, "./single_event.ltc")
+	t.Log("Loading 'single_event.chr'...")
+	file, warns, err := LoadFileFromURI(nil, "./single_event.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -42,8 +42,8 @@ func TestSingleEvent_File(t *testing.T) {
 func TestSimpleEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
-	t.Log("Loading 'simple_embed_event.ltc'...")
-	file, warns, err := LoadFileFromURI(nil, "./simple_embed_event.ltc")
+	t.Log("Loading 'simple_embed_event.chr'...")
+	file, warns, err := LoadFileFromURI(nil, "./simple_embed_event.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -59,7 +59,7 @@ func TestSimpleEmbedEvent_File(t *testing.T) {
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(len(file.Event), 2)
 	test.AssertEQ(file.Event[1].ID, "e1")
-	test.AssertEQ(*file.Event[1].EmbedEvent, "./simple_embed_event.ltc?id=e0")
+	test.AssertEQ(*file.Event[1].EmbedEvent, "./simple_embed_event.chr?id=e0")
 
 	t.Log("Loading embedded event manually...")
 	cwd, errW := os.Getwd()
@@ -92,8 +92,8 @@ func TestSimpleEmbedEvent_File(t *testing.T) {
 func TestNestedEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
-	t.Log("Loading 'nested_embed_event.ltc'...")
-	file, warns, err := LoadFileFromURI(nil, "./nested_embed_event.ltc")
+	t.Log("Loading 'nested_embed_event.chr'...")
+	file, warns, err := LoadFileFromURI(nil, "./nested_embed_event.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -109,7 +109,7 @@ func TestNestedEmbedEvent_File(t *testing.T) {
 	t.Log("Investigating loaded file...")
 	test.AssertEQ(len(file.Event), 3)
 	test.AssertEQ(file.Event[2].ID, "e2")
-	test.AssertEQ(*file.Event[2].EmbedEvent, "./nested_embed_event.ltc?id=e1")
+	test.AssertEQ(*file.Event[2].EmbedEvent, "./nested_embed_event.chr?id=e1")
 
 	t.Log("Loading embedded event manually...")
 	cwd, errW := os.Getwd()
@@ -142,8 +142,8 @@ func TestNestedEmbedEvent_File(t *testing.T) {
 func TestNonexistentEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
-	t.Log("Loading 'nonexistent_embed_event.ltc'...")
-	file, warns, err := LoadFileFromURI(nil, "./nonexistent_embed_event.ltc")
+	t.Log("Loading 'nonexistent_embed_event.chr'...")
+	file, warns, err := LoadFileFromURI(nil, "./nonexistent_embed_event.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -161,7 +161,7 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 	test.AssertEQ(file.Event[1].ID, "e1")
 	test.AssertEQ(*file.Event[1].EmbedEvent, "nonexistent")
 	test.AssertEQ(file.Event[2].ID, "e2")
-	test.AssertEQ(*file.Event[2].EmbedEvent, "./nonexistent_embed_event.ltc?id=e999")
+	test.AssertEQ(*file.Event[2].EmbedEvent, "./nonexistent_embed_event.chr?id=e999")
 
 	t.Log("Loading embedded event manually...")
 	cwd, errW := os.Getwd()
@@ -192,8 +192,8 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 func TestQualIDEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
-	t.Log("Loading 'qualid_embed_event_2.ltc'...")
-	file, warns, err := LoadFileFromURI(nil, "./qualid_embed_event_2.ltc")
+	t.Log("Loading 'qualid_embed_event_2.chr'...")
+	file, warns, err := LoadFileFromURI(nil, "./qualid_embed_event_2.chr")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -261,77 +261,77 @@ func TestSave_File(t *testing.T) {
 
 	// TODO: automate this test.
 	{
-		t.Logf("Loading 'single_event.ltc'...")
-		fse, _, _ := LoadFileFromURI(nil, "./single_event.ltc")
+		t.Logf("Loading 'single_event.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./single_event.chr")
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/single_event.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/single_event.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	{
-		t.Logf("Loading 'single_annex.ltc'...")
-		fse, _, _ := LoadFileFromURI(nil, "./single_annex.ltc")
+		t.Logf("Loading 'single_annex.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./single_annex.chr")
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/single_annex.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/single_annex.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	{
-		t.Logf("Loading 'single_import.ltc'...")
-		fse, _, _ := LoadFileFromURI(nil, "./single_import.ltc")
+		t.Logf("Loading 'single_import.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./single_import.chr")
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/single_import.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/single_import.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	{
-		t.Logf("Loading 'linked_objs_2.ltc'...")
-		fse, _, _ := LoadFileFromURI(nil, "./linked_objs_2.ltc")
+		t.Logf("Loading 'linked_objs_2.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./linked_objs_2.chr")
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/linked_objs_2.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/linked_objs_2.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	{
-		t.Logf("Loading 'times.ltc'...")
-		fse, _, _ := LoadFileFromURI(nil, "./times.ltc")
+		t.Logf("Loading 'times.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./times.chr")
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/times.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/times.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	{
-		t.Logf("Loading 'notes.ltc'...")
-		fse, _, _ := LoadFileFromURI(nil, "./notes.ltc")
+		t.Logf("Loading 'notes.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./notes.chr")
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/notes.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/notes.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	{
-		t.Logf("Loading 'broken_event.ltc'...")
-		fse, _, _ := LoadFileFromURI(nil, "./broken_event.ltc")
+		t.Logf("Loading 'broken_event.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./broken_event.chr")
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/broken_event.ltc", fse)
+		ws, err := SaveFileToURI(nil, "./out/broken_event.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)

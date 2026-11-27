@@ -1,17 +1,17 @@
-package libltc_test
+package libchr_test
 
 import (
 	"testing"
 
-	. "github.com/gwangmu/libltc"
-	"github.com/gwangmu/libltc/internal/test"
+	. "github.com/gwangmu/libchr"
+	"github.com/gwangmu/libchr/internal/test"
 )
 
 func TestCurriculum_Example(t *testing.T) {
 	test.Initialize(t, "assets")
 
-	t.Logf("Loading 'student.ltc'...")
-	chart, wc := CreateChart("student.ltc")
+	t.Logf("Loading 'student.chr'...")
+	chart, wc := CreateChart("student.chr")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")

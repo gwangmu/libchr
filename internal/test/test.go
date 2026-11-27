@@ -9,7 +9,7 @@ import (
 	"testing"
 	"path/filepath"
 	
-	"github.com/gwangmu/libltc/warning"
+	"github.com/gwangmu/libchr/warning"
 )
 
 var curT *testing.T

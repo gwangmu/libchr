@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/BurntSushi/toml"
-	"github.com/gwangmu/libltc/warning"
+	"github.com/gwangmu/libchr/warning"
 )
 
 // Here's an ultra-hokey strategy to partially make use of 'BurntSushi/toml'
