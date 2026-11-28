@@ -101,6 +101,7 @@ type Time struct {
 
 	// Having a non-UTC timezone will be considered the Gregorian calendar.
 	timezone *time.Location
+	deftz *time.Location	// Only valid at runtime when timezone==nil.
 
 	// Time usages are never considered in unknown-ness or ambiguity.
 	usage TimeUsageKind
@@ -144,6 +145,8 @@ func (this Time) StringWithTimezone() string {
 	ret := this.String()
 	if this.timezone != nil {
 		ret += " (" + this.timezone.String() + ")"
+	} else if this.deftz != nil {
+		ret += " (" + this.deftz.String() + ")"
 	}
 	return ret
 }
@@ -189,6 +192,8 @@ func (this Time) Summary() (ret string) {
 	sextra := []string{}
 	if this.timezone != nil {
 		sextra = append(sextra, this.timezone.String())
+	} else if this.deftz != nil {
+		sextra = append(sextra, this.deftz.String())
 	}
 	if len(this.Attrs) != 0 {
 		sextra = append(sextra, convAttrsChartToFile(this.Attrs)...)
@@ -644,15 +649,17 @@ func (this Time) GetSeconds() int {
 }
 
 func (this Time) GetTimezone() *time.Location {
-	if this.timezone == nil {
+	if this.timezone != nil {
+		return this.timezone
+	} else if this.deftz != nil {
+		return this.deftz
+	} else {
 		utcloc, err := time.LoadLocation("UTC")
 		if err == nil {
 			return utcloc
 		} else {
 			panic("UTC not loaded")
 		}
-	} else {
-		return this.timezone
 	}
 }
 
@@ -730,6 +737,10 @@ func (this *Time) UnsetSecond() {
 
 func (this *Time) SetTimezone(v *time.Location) {
 	this.timezone = v
+}
+
+func (this *Time) SetDefaultTimezone(v *time.Location) {
+	this.deftz = v
 }
 
 func (this *Time) SetUsage(v TimeUsageKind) {
