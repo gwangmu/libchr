@@ -1321,16 +1321,16 @@ func (this *Subject) GetParent() *Chart {
 
 func (this *Subject) GetStartDate() Time {
 	r := this.startDate.Clone()
-	if !r.HasTimezone() && this.chart != nil && this.chart.defaultTimezone != nil {
-		r.SetTimezone(this.chart.defaultTimezone)
+	if this.chart != nil && this.chart.defaultTimezone != nil {
+		r.SetDefaultTimezone(this.chart.defaultTimezone)
 	}
 	return r
 }
 
 func (this *Subject) GetEndDate() Time {
 	r := this.endDate.Clone()
-	if !r.HasTimezone() && this.chart != nil && this.chart.defaultTimezone != nil {
-		r.SetTimezone(this.chart.defaultTimezone)
+	if this.chart != nil && this.chart.defaultTimezone != nil {
+		r.SetDefaultTimezone(this.chart.defaultTimezone)
 	}
 	return r
 }

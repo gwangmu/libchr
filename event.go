@@ -314,9 +314,7 @@ func (this *Event) GetStartDate() (r Time) {
 		r = CreateEmptyTime(TUK_Start) 
 	}
 
-	if !r.HasTimezone() {
-		r.SetTimezone(this.GetDefaultTimezone())
-	}
+	r.SetDefaultTimezone(this.GetDefaultTimezone())
 	
 	return
 }
@@ -331,9 +329,7 @@ func (this *Event) GetEndDate() (r Time) {
 		r = CreateEmptyTime(TUK_End) 
 	}
 
-	if !r.HasTimezone() {
-		r.SetTimezone(this.GetDefaultTimezone())
-	}
+	r.SetDefaultTimezone(this.GetDefaultTimezone())
 	
 	return
 }

@@ -221,9 +221,7 @@ func (this *Import) GetMaskStartDate() (r Time) {
 		r = CreateEmptyTime(TUK_Start) 
 	}
 
-	if !r.HasTimezone() {
-		r.SetTimezone(this.GetDefaultTimezone())
-	}
+	r.SetDefaultTimezone(this.GetDefaultTimezone())
 	
 	return
 }
@@ -235,9 +233,7 @@ func (this *Import) GetMaskEndDate() (r Time) {
 		r = CreateEmptyTime(TUK_End) 
 	}
 
-	if !r.HasTimezone() {
-		r.SetTimezone(this.GetDefaultTimezone())
-	}
+	r.SetDefaultTimezone(this.GetDefaultTimezone())
 	
 	return
 }
@@ -248,9 +244,7 @@ func (this *Import) GetOffsetDate() (r Time) {
 		r = CreateEmptyTime(TUK_General) 
 	}
 
-	if !r.HasTimezone() {
-		r.SetTimezone(this.GetDefaultTimezone())
-	}
+	r.SetDefaultTimezone(this.GetDefaultTimezone())
 	
 	return
 }

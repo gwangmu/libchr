@@ -229,9 +229,7 @@ func (this *Annex) GetTitle() string {
 
 func (this *Annex) GetCreateDate() Time {
 	r := this.createDate.Clone()
-	if !r.HasTimezone() {
-		r.SetTimezone(this.GetDefaultTimezone())
-	}
+	r.SetDefaultTimezone(this.GetDefaultTimezone())
 	return r
 }
 
