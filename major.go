@@ -248,8 +248,8 @@ func (this *MajorCommon) setParent(p IMajor) {
 }
 
 func (this *MajorCommon) GetDefaultTimezone() *time.Location {
-	if this.chart != nil && this.chart.DefaultTimezone != nil {
-		return this.chart.DefaultTimezone
+	if this.chart != nil && this.chart.GetDefaultTimezone() != nil {
+		return this.chart.GetDefaultTimezone()
 	} else if utctz, err := time.LoadLocation("UTC"); err == nil {
 		return utctz
 	} else {

@@ -20,7 +20,6 @@ type Chart struct {
 	Version Version
 	CalendarSystem string
 	NoteFormat string
-	DefaultTimezone *time.Location
 
 	Subject Subject
 
@@ -36,6 +35,7 @@ type Chart struct {
 
 	filepath string			// Backing LTC archive. This may be empty.
 	cache file.Cache 		// This exists on demand.
+	defaultTimezone *time.Location
 }
 
 //-- interface IChart (package internal)
@@ -142,11 +142,6 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	ret.Header.Attrs = convAttrsChartToFile(this.attrs)
 	ret.Cache = this.cache
 
-	if this.DefaultTimezone != nil {
-		tzname := this.DefaultTimezone.String()
-		ret.Header.DefaultTimezone = &tzname
-	}
-
 	ret.Subject, moreWarns = this.Subject.export()
 	warns.Concat(moreWarns)
 
@@ -236,6 +231,10 @@ func (this *Chart) getNextNumberID(kind MajorKind) mNumberID {
 }
 
 //-- method (getters)
+
+func (this *Chart) GetDefaultTimezone() *time.Location {
+	return this.defaultTimezone
+}
 
 func (this *Chart) GetFilepath() string {
 	return this.filepath
@@ -386,6 +385,10 @@ func (this *Chart) HasAttrKey(key string) bool {
 }
 
 //-- method (setters)
+
+func (this *Chart) SetDefaultTimezone(tz *time.Location) {
+	this.defaultTimezone = tz
+}
 
 func (this *Chart) SetSubject(subject Subject) {
 	this.Subject.setParent(nil)
@@ -922,14 +925,6 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	chart.NoteFormat = o.Header.NoteFormat
 	chart.attrs = convAttrsFileToChart(o.Header.Attrs)
 
-	if o.Header.DefaultTimezone != nil {
-		if deftz, err := time.LoadLocation(*o.Header.DefaultTimezone); err == nil {
-			chart.DefaultTimezone = deftz
-		} else {
-			chart.DefaultTimezone = nil 
-		}
-	}
-
 	// Load subject object.
 	subject, moreWarns := createSubjectFromParsed(o.Subject)
 	warns.Concat(moreWarns)
@@ -1326,16 +1321,16 @@ func (this *Subject) GetParent() *Chart {
 
 func (this *Subject) GetStartDate() Time {
 	r := this.startDate.Clone()
-	if !r.HasTimezone() && this.chart != nil {
-		r.SetTimezone(this.chart.DefaultTimezone)
+	if !r.HasTimezone() && this.chart.defaultTimezone != nil && this.chart != nil {
+		r.SetTimezone(this.chart.defaultTimezone)
 	}
 	return r
 }
 
 func (this *Subject) GetEndDate() Time {
 	r := this.endDate.Clone()
-	if !r.HasTimezone() && this.chart != nil {
-		r.SetTimezone(this.chart.DefaultTimezone)
+	if !r.HasTimezone() && this.chart.defaultTimezone != nil && this.chart != nil {
+		r.SetTimezone(this.chart.defaultTimezone)
 	}
 	return r
 }

@@ -185,7 +185,6 @@ type Header struct {
 	Version string			`toml:"FormatVersion"`
 	CalendarSystem string	`toml:"CalendarSystem,omitempty"`
 	NoteFormat string		`toml:"NoteFormat,omitempty"`
-	DefaultTimezone *string	`toml:"DefaultTimezone,omitempty"`
 	Attrs AttrList 			`toml:"Attrs,omitempty"`
 }
 
@@ -217,7 +216,6 @@ func (this Header) getTOMLString() string {
 	addTOMLLine(&r, "FormatVersion", this.Version, false)
 	addTOMLLine(&r, "CalendarSystem", this.CalendarSystem, true)
 	addTOMLLine(&r, "NoteFormat", this.NoteFormat, true)
-	addTOMLLine(&r, "DefaultTimezone", this.NoteFormat, true)
 	addTOMLLine(&r, "Attrs", this.Attrs, true)
 
 	return strings.Join(r, "\n")
