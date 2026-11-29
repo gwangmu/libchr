@@ -1,7 +1,6 @@
 package libchr
 
 import (
-	"log"
 	"fmt"
 	"maps"
 	"math"
@@ -307,7 +306,7 @@ func (this Time) GetGOTime() time.Time {
 	switch dc {
 	case TKValue_Max:
 		// FIXME: currently using the Gragorian calendar max.
-		dc = time.Date(0, time.Month(mc+1), 0, 0, 0, 0, 0, this.GetTimezone()).Day()
+		dc = time.Date(yc, time.Month(mc+1), 0, 0, 0, 0, 0, this.GetTimezone()).Day()
 	case TKValue_Unknown:
 		fallthrough
 	case TKValue_Min:
@@ -348,11 +347,10 @@ func (this Time) GetGOTime() time.Time {
 	switch this.usage {
 	case TUK_End: 
 		nc = 1
-	//case TUK_Start:
-	//	nc = -1
+	case TUK_Start:
+		nc = -1
 	}
 
-	log.Print(yc, mc, dc, hc, mmc, sc, nc)
 	return time.Date(yc, time.Month(mc), dc, hc, mmc, sc, nc, this.GetTimezone())
 }
 
