@@ -407,7 +407,7 @@ func (this *Chart) AddAttr(key string, value string) {
 	this.attrs[key] = append(this.attrs[key], value)
 }
 
-func (this *Chart) RemoveAttrs(key string) {
+func (this *Chart) RemoveAttrKey(key string) {
 	if _, ok := this.attrs[key]; ok {
 		delete(this.attrs, key)
 	}
