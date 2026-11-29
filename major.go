@@ -51,7 +51,7 @@ type IMajor interface {
 	GetAttrs(key string) []string
 	HasAttrKey(key string) bool
 	AddAttr(key string, value string)
-	RemoveAttrs(key string)
+	RemoveAttrKey(key string)
 	RemoveAttr(key string, value string)
 	ClearAttrs()
 
@@ -317,7 +317,7 @@ func (this *MajorCommon) AddAttr(key string, value string) {
 	this.attrs[key] = append(this.attrs[key], value)
 }
 
-func (this *MajorCommon) RemoveAttrs(key string) {
+func (this *MajorCommon) RemoveAttrKey(key string) {
 	if _, ok := this.attrs[key]; ok {
 		delete(this.attrs, key)
 	}
