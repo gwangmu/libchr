@@ -347,8 +347,6 @@ func (this Time) GetGOTime() time.Time {
 	switch this.usage {
 	case TUK_End: 
 		nc = 1
-	case TUK_Start:
-		nc = -1
 	}
 
 	return time.Date(yc, time.Month(mc), dc, hc, mmc, sc, nc, this.GetTimezone())
