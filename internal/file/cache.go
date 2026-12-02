@@ -37,7 +37,14 @@ func (this Cache) CreateWhiteout(apath string) error {
 	lpath := this.ConvPathAssetToLocal(apath)
 	os.Remove(lpath)
 
-	return os.Symlink("LTC_WHITEOUT_FILE", lpath)
+	// If necessary, create underlying directories.
+	dirlpath := filepath.Dir(lpath)
+
+	if err := os.MkdirAll(dirlpath, os.ModePerm); err != nil {
+		return err
+	} else {
+		return os.Symlink("LTC_WHITEOUT_FILE", lpath)
+	}
 }
 
 func (this Cache) IsWhiteout(apath string) bool {

@@ -871,6 +871,11 @@ func (this *Chart) RemoveAsset(apath string) error {
 		return errors.New("No cachedir")
 	}
 
+	// Check an asset exists at 'apath'.
+	if f := this.GetAssetOSFile(apath); f == nil {
+		return errors.New("No asset")
+	}
+
 	return cache.CreateWhiteout(apath)
 }
 
