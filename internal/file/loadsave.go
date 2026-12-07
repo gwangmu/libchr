@@ -7,13 +7,14 @@ import (
 	"os"
 	"regexp"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
-	"archive/zip"
 	"io/fs"
 	"net/http"
 	"path/filepath"
 
+	"github.com/alexmullins/zip"
 	"github.com/BurntSushi/toml"
 	"github.com/gwangmu/libchr/warning"
 )
@@ -45,7 +46,7 @@ func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.
 	}
 
 	// Read LTC objects.
-	if ltch, err := ltca.Open(".chart/header"); err == nil {
+	if ltch, err := openFileFromZipByName(ltca, ".chart/header"); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Header); err != nil {
 			warns.Add("cannot read LTC header.")
 		} else {
@@ -57,7 +58,7 @@ func LoadFileFromURI(assget AssetGetter, uri string) (fobj *File, warns warning.
 		warns.Add("cannot find LTC header.")
 	}
 
-	if ltch, err := ltca.Open(".chart/subject"); err == nil {
+	if ltch, err := openFileFromZipByName(ltca, ".chart/subject"); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Subject); err != nil {
 			warns.Add("cannot read LTC subject.")
 		} else {
@@ -146,7 +147,7 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 					continue
 				} else if fobj.Cache.IsValid() && fobj.Cache.IsCached(f.Name) {
 					continue
-				} else if err := writer.Copy(f); err != nil {
+				} else if err := copyZipFileToZipWriter(writer, f); err != nil {
 					warns.Add("cannot write asset '%s'.", f.Name)
 				}
 			}
@@ -305,7 +306,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 		}
 		return uri, nil
 	case PK_Asset:
-		var ltcfe fs.File
+		var ltcfe io.ReadCloser 
 		if assget == nil {
 			reader, err := zip.OpenReader(base)
 			if err != nil {
@@ -313,7 +314,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 			} 
 			defer reader.Close()
 
-			if _ltcfe, err := reader.Open(path); err != nil {
+			if _ltcfe, err := openFileFromZipByName(reader, path); err != nil {
 				return "", err
 			} else {
 				ltcfe = _ltcfe
@@ -373,7 +374,7 @@ func applyCacheToLTCWriter(cache Cache, oltcpath string, writer *zip.Writer) (wa
 		// Add cached assets.
 		if fs := os.DirFS(cache.GetBackingDirPath()); fs == nil {
 			warns.Add("cannot add cached assets.")
-		} else if err := writer.AddFS(fs); err != nil {
+		} else if err := addFSToZipWriter(writer, fs); err != nil {
 			warns.Add("cannot write cached assets.")
 		}
 	}
@@ -504,7 +505,7 @@ func loadChartLocalObject(assget AssetGetter, base string, cpath string, id stri
 		return nil
 	}
 
-	if f, err := reader.Open(inpath); err == nil {
+	if f, err := openFileFromZipByName(reader, inpath); err == nil {
 		if _, err := toml.NewDecoder(f).Decode(buf); err == nil {
 			if eobj, ok := buf.(*Event); ok && eobj.EmbedEvent != nil {
 				if retobj, _, err := loadEventFromURIImpl(assget, base, *eobj.EmbedEvent); err == nil {
@@ -517,4 +518,128 @@ func loadChartLocalObject(assget AssetGetter, base string, cpath string, id stri
 	}
 
 	return nil
+}
+
+//-- Go standard zip (archive/zip, 1.26) to Encrypted zip (alexmullins/zip).
+// Because "alexmullins/zip" is based on "archive/zip" in 2015, some convenience
+// methods are missing; other than that, the library seems _almost_ interchangeable
+// to the current "archive/zip". Below are the functions that fill the gap caused
+// by these missing methods. When possible, they were based on the current 
+// implementation in "archive/zip" (e.g., https://cs.opensource.google/go/go/+/refs/tags/go1.27.4:src/archive/zip/writer.go;l=563)
+
+var sortedZipFileCache map[*zip.ReadCloser][]*zip.File = map[*zip.ReadCloser][]*zip.File{}
+func openFileFromZipByName(r *zip.ReadCloser, name string) (io.ReadCloser, error) {
+	// I think the current "archive/zip" somehow supports directory reading
+	// (when afaik there is no concept of directory in ZIP), the implementation
+	// is a little over-complex than what we need here. Just skip it.
+
+	if _, ok := sortedZipFileCache[r]; !ok {
+		files := slices.Clone(r.File)
+		slices.SortFunc(files, func (a *zip.File, b *zip.File) int {
+			return strings.Compare(a.Name, b.Name)
+		})
+		sortedZipFileCache[r] = files
+	}
+	
+	files := sortedZipFileCache[r]
+
+	if !fs.ValidPath(name) {
+		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrInvalid}
+	}
+	f := go127OpenLookupImpl(name, files)
+	if f == nil {
+		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
+	}
+	rc, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
+	return rc, nil
+}
+
+func go127OpenLookupImpl(name string, files []*zip.File) *zip.File {
+	i, _ := slices.BinarySearchFunc(files, name, func(a *zip.File, name string) (ret int) {
+		return strings.Compare(a.Name, name)
+	})
+	if i < len(files) {
+		fname := files[i].Name
+		if fname == name || len(fname) == len(name)+1 && fname[len(name)] == '/' && fname[:len(name)] == name {
+			return files[i]
+		}
+	}
+	return nil
+}
+
+func copyZipFileToZipWriter(w *zip.Writer, f *zip.File) error {
+	// The forked version of "archive/zip" doesn't offer "*Raw" methods
+	// and they use internal methods in the current implmentation. Just fake it
+	// with other methods.
+
+	r, err := f.Open()
+	if err != nil {
+		return err
+	}
+	fw, err := w.Create(f.Name)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(fw, r)
+	return err
+}
+
+func addFSToZipWriter(w *zip.Writer, fsys fs.FS) error {
+	return fs.WalkDir(fsys, ".", func(name string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if name == "." {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && !info.Mode().IsRegular() {
+			return errors.New("zip: cannot add non-regular file")
+		}
+		h, err := go127FileInfoHeaderImpl(info)
+		if err != nil {
+			return err
+		}
+		h.Name = name
+		if d.IsDir() {
+			h.Name += "/"
+		}
+		h.Method = zip.Deflate
+		fw, err := w.CreateHeader(h)
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		f, err := fsys.Open(name)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		_, err = io.Copy(fw, f)
+		return err
+	})
+}
+
+func go127FileInfoHeaderImpl(fi fs.FileInfo) (*zip.FileHeader, error) {
+	size := fi.Size()
+	fh := &zip.FileHeader{
+		Name:               fi.Name(),
+		UncompressedSize64: uint64(size),
+	}
+	fh.SetModTime(fi.ModTime())
+	fh.SetMode(fi.Mode())
+	if fh.UncompressedSize64 > math.MaxUint32 {
+		fh.UncompressedSize = math.MaxUint32 
+	} else {
+		fh.UncompressedSize = uint32(fh.UncompressedSize64)
+	}
+	return fh, nil
 }
