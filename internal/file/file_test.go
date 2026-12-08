@@ -357,6 +357,19 @@ func TestEncrypt_File(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	{
+		t.Logf("Loading 'out/single_event.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./single_event.chr", "passwd1234")
+
+		fse.NewPasswd = "hackyhacker"
+
+		t.Logf("Saving...")
+		ws, err := SaveFileToURI(nil, "./out/single_event_p2.chr", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	t.Log("End test.")
 }
