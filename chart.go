@@ -306,7 +306,7 @@ func (this *Chart) GetAssetPaths() []string {
 	if this.filepath != "" {
 		if reader, _, err := file.OpenLTCReader(nil, "", this.filepath); err == nil {
 			for _, f := range reader.File {
-				if strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
+				if strings.HasPrefix(f.Name, ".chart") || f.Name == ".meta" || f.FileInfo().IsDir() {
 					continue
 				}
 				if !slices.Contains(asspaths, f.Name) {

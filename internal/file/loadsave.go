@@ -57,18 +57,13 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 
 	// Read unencrypted metadata.
 	if ltcm, err := openFileFromZipByName(ltca, ".meta", ""); err == nil {
-		if _, err := toml.NewDecoder(ltcm).Decode(&fobj.Metadata); err == nil {
+		if _, err := toml.NewDecoder(ltcm).Decode(&fobj.Metadata); err != nil {
 			warns.Add("cannot read LTC metadata.")
-		}
-
-		if shhp, ok := fobj.Metadata["Password"]; !ok {
+		} else if shhp, ok := fobj.Metadata["Password"]; !ok {
 			warns.Add("no password information in metadata")
 		} else if hhp, err := base64.StdEncoding.DecodeString(shhp); err != nil {
 			warns.Add("corrupted password information in metadata")
-		} else if hrp, err := bcrypt.GenerateFromPassword(regularizePassword(passwd), bcrypt.DefaultCost); err != nil {
-			warns.Add("invalid requested password")
-			return fobj, warns, ErrPassword
-		} else if err = bcrypt.CompareHashAndPassword(hhp, hrp); err != nil {
+		} else if err = bcrypt.CompareHashAndPassword(hhp, regularizePassword(passwd)); err != nil {
 			warns.Add("password mismatch")
 			return fobj, warns, ErrPassword
 		}
@@ -187,7 +182,7 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 			warns.Add("cannot open existing LTC: %s", err.Error())
 		} else {
 			for _, f := range reader.File {
-				if strings.HasPrefix(f.Name, ".chart") || f.FileInfo().IsDir() {
+				if strings.HasPrefix(f.Name, ".chart") || f.Name == ".meta" || f.FileInfo().IsDir() {
 					continue
 				} else if fobj.Cache.IsValid() && fobj.Cache.IsCached(f.Name) {
 					continue
@@ -475,11 +470,9 @@ func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, p
 
 	if hp, err := bcrypt.GenerateFromPassword(bp, bcrypt.DefaultCost); err != nil {
 		warns.Add("Cannot hash the password.")
-	} else if hhp, err := bcrypt.GenerateFromPassword(hp, bcrypt.DefaultCost); err != nil {
-		warns.Add("Cannot hash the password.")
 	} else {
-		shhp := base64.StdEncoding.EncodeToString(hhp)
-		fobj["Password"] = shhp
+		shp := base64.StdEncoding.EncodeToString(hp)
+		fobj["Password"] = shp
 	}
 
 	moreWarns := writeToLTCWriter(writer, apath, fobj, "")

@@ -344,6 +344,7 @@ func TestSave_File(t *testing.T) {
 func TestEncrypt_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
+	// TODO: automate this test.
 	{
 		t.Logf("Loading 'single_event.chr'...")
 		fse, _, _ := LoadFileFromURI(nil, "./single_event.chr", "")
@@ -359,16 +360,23 @@ func TestEncrypt_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'out/single_event.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./single_event.chr", "passwd1234")
+		fse, ws, err := LoadFileFromURI(nil, "./out/single_event.chr", "passwd1234")
+		test.PrintAllWarnings(ws)
 
 		fse.NewPasswd = "hackyhacker"
 
 		t.Logf("Saving...")
-		ws, err := SaveFileToURI(nil, "./out/single_event_p2.chr", fse)
+		ws, err = SaveFileToURI(nil, "./out/single_event_p2.chr", fse)
 		test.PrintAllWarnings(ws)
 		if err != nil {
 			t.Fatal(err)
 		}
+	}
+	{
+		t.Logf("Loading 'out/single_event_p2.chr' with a wrong password...")
+		_, ws, err := LoadFileFromURI(nil, "./out/single_event_p2.chr", "wrong")
+		test.PrintAllWarnings(ws)
+		test.AssertEQ(err, ErrPassword)
 	}
 
 	t.Log("End test.")

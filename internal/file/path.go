@@ -30,7 +30,7 @@ func CheckAssetPathSanity(apath string, blocklist []string) error {
 		return errors.New("Not an asset path") 
 	}
 
-	if strings.HasPrefix(apath, ".chart") {
+	if strings.HasPrefix(apath, ".chart") || apath == ".meta" {
 		return errors.New("Invalid asset name")
 	}
 
