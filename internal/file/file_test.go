@@ -340,3 +340,23 @@ func TestSave_File(t *testing.T) {
 
 	t.Log("End test.")
 }
+
+func TestEncrypt_File(t *testing.T) {
+	test.Initialize(t, "../../assets")
+
+	{
+		t.Logf("Loading 'single_event.chr'...")
+		fse, _, _ := LoadFileFromURI(nil, "./single_event.chr", "")
+
+		fse.NewPasswd = "passwd1234"
+
+		t.Logf("Saving...")
+		ws, err := SaveFileToURI(nil, "./out/single_event.chr", fse)
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Log("End test.")
+}

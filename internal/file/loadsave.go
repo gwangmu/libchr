@@ -429,10 +429,20 @@ func applyCacheToLTCWriter(cache Cache, oltcpath string, writer *zip.Writer, pas
 
 // "passwd": encryption password (for writer)
 func writeToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject, passwd string) (warns warning.Warnings) {
+	var wr io.Writer
+	var err error
+
 	data := fobj.getTOMLString()
-	if wr, err := writer.Encrypt(apath, passwd); err != nil {
+
+	if passwd != "" {
+		wr, err = writer.Encrypt(apath, passwd)
+	} else {
+		wr, err = writer.Create(apath)
+	}
+
+	if err != nil {
 		warns.Add("cannot add @0@ to LTC.", fobj)
-	} else if _, err := wr.Write([]byte(data)); err != nil {
+	} else if _, err = wr.Write([]byte(data)); err != nil {
 		warns.Add("cannot write @0@ to LTC.", fobj)
 	}
 	return
