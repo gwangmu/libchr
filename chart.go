@@ -16,6 +16,10 @@ import (
 	"github.com/gwangmu/libchr/internal/file"
 )
 
+var (
+	ErrPassword = file.ErrPassword
+)
+
 type Chart struct {
 	Version Version
 	CalendarSystem string
@@ -36,6 +40,10 @@ type Chart struct {
 	filepath string			// Backing LTC archive. This may be empty.
 	cache file.Cache 		// This exists on demand.
 	defaultTimezone *time.Location
+
+	meta map[string]string 	// Metadata map
+	oldPasswd string 		// TODO: in-memory protection
+	newPasswd string 		// TODO: in-memory protection
 }
 
 //-- interface IChart (package internal)
@@ -142,6 +150,10 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	ret.Header.Attrs = convAttrsChartToFile(this.attrs)
 	ret.Cache = this.cache
 
+	ret.Metadata = this.meta
+	ret.OldPasswd = this.oldPasswd
+	ret.NewPasswd = this.newPasswd
+
 	ret.Subject, moreWarns = this.Subject.export()
 	warns.Concat(moreWarns)
 
@@ -231,6 +243,14 @@ func (this *Chart) getNextNumberID(kind MajorKind) mNumberID {
 }
 
 //-- method (getters)
+
+func (this *Chart) GetMetadata(k string) (string, error) {
+	if v, ok := this.meta[k]; !ok {
+		return "", errors.New("No metadata for the requested key")
+	} else {
+		return v, nil
+	}
+}
 
 func (this *Chart) GetDefaultTimezone() *time.Location {
 	return this.defaultTimezone
@@ -385,6 +405,10 @@ func (this *Chart) HasAttrKey(key string) bool {
 }
 
 //-- method (setters)
+
+func (this *Chart) SetMetadata(k string, v string) {
+	this.meta[k] = v
+}
 
 func (this *Chart) SetDefaultTimezone(tz *time.Location) {
 	this.defaultTimezone = tz
@@ -923,6 +947,11 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	chart := CreateEmptyChart()
 	warns := warning.Warnings{}
 
+	// Load metadata-ish fragments.
+	chart.meta = o.Metadata
+	chart.oldPasswd = o.OldPasswd
+	chart.newPasswd = o.NewPasswd
+
 	// Load small preamble objects.
 	chart.filepath = filepath.FromSlash(o.Filepath)
 	chart.Version = GetVersion(o.Header.Version)
@@ -979,15 +1008,18 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	return chart, warns
 }
 
-func CreateChart(uri string) (*Chart, warning.Warnings) {
+func CreateChart(uri string, passwd string) (*Chart, warning.Warnings, error) {
+	// As a small service, put a relative path "./" in front.
+	// Without this, the components down the road will try to load the chart
+	// from the asset pool (which we don't have at this point).
 	if file.GetPathKind(uri) == file.PK_Asset {
 		uri = "." + string(os.PathSeparator) + uri
 	}
 
 	// Parse LTC file in TOML format.
-	ltcf, warns, err := file.LoadFileFromURI(nil, uri)
+	ltcf, warns, err := file.LoadFileFromURI(nil, uri, passwd)
 	if err != nil {
-		return CreateEmptyChart(), warns
+		return CreateEmptyChart(), warns, err
 	}
 
 	// Recursively convert (TOML-format) file to (in-memory) chart.
@@ -1015,6 +1047,8 @@ func CreateEmptyChart() *Chart {
 
 		filepath: "",
 		cache: file.Cache{}, 
+
+		meta: map[string]string{},
 	}
 }
 

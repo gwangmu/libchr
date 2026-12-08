@@ -39,7 +39,7 @@ import (
 type wse = warning.SummaryElement
 
 type IFileObjectTypes interface {
-	File | Subject | Event | Annex | Import | Name | Time
+	File | Subject | Event | Annex | Import | Name | Time | Metadata
 }
 
 type IFileObject interface {
@@ -65,6 +65,10 @@ type IExportable[T IFileObjectTypes] interface {
 
 type File struct {
 	Filepath string		// LTC archive (zip)
+	OldPasswd string	// Old LTC password TODO: in-memory protection
+	NewPasswd string	// New LTC password TODO: in-memory protection
+	Metadata Metadata
+
 	Cache Cache 		// Cache directory (pre-archiving)
 	Header Header
 	Subject Subject
@@ -949,4 +953,22 @@ func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
 		*r = append(*r, fmt.Sprintf("%s = %s", k, sv))
 	}
 	return
+}
+
+//-- struct Metadata
+
+type Metadata = map[string]string
+
+func (this Metadata) Diagnose() warning.Warnings {
+	return warning.Warnings{}
+}
+
+func (this Metadata) getTOMLString() string {
+	out := new(bytes.Buffer)
+	enc := toml.NewEncoder(out)
+	if err := enc.Encode(this); err == nil {
+		return out.String()
+	} else {
+		return ""
+	}
 }
