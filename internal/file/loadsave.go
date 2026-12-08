@@ -106,7 +106,9 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 			continue
 		} else if strings.HasPrefix(f.Name, ".chart/events/") {
 			fmobj := Event{}
-			f.SetPassword(passwd)
+			if passwd != "" {
+				f.SetPassword(passwd)
+			}
 			if ff, err := f.Open(); err != nil {
 				warns.Add("cannot open LTC event.")
 			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
@@ -119,7 +121,9 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 			}
 		} else if strings.HasPrefix(f.Name, ".chart/annexs/") {
 			fmobj := Annex{}
-			f.SetPassword(passwd)
+			if passwd != "" {
+				f.SetPassword(passwd)
+			}
 			if ff, err := f.Open(); err != nil {
 				warns.Add("cannot open LTC annex.")
 			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
@@ -132,7 +136,9 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 			}
 		} else if strings.HasPrefix(f.Name, ".chart/imports/") {
 			fmobj := Import{}
-			f.SetPassword(passwd)
+			if passwd != "" {
+				f.SetPassword(passwd)
+			}
 			if ff, err := f.Open(); err != nil {
 				warns.Add("cannot open LTC import.")
 			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
@@ -448,6 +454,10 @@ func regularizePassword(passwd string) []byte {
 
 // "passwd": encryption password (for ltc file)
 func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, passwd string) (warns warning.Warnings) {
+	if fobj == nil {
+		fobj = Metadata{}
+	}
+
 	// Update "Password" to hash(hash(newpasswd)).
 	delete(fobj, "Password")
 
@@ -629,7 +639,9 @@ func openFileFromZipByName(r *zip.ReadCloser, name string, passwd string) (io.Re
 	if f == nil {
 		return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
 	}
-	f.SetPassword(passwd)
+	if passwd != "" {
+		f.SetPassword(passwd)
+	}
 	rc, err := f.Open()
 	if err != nil {
 		return nil, err
@@ -655,12 +667,19 @@ func copyZipFileToZipWriter(w *zip.Writer, f *zip.File, newpasswd string, oldpas
 	// and they use internal methods in the current implmentation. Just fake it
 	// with other methods.
 
-	f.SetPassword(oldpasswd)
+	if oldpasswd != "" {
+		f.SetPassword(oldpasswd)
+	}
 	r, err := f.Open()
 	if err != nil {
 		return err
 	}
-	fw, err := w.Encrypt(f.Name, newpasswd)
+	var fw io.Writer
+	if newpasswd != "" {
+		fw, err = w.Encrypt(f.Name, newpasswd)
+	} else {
+		fw, err = w.Create(f.Name)
+	}
 	if err != nil {
 		return err
 	}
@@ -693,7 +712,9 @@ func addFSToZipWriter(w *zip.Writer, fsys fs.FS, passwd string) error {
 			h.Name += "/"
 		}
 		h.Method = zip.Deflate
-		h.SetPassword(passwd)
+		if passwd != "" {
+			h.SetPassword(passwd)
+		}
 		fw, err := w.CreateHeader(h)
 		if err != nil {
 			return err

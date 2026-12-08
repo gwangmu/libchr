@@ -12,7 +12,7 @@ func TestSingleEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'single_event.chr'...")
-	file, warns, err := LoadFileFromURI(nil, "./single_event.chr")
+	file, warns, err := LoadFileFromURI(nil, "./single_event.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -43,7 +43,7 @@ func TestSimpleEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'simple_embed_event.chr'...")
-	file, warns, err := LoadFileFromURI(nil, "./simple_embed_event.chr")
+	file, warns, err := LoadFileFromURI(nil, "./simple_embed_event.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -93,7 +93,7 @@ func TestNestedEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'nested_embed_event.chr'...")
-	file, warns, err := LoadFileFromURI(nil, "./nested_embed_event.chr")
+	file, warns, err := LoadFileFromURI(nil, "./nested_embed_event.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -143,7 +143,7 @@ func TestNonexistentEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'nonexistent_embed_event.chr'...")
-	file, warns, err := LoadFileFromURI(nil, "./nonexistent_embed_event.chr")
+	file, warns, err := LoadFileFromURI(nil, "./nonexistent_embed_event.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -193,7 +193,7 @@ func TestQualIDEmbedEvent_File(t *testing.T) {
 	test.Initialize(t, "../../assets")
 
 	t.Log("Loading 'qualid_embed_event_2.chr'...")
-	file, warns, err := LoadFileFromURI(nil, "./qualid_embed_event_2.chr")
+	file, warns, err := LoadFileFromURI(nil, "./qualid_embed_event_2.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -262,7 +262,7 @@ func TestSave_File(t *testing.T) {
 	// TODO: automate this test.
 	{
 		t.Logf("Loading 'single_event.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./single_event.chr")
+		fse, _, _ := LoadFileFromURI(nil, "./single_event.chr", "")
 
 		t.Logf("Saving...")
 		ws, err := SaveFileToURI(nil, "./out/single_event.chr", fse)
@@ -273,7 +273,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'single_annex.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./single_annex.chr")
+		fse, _, _ := LoadFileFromURI(nil, "./single_annex.chr", "")
 
 		t.Logf("Saving...")
 		ws, err := SaveFileToURI(nil, "./out/single_annex.chr", fse)
@@ -284,7 +284,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'single_import.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./single_import.chr")
+		fse, _, _ := LoadFileFromURI(nil, "./single_import.chr", "")
 
 		t.Logf("Saving...")
 		ws, err := SaveFileToURI(nil, "./out/single_import.chr", fse)
@@ -295,7 +295,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'linked_objs_2.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./linked_objs_2.chr")
+		fse, _, _ := LoadFileFromURI(nil, "./linked_objs_2.chr", "")
 
 		t.Logf("Saving...")
 		ws, err := SaveFileToURI(nil, "./out/linked_objs_2.chr", fse)
@@ -306,7 +306,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'times.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./times.chr")
+		fse, _, _ := LoadFileFromURI(nil, "./times.chr", "")
 
 		t.Logf("Saving...")
 		ws, err := SaveFileToURI(nil, "./out/times.chr", fse)
@@ -317,7 +317,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'notes.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./notes.chr")
+		fse, _, _ := LoadFileFromURI(nil, "./notes.chr", "")
 
 		t.Logf("Saving...")
 		ws, err := SaveFileToURI(nil, "./out/notes.chr", fse)
@@ -328,7 +328,7 @@ func TestSave_File(t *testing.T) {
 	}
 	{
 		t.Logf("Loading 'broken_event.chr'...")
-		fse, _, _ := LoadFileFromURI(nil, "./broken_event.chr")
+		fse, _, _ := LoadFileFromURI(nil, "./broken_event.chr", "")
 
 		t.Logf("Saving...")
 		ws, err := SaveFileToURI(nil, "./out/broken_event.chr", fse)
