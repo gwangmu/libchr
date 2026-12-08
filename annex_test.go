@@ -14,7 +14,7 @@ func TestSingleAnnex_Annex(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'single_annex.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./single_annex.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./single_annex.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -48,7 +48,7 @@ func TestIndirectAnnex_Annex(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'indirect_annex.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./indirect_annex.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./indirect_annex.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -110,7 +110,7 @@ func TestEncodedAnnex_Annex(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'encoded_annex.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./encoded_annex.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./encoded_annex.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -137,7 +137,7 @@ func TestAttachedAnnex_Annex(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'attached_annex.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./attached_annex.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./attached_annex.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -285,7 +285,7 @@ func TestExport_Annex(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading annexs from 'single_annex.chr'...")
-	fs, _, _ := file.LoadFileFromURI(nil, "./single_annex.chr")
+	fs, _, _ := file.LoadFileFromURI(nil, "./single_annex.chr", "")
 
 	fsa := fs.Annex[0]
 	csa, _ := createAnnexFromParsed(fsa)
@@ -295,7 +295,7 @@ func TestExport_Annex(t *testing.T) {
 	test.AssertEQ(fsa.Equal(esa), true)
 
 	t.Logf("Loading annexs from 'indirect_annex.chr'...")
-	fi, _, _ := file.LoadFileFromURI(nil, "./indirect_annex.chr")
+	fi, _, _ := file.LoadFileFromURI(nil, "./indirect_annex.chr", "")
 
 	fia0 := fi.Annex[0]
 	cia0, _ := createAnnexFromParsed(fia0)
@@ -305,7 +305,7 @@ func TestExport_Annex(t *testing.T) {
 	test.AssertEQ(fia0.Equal(eia0), true)
 
 	t.Logf("Loading annexs from 'encoded_annex.chr'...")
-	fe, _, _ := file.LoadFileFromURI(nil, "./encoded_annex.chr")
+	fe, _, _ := file.LoadFileFromURI(nil, "./encoded_annex.chr", "")
 
 	fea0 := fe.Annex[0]
 	cea0, _ := createAnnexFromParsed(fea0)
@@ -315,7 +315,7 @@ func TestExport_Annex(t *testing.T) {
 	test.AssertEQ(fea0.Equal(eea0), true)
 
 	t.Logf("Loading annexs from 'attached_annex.chr'...")
-	fa, _, _ := file.LoadFileFromURI(nil, "./attached_annex.chr")
+	fa, _, _ := file.LoadFileFromURI(nil, "./attached_annex.chr", "")
 
 	faa0 := fa.Annex[0]
 	caa0, _ := createAnnexFromParsed(faa0)

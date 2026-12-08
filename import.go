@@ -891,7 +891,7 @@ func (this *Import) unexportMaskedObjects() (warns warning.Warnings) {
 }
 
 func (this *Import) reloadLink() (warns warning.Warnings) {
-	chart, moreWarns := CreateChart(this.link)
+	chart, moreWarns, _ := CreateChart(this.link, "")
 	warns.Concat(moreWarns)
 
 	for _, mobj := range chart.GetAllMajors(false) {

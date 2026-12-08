@@ -11,7 +11,7 @@ func TestCurriculum_Example(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'student.chr'...")
-	chart, wc := CreateChart("student.chr")
+	chart, wc, _ := CreateChart("student.chr", "")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded event...")

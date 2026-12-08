@@ -12,7 +12,7 @@ func TestNotes_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'notes.chr'...")
-	file, _, err := file.LoadFileFromURI(nil, "./notes.chr")
+	file, _, err := file.LoadFileFromURI(nil, "./notes.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -116,7 +116,7 @@ func TestTimes_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'times.chr'...")
-	file, _, err := file.LoadFileFromURI(nil, "./times.chr")
+	file, _, err := file.LoadFileFromURI(nil, "./times.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -213,7 +213,7 @@ func TestTimeComparison_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'times.chr'...")
-	file, _, err := file.LoadFileFromURI(nil, "./times.chr")
+	file, _, err := file.LoadFileFromURI(nil, "./times.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -291,7 +291,7 @@ func TestExportNote_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'notes.chr'...")
-	file, _, err := file.LoadFileFromURI(nil, "./notes.chr")
+	file, _, err := file.LoadFileFromURI(nil, "./notes.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -339,7 +339,7 @@ func TestExportTime_Common(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'times.chr'...")
-	file, _, err := file.LoadFileFromURI(nil, "./times.chr")
+	file, _, err := file.LoadFileFromURI(nil, "./times.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return

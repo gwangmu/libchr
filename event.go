@@ -593,7 +593,7 @@ func (this *Event) loadEmbeddedChart() (warns warning.Warnings) {
 		if this.chart != nil {
 			assget = this.chart.GetAssetOSFile
 		}
-		efile, moreWarns, err := file.LoadFileFromURI(assget, *this.chartEmbedLink)
+		efile, moreWarns, err := file.LoadFileFromURI(assget, *this.chartEmbedLink, "")
 		warns.Concat(moreWarns)
 		if err != nil {
 			warns.Add("@0@ cannot load an embedded chart.", this)

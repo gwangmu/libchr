@@ -1026,7 +1026,7 @@ func CreateChart(uri string, passwd string) (*Chart, warning.Warnings, error) {
 	chart, warnsMore := createChartFromParsed(ltcf)
 	warns = append(warns, warnsMore...)
 
-	return chart, warns 
+	return chart, warns, nil
 }
 
 func CreateEmptyChart() *Chart {

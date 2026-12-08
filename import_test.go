@@ -12,7 +12,7 @@ func TestSingleImport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'single_import.chr'...")
-	chart, wc := CreateChart("single_import.chr")
+	chart, wc, _ := CreateChart("single_import.chr", "")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -107,7 +107,7 @@ func TestNestedImport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'nested_import.chr'...")
-	chart, wc := CreateChart("nested_import.chr")
+	chart, wc, _ := CreateChart("nested_import.chr", "")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -177,7 +177,7 @@ func TestLinkedObjectsAcrossImport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'linked_objs_2.chr'...")
-	chart, wc := CreateChart("linked_objs_2.chr")
+	chart, wc, _ := CreateChart("linked_objs_2.chr", "")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -223,7 +223,7 @@ func TestImportStartEndDates_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'start_end_import.chr'...")
-	chart, wc := CreateChart("start_end_import.chr")
+	chart, wc, _ := CreateChart("start_end_import.chr", "")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -287,7 +287,7 @@ func TestImportOffsetDate_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'offset_import.chr'...")
-	chart, wc := CreateChart("offset_import.chr")
+	chart, wc, _ := CreateChart("offset_import.chr", "")
 	test.PrintAllWarnings(wc)
 
 	t.Logf("Investigating loaded chart...")
@@ -381,7 +381,7 @@ func TestExport_Import(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading imports from 'single_import.chr'...")
-	fs, _, _ := file.LoadFileFromURI(nil, "./single_import.chr")
+	fs, _, _ := file.LoadFileFromURI(nil, "./single_import.chr", "")
 
 	fsa := fs.Import[0]
 	csa, _ := createImportFromParsed(fsa)
@@ -391,7 +391,7 @@ func TestExport_Import(t *testing.T) {
 	test.AssertEQ(fsa.Equal(esa), true)
 
 	t.Logf("Loading imports from 'offset_import.chr'...")
-	fi, _, _ := file.LoadFileFromURI(nil, "./offset_import.chr")
+	fi, _, _ := file.LoadFileFromURI(nil, "./offset_import.chr", "")
 	slices.SortFunc(fi.Import, func (ea, eb file.Import) int {
 		aid, _ := strconv.Atoi(ea.ID[1:])
 		bid, _ := strconv.Atoi(eb.ID[1:])
@@ -419,7 +419,7 @@ func TestExport_Import(t *testing.T) {
 	test.AssertEQ(eia8.Equal(eia6), true)
 
 	t.Logf("Loading imports from 'start_end_import.chr'...")
-	fe, _, _ := file.LoadFileFromURI(nil, "./start_end_import.chr")
+	fe, _, _ := file.LoadFileFromURI(nil, "./start_end_import.chr", "")
 
 	fea12 := fe.Import[12]
 	cea12, _ := createImportFromParsed(fea12)

@@ -15,7 +15,7 @@ func TestSingleEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'single_event.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./single_event.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./single_event.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -51,7 +51,7 @@ func TestContinuedEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'cont_events.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./cont_events.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./cont_events.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -134,7 +134,7 @@ func TestEventEmbeddingEvent_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading 'event_embedding_event.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./event_embedding_event.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./event_embedding_event.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -180,7 +180,7 @@ func TestBrokenEvent_Event(t *testing.T) {
 	var idx int
 
 	t.Logf("Loading 'broken_event.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./broken_event.chr")
+	file, wf, err := file.LoadFileFromURI(nil, "./broken_event.chr", "")
 	if err != nil {
 		t.Fatal(err)
 		return
@@ -361,7 +361,7 @@ func TestExport_Event(t *testing.T) {
 	test.Initialize(t, "assets")
 
 	t.Logf("Loading events from 'single_event.chr'...")
-	fs, _, _ := file.LoadFileFromURI(nil, "./single_event.chr")
+	fs, _, _ := file.LoadFileFromURI(nil, "./single_event.chr", "")
 
 	fse := fs.Event[0]
 	cse, _ := createEventFromParsed(fse)
@@ -371,7 +371,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(fse.Equal(ese), true)
 
 	t.Logf("Loading events from 'cont_events.chr'...")
-	fc, _, _ := file.LoadFileFromURI(nil, "./cont_events.chr")
+	fc, _, _ := file.LoadFileFromURI(nil, "./cont_events.chr", "")
 
 	fce0 := fc.Event[0]
 	cce0, _ := createEventFromParsed(fce0)
@@ -386,7 +386,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(fce1.Equal(ece1), true)
 
 	t.Logf("Loading events from 'linked_objs.chr'...")
-	fl, _, _ := file.LoadFileFromURI(nil, "./linked_objs.chr")
+	fl, _, _ := file.LoadFileFromURI(nil, "./linked_objs.chr", "")
 
 	fle0 := fl.Event[0]
 	cle0, _ := createEventFromParsed(fle0)
@@ -401,7 +401,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(fle1.Equal(ele1), true)
 
 	t.Logf("Loading events from 'event_embedding_event.chr'...")
-	fee, _, _:= file.LoadFileFromURI(nil, "./event_embedding_event.chr")
+	fee, _, _:= file.LoadFileFromURI(nil, "./event_embedding_event.chr", "")
 
 	feee3 := fee.Event[3]
 	ceee3, _ := createEventFromParsed(feee3)
@@ -421,7 +421,7 @@ func TestExport_Event(t *testing.T) {
 	test.AssertEQ(feee5.Equal(eeee5), true)
 
 	t.Logf("Loading events from 'subchart_embed_simple.chr'...")
-	fce, _, _:= file.LoadFileFromURI(nil, "./subchart_embed_simple.chr")
+	fce, _, _:= file.LoadFileFromURI(nil, "./subchart_embed_simple.chr", "")
 
 	fcee2 := fce.Event[2]
 	ccee2, _ := createEventFromParsed(fcee2)
