@@ -10,7 +10,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"crypto/bcrypt"
 	"encoding/base64"
 	"io/fs"
 	"net/http"
@@ -19,6 +18,7 @@ import (
 	"github.com/alexmullins/zip"
 	"github.com/BurntSushi/toml"
 	"github.com/gwangmu/libchr/warning"
+	"golang.org/x/crypto/bcrypt"
 )
 
 var (
@@ -56,13 +56,20 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 	}
 
 	// Read unencrypted metadata.
-	if ltcm, err := openFilefromZipByName(ltca, ".meta", ""); err == nil {
+	if ltcm, err := openFileFromZipByName(ltca, ".meta", ""); err == nil {
 		if _, err := toml.NewDecoder(ltcm).Decode(&fobj.Metadata); err == nil {
 			warns.Add("cannot read LTC metadata.")
 		}
 
-		if /* TODO: check "Password" matches the provided one. */ {
-		} else {
+		if shhp, ok := fobj.Metadata["Password"]; !ok {
+			warns.Add("no password information in metadata")
+		} else if hhp, err := base64.StdEncoding.DecodeString(shhp); err != nil {
+			warns.Add("corrupted password information in metadata")
+		} else if hrp, err := bcrypt.GenerateFromPassword(regularizePassword(passwd), bcrypt.DefaultCost); err != nil {
+			warns.Add("invalid requested password")
+			return fobj, warns, ErrPassword
+		} else if err = bcrypt.CompareHashAndPassword(hhp, hrp); err != nil {
+			warns.Add("password mismatch")
 			return fobj, warns, ErrPassword
 		}
 	} else {
@@ -170,7 +177,7 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 
 	// Copy over non-overwritten assets (if any).
 	if fobj.Filepath != "" {
-		if reader, _, err := OpenLTCReader(nil, "", fobj.Filepath, fobj.OldPasswd); err != nil {
+		if reader, _, err := OpenLTCReader(nil, "", fobj.Filepath); err != nil {
 			warns.Add("cannot open existing LTC: %s", err.Error())
 		} else {
 			for _, f := range reader.File {
@@ -188,7 +195,7 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 
 	// Synchronize LTC with the cache.
 	fobj.Cache.removeAllWhiteouts()
-	moreWarns = applyCacheToLTCWriter(fobj.Cache, fobj.Filepath, writer)
+	moreWarns = applyCacheToLTCWriter(fobj.Cache, fobj.Filepath, writer, fobj.NewPasswd)
 	warns.Concat(moreWarns)
 
 	// Write LTC chart.
@@ -301,8 +308,7 @@ func WriteRawDataToURI(assset AssetSetter, uri string, data []byte) error {
 	}
 }
 
-// "passwd": unused for "assget". only for files.
-func LocalizeURI(assget AssetGetter, base string, uri string, passwd string) (string, error) {
+func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 	path, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return "", errors.New("Cannot localize chart object")
@@ -345,7 +351,9 @@ func LocalizeURI(assget AssetGetter, base string, uri string, passwd string) (st
 			} 
 			defer reader.Close()
 
-			if _ltcfe, err := openFileFromZipByName(reader, path, passwd); err != nil {
+			// TODO: for now, EmbedEvents, EmbedCharts, and Imports are only 
+			// possible for password-less LTC files.
+			if _ltcfe, err := openFileFromZipByName(reader, path, ""); err != nil {
 				return "", err
 			} else {
 				ltcfe = _ltcfe
@@ -379,7 +387,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string, passwd string) (st
 // If 'uri' is a web kind, 'lpath' is a temporary zip's path on the filesystem.
 //  - The temporary zip at 'lpath' is downloaded.
 // 'uri' shouldn't have IDs.
-func OpenLTCReader(assget AssetGetter, base string, uri string, passwd string) (*zip.ReadCloser, string, error) {
+func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
 	path, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return nil, "", errors.New("Cannot read chart object")
@@ -391,7 +399,6 @@ func OpenLTCReader(assget AssetGetter, base string, uri string, passwd string) (
 		if reader, err := zip.OpenReader(luri); err != nil {
 			return nil, "", err
 		} else {
-			// TODO: check if the password in metadata matches "passwd".
 			return reader, luri, nil
 		}
 	}
@@ -401,12 +408,12 @@ func OpenLTCReader(assget AssetGetter, base string, uri string, passwd string) (
 
 // This doesn't clear the cache (like 'flushing'). Instead, it writes a
 // synced-up LTC to 'writer', assuming no whiteouts.
-func applyCacheToLTCWriter(cache Cache, oltcpath string, writer *zip.Writer) (warns warning.Warnings) {
+func applyCacheToLTCWriter(cache Cache, oltcpath string, writer *zip.Writer, passwd string) (warns warning.Warnings) {
 	if cache.IsValid() {
 		// Add cached assets.
 		if fs := os.DirFS(cache.GetBackingDirPath()); fs == nil {
 			warns.Add("cannot add cached assets.")
-		} else if err := addFSToZipWriter(writer, fs); err != nil {
+		} else if err := addFSToZipWriter(writer, fs, passwd); err != nil {
 			warns.Add("cannot write cached assets.")
 		}
 	}
@@ -425,18 +432,26 @@ func writeToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject, passwd
 	return
 }
 
-// "passwd": encryption password (for ltc file)
-func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject, passwd string) (warns warning.Warnings) {
-	// Update "Password" to hash(hash(newpasswd)).
-	delete(fobj, "Password")
+// NOTE: for now, EmbedEvents, EmbedCharts, and Imports are only possible for
+// password-less LTC files.
 
+func regularizePassword(passwd string) []byte {
 	bp := []byte(passwd)
 	for i := 72; i < len(bp); i++ {
-		bp[i%72] = bp[i%72] ^ b[i]
+		bp[i%72] = bp[i%72] ^ bp[i]
 	}
 	if len(bp) > 72 {
 		bp = bp[:72]
 	}
+	return bp
+}
+
+// "passwd": encryption password (for ltc file)
+func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, passwd string) (warns warning.Warnings) {
+	// Update "Password" to hash(hash(newpasswd)).
+	delete(fobj, "Password")
+
+	bp := regularizePassword(passwd)
 
 	if hp, err := bcrypt.GenerateFromPassword(bp, bcrypt.DefaultCost); err != nil {
 		warns.Add("Cannot hash the password.")
@@ -449,6 +464,8 @@ func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject
 
 	moreWarns := writeToLTCWriter(writer, apath, fobj, "")
 	warns.Concat(moreWarns)
+
+	return
 }
 
 // "passwd": encryption password (for writer)
@@ -565,7 +582,9 @@ func loadChartLocalObject(assget AssetGetter, base string, cpath string, id stri
 		return nil
 	}
 
-	if f, err := openFileFromZipByName(reader, inpath); err == nil {
+	// TODO: for now, EmbedEvents, EmbedCharts, and Imports are only possible
+	// for password-less LTC files.
+	if f, err := openFileFromZipByName(reader, inpath, ""); err == nil {
 		if _, err := toml.NewDecoder(f).Decode(buf); err == nil {
 			if eobj, ok := buf.(*Event); ok && eobj.EmbedEvent != nil {
 				if retobj, _, err := loadEventFromURIImpl(assget, base, *eobj.EmbedEvent); err == nil {

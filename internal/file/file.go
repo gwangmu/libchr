@@ -957,7 +957,7 @@ func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
 
 //-- struct Metadata
 
-type Metadata = map[string]string
+type Metadata map[string]string
 
 func (this Metadata) Diagnose() warning.Warnings {
 	return warning.Warnings{}
