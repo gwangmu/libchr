@@ -71,6 +71,11 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 		warns.Add("cannot find LTC metadata.")
 	}
 
+	// Warn if the LTC file was unencrypted.
+	if passwd == "" {
+		warns.Add("unencrypted chart. set password!")
+	}
+
 	// Read LTC objects.
 	if ltch, err := openFileFromZipByName(ltca, ".chart/header", passwd); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Header); err != nil {
