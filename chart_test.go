@@ -830,3 +830,52 @@ func TestIndirectAnnexFromAsset_Chart(t *testing.T) {
 
 	t.Log("End test.")
 }
+
+func TestEncrypt_Chart(t *testing.T) {
+	test.Initialize(t, "assets")
+
+	// TODO: automate this test.
+	{
+		t.Logf("Loading 'single_event.chr'...")
+		chart, _, _ := CreateChart("./single_event.chr", "")
+		test.AssertEQ(chart.GetPassword(), "")
+
+		chart.SetPassword("passwd1234")
+		test.AssertEQ(chart.GetPassword(), "passwd1234")
+		test.AssertEQ(chart.GetOrgPassword(), "")
+		test.AssertEQ(chart.HasChangedPassword(), true)
+
+		t.Logf("Saving...")
+		ws, err := chart.SaveAt("./out/single_event.chr")
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	{
+		t.Logf("Loading 'out/single_event.chr'...")
+		chart, ws, err := CreateChart("./out/single_event.chr", "passwd1234")
+		test.PrintAllWarnings(ws)
+		test.AssertEQ(chart.GetPassword(), "passwd1234")
+
+		chart.SetPassword("hackyhacker")
+		test.AssertEQ(chart.GetPassword(), "hackyhacker")
+		test.AssertEQ(chart.GetOrgPassword(), "passwd1234")
+		test.AssertEQ(chart.HasChangedPassword(), true)
+
+		t.Logf("Saving...")
+		ws, err = chart.SaveAt("./out/single_event_p2.chr")
+		test.PrintAllWarnings(ws)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	{
+		t.Logf("Loading 'out/single_event_p2.chr' with a wrong password...")
+		_, ws, err := CreateChart("./out/single_event_p2.chr", "wrong")
+		test.PrintAllWarnings(ws)
+		test.AssertEQ(err, ErrPassword)
+	}
+
+	t.Log("End test.")
+}

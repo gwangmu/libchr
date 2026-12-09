@@ -244,6 +244,14 @@ func (this *Chart) getNextNumberID(kind MajorKind) mNumberID {
 
 //-- method (getters)
 
+func (this *Chart) GetPassword() string {
+	return this.newPasswd
+}
+
+func (this *Chart) GetOrgPassword() string {
+	return this.oldPasswd
+}
+
 func (this *Chart) GetMetadata(k string) (string, error) {
 	if v, ok := this.meta[k]; !ok {
 		return "", errors.New("No metadata for the requested key")
@@ -404,7 +412,15 @@ func (this *Chart) HasAttrKey(key string) bool {
 	return ok 
 }
 
+func (this *Chart) HasChangedPassword() bool {
+	return this.oldPasswd != this.newPasswd
+}
+
 //-- method (setters)
+
+func (this *Chart) SetPassword(passwd string) {
+	this.newPasswd = passwd
+}
 
 func (this *Chart) SetMetadata(k string, v string) {
 	this.meta[k] = v
