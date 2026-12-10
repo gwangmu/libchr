@@ -968,6 +968,10 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	chart.oldPasswd = o.OldPasswd
 	chart.newPasswd = o.NewPasswd
 
+	if chart.meta == nil {
+		chart.meta = map[string]string{}
+	}
+
 	// Load small preamble objects.
 	chart.filepath = filepath.FromSlash(o.Filepath)
 	chart.Version = GetVersion(o.Header.Version)
