@@ -1035,7 +1035,8 @@ func CreateChart(uri string, passwd string) (*Chart, warning.Warnings, error) {
 	// Parse LTC file in TOML format.
 	ltcf, warns, err := file.LoadFileFromURI(nil, uri, passwd)
 	if err != nil {
-		return CreateEmptyChart(), warns, err
+		chart, _ := createChartFromParsed(ltcf)
+		return chart, warns, err
 	}
 
 	// Recursively convert (TOML-format) file to (in-memory) chart.
