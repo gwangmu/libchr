@@ -31,15 +31,6 @@ func TestSingleAnnex_Annex(t *testing.T) {
 	test.AssertEQ(annex.GetCreateDate().GetYear(), 2026)
 	test.AssertEQ(annex.GetCreateDate().IsUnknown(), false)
 	test.AssertEQ(annex.GetCreateDate().IsAmbiguous(), true)
-	test.AssertEQ(annex.GetFormat(), "txt")
-
-	rawData, derr := annex.GetRawData()
-	if derr != nil {
-		t.Fatal(derr)
-		return
-	}
-
-	test.AssertEQ(string(rawData), "hello, world")
 
 	t.Log("End test.")
 }
@@ -65,70 +56,24 @@ func TestIndirectAnnex_Annex(t *testing.T) {
 	test.PrintAllWarnings(w0)
 
 	t.Logf("Investigating loaded annex...")
-	r0, e0 := a0.GetRawData()
-	if e0 != nil {
-		t.Fatal(e0)
-		return
-	}
-
-	test.AssertEQ(string(r0), "hello, world")
+	r0 := a0.GetLinks()
+	test.AssertSetEQ(r0, []string{ "./hello.txt" })
 
 	t.Logf("Loading annex...")
 	a1, w1 := createAnnexFromParsed(file.Annex[1])
 	test.PrintAllWarnings(w1)
 
 	t.Logf("Investigating loaded annex...")
-	test.AssertWarnContains(w1, "both")
-	r1, e1 := a1.GetRawData()
-	if e1 != nil {
-		t.Fatal(e1)
-		return
-	}
-
-	test.AssertEQ(string(r1), "hi, globe")
+	r1 := a1.GetLinks()
+	test.AssertSetEQ(r1, []string{ "./hello.txt", "./binary.bin" })
 
 	t.Logf("Loading annex...")
 	a2, w2 := createAnnexFromParsed(file.Annex[2])
 	test.PrintAllWarnings(w2)
 
 	t.Logf("Investigating loaded annex...")
-	r2, e2 := a2.GetRawData()
-	if e2 != nil {
-		t.Fatal(e2)
-		return
-	}
-
-	test.AssertEQ(r2[0], 0x00)
-	test.AssertEQ(r2[1], 0x31)
-	test.AssertEQ(r2[2], 0xf8)
-	test.AssertEQ(r2[3], 0xe4)
-
-	t.Log("End test.")
-}
-
-func TestEncodedAnnex_Annex(t *testing.T) {
-	test.Initialize(t, "assets")
-
-	t.Logf("Loading 'encoded_annex.chr'...")
-	file, wf, err := file.LoadFileFromURI(nil, "./encoded_annex.chr", "")
-	if err != nil {
-		t.Fatal(err)
-		return
-	}
-	test.PrintAllWarnings(wf)
-
-	t.Logf("Loading annex...")
-	a0, w0 := createAnnexFromParsed(file.Annex[0])
-	test.PrintAllWarnings(w0)
-
-	t.Logf("Investigating loaded annex...")
-	r0, e0 := a0.GetRawData()
-	if e0 != nil {
-		t.Fatal(e0)
-		return
-	}
-
-	test.AssertEQ(string(r0), "hello")
+	r2 := a2.GetLinks()
+	test.AssertSetEQ(r2, []string{ "./binary.bin" })
 
 	t.Log("End test.")
 }
@@ -303,16 +248,6 @@ func TestExport_Annex(t *testing.T) {
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(fia0.Equal(eia0), true)
-
-	t.Logf("Loading annexs from 'encoded_annex.chr'...")
-	fe, _, _ := file.LoadFileFromURI(nil, "./encoded_annex.chr", "")
-
-	fea0 := fe.Annex[0]
-	cea0, _ := createAnnexFromParsed(fea0)
-	eea0, _ := cea0.export()
-
-	t.Logf("Investigating loaded event...")
-	test.AssertEQ(fea0.Equal(eea0), true)
 
 	t.Logf("Loading annexs from 'attached_annex.chr'...")
 	fa, _, _ := file.LoadFileFromURI(nil, "./attached_annex.chr", "")

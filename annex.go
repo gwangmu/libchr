@@ -1,13 +1,10 @@
 package libchr
 
 import (
-	"errors"
-	"fmt"
 	"slices"
 	"path/filepath"
 
 	"github.com/gwangmu/libchr/warning"
-	"github.com/gwangmu/libchr/internal/coder"
 	"github.com/gwangmu/libchr/internal/file"
 )
 
@@ -20,13 +17,7 @@ type Annex struct {
 	timeOffed bool
 	preoffCreateDate Time
 
-	format string
-	encoding string
-	rawData []byte
-	isDecoded bool
-
-	encodedData string
-	indirLink *string
+	links []string
 
 	AttachTo	// Specifying 'AttachTo'
 	ExtraNoteOf	// Specifying 'ExtraNoteOf'
@@ -70,8 +61,6 @@ func (this *Annex) Summary() (ret string) {
 		wse{"ID", this.GetIntrinsicID()},
 		wse{"OldID", maybeOldID},
 		wse{"Created", this.createDate}, 
-		wse{"Format", this.format}, 
-		wse{"Encoding", this.encoding},
 	)
 	if (len(extraStr) > 0) {
 		ret += " (" + extraStr + ")"
@@ -81,22 +70,12 @@ func (this *Annex) Summary() (ret string) {
 }
 
 func (this Annex) IsUnknown() bool {
-	return this.title == "" && this.GetIntrinsicID() == "" &&
-		this.format == "" && this.encoding == ""
+	return this.title == "" && this.GetIntrinsicID() == ""
 }
 
 //-- interface IDiagnosable
 
 func (this *Annex) DiagnoseLocal() (warns warning.Warnings) {
-	if _, ok := coder.Decoders[this.GetEncoding()]; !ok {
-		warns.Add("@0@ specifies unsupported encoding '%s'", this, this.encoding)
-	}
-
-	if len(this.encodedData) != 0 && this.IsIndirect() {
-		warns.Add("@0@ attempted to specify both data itself and an indirect link. Favoring data...", this)
-		this.indirLink = nil
-	}
-
 	for akey, avals := range this.attrs {
 		if akey == "AttachTo" || akey == "ExtraNoteOf" {
 			newAvals := []string{}
@@ -180,14 +159,12 @@ func (this *Annex) export() (ret file.Annex, warns warning.Warnings) {
 		ret.CreateDate = &t
 	}
 
-	ret.Format = this.format
-	ret.Encoding = this.encoding
-
-	if this.IsIndirect() {
-		l := filepath.ToSlash(*this.indirLink)
-		ret.Indirect = &l
-	} else {
-		ret.Data = this.encodedData
+	if len(this.links) > 0 {
+		ret.Links = []string{}
+		for _, l := range this.links {
+			ll := filepath.ToSlash(l)
+			ret.Links = append(ret.Links, ll)
+		}
 	}
 
 	// Convert links.
@@ -233,70 +210,12 @@ func (this *Annex) GetCreateDate() Time {
 	return r
 }
 
-func (this *Annex) GetFormat() string {
-	if this.format == "" {
-		return "txt"
-	} else {
-		return this.format
-	}
+func (this *Annex) GetLinks() []string {
+	return slices.Clone(this.links)
 }
 
-func (this *Annex) GetEncoding() string {
-	if this.encoding == "" {
-		return "none"
-	}else {
-		return this.encoding
-	}
-}
-
-func (this *Annex) GetRawData() ([]byte, error) {
-	if !this.isDecoded {
-		if this.IsIndirect() {
-			var assget file.AssetGetter 
-			if this.chart != nil {
-				assget = this.chart.GetAssetOSFile
-			}
-			base := this.GetBaseLTCPath()
-			if loadedData, err := file.ReadRawDataFromURI(assget, base, *this.indirLink); err != nil {
-				return []byte{}, err
-			} else {
-				this.rawData = loadedData
-				this.isDecoded = true
-			}
-		} else {
-			if decoder, ok := coder.Decoders[this.GetEncoding()]; !ok {
-				return []byte{}, errors.New("No decoder for encoding '" + this.encoding + "'")
-			} else {
-				if rawData, err := decoder(this.encodedData); err != nil {
-					return []byte{}, errors.New("Failed to decode data")
-				} else {
-					this.rawData = rawData
-					this.isDecoded = true
-				}
-			}
-		}
-	}
-	return this.rawData, nil
-}
-
-func (this *Annex) GetEncodedData() (string, error) {
-	if this.IsIndirect() {
-		return "", errors.New("Cannot return encoded data for indirect annex")
-	} else {
-		return this.encodedData, nil
-	}
-}
-
-func (this *Annex) GetIndirect() string {
-	if this.indirLink != nil {
-		return *this.indirLink
-	} else {
-		return ""
-	}
-}
-
-func (this *Annex) IsIndirect() bool {
-	return this.indirLink != nil
+func (this *Annex) HasLink() bool {
+	return len(this.links) > 0
 }
 
 //-- method (setters)
@@ -314,30 +233,20 @@ func (this *Annex) SetCreateDate(t Time) {
 	}
 }
 
-func (this *Annex) SetFormat(format string) {
-	this.format = format
+func (this *Annex) AddLink(path string) {
+	this.links = append(this.links, path)
 }
 
-func (this *Annex) SetEncoding(encoding string) {
-	this.encoding = encoding
+func (this *Annex) InsertLink(path string, idx int) {
+	idx = max(0, min(len(this.links), idx))
+	this.links = slices.Insert(this.links, idx, path)
 }
 
-func (this *Annex) SetRawData(data []byte) error {
-	// Early-encoding and fast-fail.
-	encoded, err := tryEncode(this.encoding, data)
-	if err == nil {
-		this.rawData = data
-		this.encodedData = encoded
-		this.isDecoded = true
-		return nil
-	} else {
-		return err
+func (this *Annex) RemoveLink(idx int) {
+	if idx < 0 || idx >= len(this.links) {
+		return
 	}
-}
-
-func (this *Annex) SetIndirect(path string) {
-	this.isDecoded = false
-	this.indirLink = &path
+	this.links = append(this.links[:idx], this.links[idx+1:]...)
 }
 
 // `(un)resolve*` kind of methods: only for the objects that can be "unresolved."
@@ -345,22 +254,6 @@ func (this *Annex) SetIndirect(path string) {
 // qualified ID instead of an object pointer because the underlying object
 // in the list could not have been resolved yet. For the other lists, `remove*`
 // functions accept object pointers.
-
-//-- method (high-level operation)
-
-func (this *Annex) SetAnnex(format string, encoding string, data []byte) error {
-	// Early-encode and fail fast.
-	encoded, err := tryEncode(encoding, data)
-	if err == nil {
-		this.format = format
-		this.encoding = encoding
-		this.rawData = data
-		this.encodedData = encoded
-		return nil
-	} else {
-		return err
-	}
-}
 
 //-- method (creation)
 
@@ -382,19 +275,16 @@ func createAnnexFromParsed(o file.Annex) (*Annex, warning.Warnings) {
 	annex.note = note
 
 	annex.title = o.Title
-	annex.format = o.Format
 
 	if o.CreateDate != nil {
 		annex.createDate = createTimeFromParsed(o.CreateDate, TUK_General)
 	}
 
-	annex.encoding = o.Encoding
-	annex.encodedData = o.Data
-	annex.isDecoded = false		// NOTE: lazy decode.
-
-	if o.Indirect != nil {
-		indirLink := filepath.FromSlash(*o.Indirect)
-		annex.indirLink = &indirLink
+	if o.Links != nil {
+		for _, fl := range o.Links {
+			l := filepath.FromSlash(fl)
+			annex.links = append(annex.links, l)
+		}
 	}
 	
 	// Diagnose and partially auto-correct.
@@ -427,11 +317,7 @@ func CreateEmptyAnnex() *Annex {
 		title: "",
 		createDate: CreateEmptyTime(TUK_General),
 
-		format: "",
-		encoding: "",
-		rawData: []byte{},
-		encodedData: "",
-		isDecoded: true,
+		links: []string{},
 	}
 	aobj.enclosing = aobj
 	aobj.AttachTo.initialize(aobj)
@@ -461,19 +347,5 @@ func (this *Annex) unshiftCreateDateRaw() {
 	if this.timeOffed {
 		this.createDate = this.preoffCreateDate
 		this.timeOffed = false
-	}
-}
-
-//-- method (private)
-
-func tryEncode(encoding string, data []byte) (string, error) {
-	if encoder, ok := coder.Encoders[encoding]; ok {
-		if encoded, err := encoder(data); err == nil {
-			return encoded, nil
-		} else {
-			return "", errors.New("Encoding failed")
-		}
-	} else {
-		return "", errors.New(fmt.Sprintf("Unrecognized encoding '%s'", encoding))
 	}
 }

@@ -10,7 +10,8 @@ import (
 
 type PathKind int
 const (
-	PK_Asset PathKind = iota
+	PK_Unknown PathKind = iota
+	PK_Asset
 	PK_Local
 	PK_Web
 )

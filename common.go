@@ -9,12 +9,27 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"net/url"
+	"path/filepath"
 
 	"github.com/gwangmu/libchr/warning"
 	"github.com/gwangmu/libchr/internal/file"
 )
 
 type wse = warning.SummaryElement
+
+//-- type mTimeKind
+
+const TKValue_Max int = math.MaxInt
+const TKValue_Min int = math.MinInt 
+const TKValue_Unknown int = math.MinInt + 1 
+
+//-- type PathKind
+type PathKind int
+const PK_Unknown PathKind = PathKind(file.PK_Unknown)
+const PK_Asset PathKind = PathKind(file.PK_Asset)
+const PK_Local PathKind = PathKind(file.PK_Local)
+const PK_Web PathKind = PathKind(file.PK_Web)
 
 //-- struct Name
 
@@ -1729,10 +1744,16 @@ func unsetUnwantedTimeField(this Time, that Time, ret *Time) {
 	return 
 }
 
-//-- vvv Constants vvv
-
-//-- type mTimeKind
-
-const TKValue_Max int = math.MaxInt
-const TKValue_Min int = math.MinInt 
-const TKValue_Unknown int = math.MinInt + 1 
+func FindURIType(uri string) PathKind {
+	if uri == "" {
+		return PK_Unknown
+	} else if u, err := url.Parse(uri); err == nil && u.Scheme != "" && u.Host != "" {
+		return PK_Web
+	} else if filepath.IsAbs(uri) {
+		return PK_Local
+	} else if len(uri) > 2 && uri[:2] == "." + string(filepath.Separator) {
+		return PK_Local
+	} else {
+		return PK_Asset
+	}
+}

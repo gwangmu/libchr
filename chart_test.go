@@ -713,7 +713,6 @@ func TestAssetControl_Chart(t *testing.T) {
 		t.Fatal(aerr)
 	}
 	test.AssertEQ(achart.Annex[0].Title, "Whatever")
-	test.AssertEQ(achart.Annex[0].Data, "hello, world")
 	test.AssertEQ(*achart.Annex[0].CreateDate.Year, 2026)
 
 	chart.AddAssetByURI("subdir1/subdir2/hahaha.txt", "./hahaha.txt", false)
@@ -821,7 +820,7 @@ func TestIndirectAnnexFromAsset_Chart(t *testing.T) {
 	a0 := chart.GetObjectByQualifiedID("a0").(*Annex)
 
 	t.Logf("Investigating loaded annex...")
-	r0, e0 := a0.GetRawData()
+	r0, e0 := chart.GetAsset(a0.GetLinks()[0])
 	if e0 != nil {
 		t.Fatal(e0)
 		return

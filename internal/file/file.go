@@ -420,10 +420,7 @@ type Annex struct {
 	ID string 			`toml:"ID"`
 	Title string 		`toml:"Title,omitempty"`
 	CreateDate *Time	`toml:"CreateDate,omitempty"`
-	Format string 		`toml:"Format,omitempty"`
-	Encoding string 	`toml:"Encoding,omitempty"`
-	Data string 		`toml:"Data,omitempty"`
-	Indirect *string 	`toml:"Indirect,omitempty"`
+	Links []string 		`toml:"Links,omitempty"`
 	Note Note 			`toml:"Note,omitempty"`
 	Attrs AttrList 		`toml:"Attrs,omitempty"`
 }
@@ -433,11 +430,8 @@ func (this Annex) Equal(that Annex) bool {
 		this.Title == that.Title &&
 		((this.CreateDate == nil && that.CreateDate == nil) ||
 		 (this.CreateDate != nil && that.CreateDate != nil && this.CreateDate.Equal(*that.CreateDate))) &&
-		this.Format == that.Format &&
-		this.Encoding == that.Encoding &&
-		this.Data == that.Data &&
-		((this.Indirect == nil && that.Indirect == nil) ||
-		 (this.Indirect != nil && that.Indirect != nil && *this.Indirect == *that.Indirect)) &&
+		((this.Links == nil && that.Links == nil) ||
+		 (this.Links != nil && that.Links != nil && slices.Equal(this.Links, that.Links))) &&
 		this.Note == that.Note) {
 		return false
 	}
@@ -472,7 +466,6 @@ func (this Annex) Summary() (ret string) {
 
 	extraStr := warning.BuildSummaryString(
 		wse{"ID", this.ID},
-		wse{"Format", this.Format}, 
 		wse{"Created", this.CreateDate}, 
 	)
 	if (len(extraStr) > 0) {
@@ -485,7 +478,7 @@ func (this Annex) Summary() (ret string) {
 }
 
 func (this Annex) IsUnknown() bool {
-	return this.ID == "" && this.Format == ""
+	return this.ID == ""
 }
 
 //-- struct Annex: interface IIDFileObject
@@ -515,10 +508,7 @@ func (this Annex) getTOMLString() string {
 	addTOMLLine(&r, "ID", this.ID, false)
 	addTOMLLine(&r, "Title", this.Title, true)
 	addTOMLLine(&r, "CreateDate", this.CreateDate, true)
-	addTOMLLine(&r, "Format", this.Format, true)
-	addTOMLLine(&r, "Encoding", this.Encoding, true)
-	addTOMLLine(&r, "Data", this.Data, true)
-	addTOMLLine(&r, "Indirect", this.Indirect, true)
+	addTOMLLine(&r, "Links", this.Links, true)
 	addTOMLLine(&r, "Attrs", this.Attrs, true)
 	addTOMLLine(&r, "Note", this.Note, true)
 
