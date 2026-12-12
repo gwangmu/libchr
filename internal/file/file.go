@@ -941,6 +941,18 @@ func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
 			sv = _sl.getTOMLString()
 		}
 		*r = append(*r, fmt.Sprintf("%s = %s", k, sv))
+	} else if slpv, ok := v.([]string); ok {
+		if omitempty && slpv == nil {
+			return
+		}
+		sv := ""
+		if slpv != nil {
+			_sl := AttrList(slpv)
+			sv = _sl.getTOMLString()
+		}
+		*r = append(*r, fmt.Sprintf("%s = %s", k, sv))
+	} else {
+		panic("Unrecognized TOML type for addTOMLLine")
 	}
 	return
 }
