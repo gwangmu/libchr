@@ -154,6 +154,10 @@ func (this *Chart) export() (ret file.File, warns warning.Warnings) {
 	ret.OldPasswd = this.oldPasswd
 	ret.NewPasswd = this.newPasswd
 
+	if this.IsExplicitNoPassword() {
+		ret.NewPasswd = ""
+	}
+
 	ret.Subject, moreWarns = this.Subject.export()
 	warns.Concat(moreWarns)
 
@@ -243,6 +247,11 @@ func (this *Chart) getNextNumberID(kind MajorKind) mNumberID {
 }
 
 //-- method (getters)
+
+func (this *Chart) IsExplicitNoPassword() bool {
+	_, err := this.GetMetadata("NoPassword")
+	return err == nil
+}
 
 func (this *Chart) GetPassword() string {
 	return this.newPasswd
@@ -418,12 +427,24 @@ func (this *Chart) HasChangedPassword() bool {
 
 //-- method (setters)
 
+func (this *Chart) SetExplicitNoPassword(nopasswd bool) {
+	if nopasswd {
+		this.SetMetadata("NoPassword", "true")
+	} else {
+		this.RemoveMetadata("NoPassword")
+	}
+}
+
 func (this *Chart) SetPassword(passwd string) {
 	this.newPasswd = passwd
 }
 
 func (this *Chart) SetMetadata(k string, v string) {
 	this.meta[k] = v
+}
+
+func (this *Chart) RemoveMetadata(k string) {
+	delete(this.meta, k)
 }
 
 func (this *Chart) SetDefaultTimezone(tz *time.Location) {
@@ -1035,6 +1056,8 @@ func CreateChart(uri string, passwd string) (*Chart, warning.Warnings, error) {
 	if file.GetPathKind(uri) == file.PK_Asset {
 		uri = "." + string(os.PathSeparator) + uri
 	}
+
+	// FIXME: change directory. or better: append relative path with local uri dir.
 
 	// Parse LTC file in TOML format.
 	ltcf, warns, err := file.LoadFileFromURI(nil, uri, passwd)
