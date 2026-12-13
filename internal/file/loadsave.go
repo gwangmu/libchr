@@ -178,7 +178,8 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 	}
 
 	// Write unencrypted metadata.
-	moreWarns = writeMetadataToLTCWriter(writer, ".meta", fobj.Metadata, fobj.NewPasswd)
+	_, nopasswd := fobj.Metadata["NoPassword"]
+	moreWarns = writeMetadataToLTCWriter(writer, ".meta", fobj.Metadata, fobj.NewPasswd, nopasswd)
 	warns.Concat(moreWarns)
 
 	// Copy over non-overwritten assets (if any).
@@ -463,7 +464,7 @@ func regularizePassword(passwd string) []byte {
 }
 
 // "passwd": encryption password (for ltc file)
-func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, passwd string) (warns warning.Warnings) {
+func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, passwd string, nopasswd bool) (warns warning.Warnings) {
 	if fobj == nil {
 		fobj = Metadata{}
 	}
@@ -471,13 +472,15 @@ func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, p
 	// Update "Password" to hash(hash(newpasswd)).
 	delete(fobj, "Password")
 
-	bp := regularizePassword(passwd)
+	if !nopasswd {
+		bp := regularizePassword(passwd)
 
-	if hp, err := bcrypt.GenerateFromPassword(bp, bcrypt.DefaultCost); err != nil {
-		warns.Add("Cannot hash the password.")
-	} else {
-		shp := base64.StdEncoding.EncodeToString(hp)
-		fobj["Password"] = shp
+		if hp, err := bcrypt.GenerateFromPassword(bp, bcrypt.DefaultCost); err != nil {
+			warns.Add("Cannot hash the password.")
+		} else {
+			shp := base64.StdEncoding.EncodeToString(hp)
+			fobj["Password"] = shp
+		}
 	}
 
 	moreWarns := writeToLTCWriter(writer, apath, fobj, "")
