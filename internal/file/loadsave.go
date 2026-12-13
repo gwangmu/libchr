@@ -72,7 +72,7 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 	}
 
 	// Warn if the LTC file was unencrypted.
-	if passwd == "" {
+	if _, ok := fobj.Metadata["NoPassword"]; passwd == "" && !ok {
 		warns.Add("unencrypted chart. set password!")
 	}
 
