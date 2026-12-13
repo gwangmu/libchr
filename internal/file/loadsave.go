@@ -59,13 +59,15 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 	if ltcm, err := openFileFromZipByName(ltca, ".meta", ""); err == nil {
 		if _, err := toml.NewDecoder(ltcm).Decode(&fobj.Metadata); err != nil {
 			warns.Add("cannot read LTC metadata.")
-		} else if shhp, ok := fobj.Metadata["Password"]; !ok {
-			warns.Add("no password information in metadata")
-		} else if hhp, err := base64.StdEncoding.DecodeString(shhp); err != nil {
-			warns.Add("corrupted password information in metadata")
-		} else if err = bcrypt.CompareHashAndPassword(hhp, regularizePassword(passwd)); err != nil {
-			warns.Add("password mismatch")
-			return fobj, warns, ErrPassword
+		} else if _, ok := fobj.Metadata["NoPassword"]; !ok {
+			if shhp, ok := fobj.Metadata["Password"]; !ok {
+				warns.Add("no password information in metadata")
+			} else if hhp, err := base64.StdEncoding.DecodeString(shhp); err != nil {
+				warns.Add("corrupted password information in metadata")
+			} else if err = bcrypt.CompareHashAndPassword(hhp, regularizePassword(passwd)); err != nil {
+				warns.Add("password mismatch")
+				return fobj, warns, ErrPassword
+			}
 		}
 	} else {
 		warns.Add("cannot find LTC metadata.")
