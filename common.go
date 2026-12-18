@@ -1239,7 +1239,7 @@ func (this *NoteSnippet) String() string {
 
 type Note struct {
 	Title string	// `Title` of normal notes: ignored
-	Snippets []NoteSnippet
+	Snippets []*NoteSnippet
 }
 
 //-- struct Note: interface IStringifiable
@@ -1316,8 +1316,10 @@ func (this Note) IsUnknown() bool {
 func CreateNoteFromString(_notestr file.Note) (Note, warning.Warnings) {
 	notestr := string(_notestr)
 
-	note := Note{}
-	snippet := NoteSnippet{}
+	note := Note{
+		Snippets: []*NoteSnippet{},
+	}
+	snippet := &NoteSnippet{}
 	warns := warning.Warnings{}
 
 	notelines := strings.Split(notestr, "\n")
@@ -1338,7 +1340,7 @@ func CreateNoteFromString(_notestr file.Note) (Note, warning.Warnings) {
 			if len(note.Snippets) != 0 || len(snippet.Text) != 0 {
 				snippet.Text = strings.TrimRight(snippet.Text, "\r\n")
 				note.Snippets = append(note.Snippets, snippet)
-				snippet = NoteSnippet{}
+				snippet = &NoteSnippet{}
 			}
 
 			snippet.Time = CreateTimeFromTag(strings.TrimSpace(matches[1]))
