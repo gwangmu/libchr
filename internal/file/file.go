@@ -920,6 +920,7 @@ func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
 		if omitempty && sv == "" {
 			return
 		}
+		sv = strings.Replace(sv, `"`, `\"`, -1)
 		*r = append(*r, fmt.Sprintf("%s = \"%s\"", k, sv))
 	} else if spv, ok := v.(*string); ok {
 		if omitempty && (spv == nil || *spv == "") {
@@ -929,6 +930,7 @@ func addTOMLLine(r *[]string, k string, v any, omitempty bool) {
 		if spv != nil {
 			sv = *spv
 		}
+		sv = strings.Replace(sv, `"`, `\"`, -1)
 		*r = append(*r, fmt.Sprintf("%s = \"%s\"", k, sv))
 	} else if slpv, ok := v.(*[]string); ok {
 		if omitempty && slpv == nil {
