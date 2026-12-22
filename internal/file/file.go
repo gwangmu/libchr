@@ -872,9 +872,11 @@ func (this Note) Diagnose() warning.Warnings {
 func (this Note) getTOMLString() string {
 	if strings.Contains(string(this), "\n") {
 		s := strings.TrimRight(string(this), "\n")
-		return "\"\"\"\n" + s + "\n\"\"\""
+		sv := strings.Replace(s, `"`, `\"`, -1)
+		return "\"\"\"\n" + sv + "\n\"\"\""
 	} else {
-		return "\"" + string(this) + "\""
+		sv := strings.Replace(string(this), `"`, `\"`, -1)
+		return "\"" + sv + "\""
 	}
 }
 
