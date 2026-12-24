@@ -247,8 +247,8 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.PrintAllWarnings(w5)
 
 	t.Logf("Investigating loaded event...")
-	test.AssertEQ(e5.GetStartDate().String(), "9999-01-__")
-	test.AssertEQ(e5.GetEndDate().String(), "9999-02-**")
+	test.AssertEQ(e5.GetStartDate().String(), "9999-01")
+	test.AssertEQ(e5.GetEndDate().String(), "9999-02")
 
 	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "correction (2)") })
 	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
@@ -256,8 +256,8 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.PrintAllWarnings(w6)
 
 	t.Logf("Investigating loaded event...")
-	test.AssertEQ(e6.GetStartDate().String(), "9999-01-__")
-	test.AssertEQ(e6.GetEndDate().String(), "9999-01-**")
+	test.AssertEQ(e6.GetStartDate().String(), "9999-01")
+	test.AssertEQ(e6.GetEndDate().String(), "9999-01")
 
 	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "correction (3)") })
 	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
@@ -265,8 +265,8 @@ func TestBrokenEvent_Event(t *testing.T) {
 	test.PrintAllWarnings(w7)
 
 	t.Logf("Investigating loaded event...")
-	test.AssertEQ(e7.GetStartDate().String(), "9998-03-__")
-	test.AssertEQ(e7.GetEndDate().String(), "9999-02-**")
+	test.AssertEQ(e7.GetStartDate().String(), "9998-03")
+	test.AssertEQ(e7.GetEndDate().String(), "9999-02")
 
 	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Broken date (1)") })
 	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
@@ -275,7 +275,7 @@ func TestBrokenEvent_Event(t *testing.T) {
 
 	t.Logf("Investigating loaded event...")
 	test.AssertEQ(e8.GetStartDate().String(), "9999-02-00")
-	test.AssertEQ(e8.GetEndDate().String(), "9999-02-**")
+	test.AssertEQ(e8.GetEndDate().String(), "9999-02")
 
 	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Broken date (2)") })
 	t.Logf("Loading event '%s'...", *file.Event[idx].Title)
@@ -341,7 +341,7 @@ func TestBrokenEvent_Event(t *testing.T) {
 
 	t.Logf("Investigating loaded event...")
 	test.AssertWarnContains(w15, "inverted")
-	test.AssertEQ(e15.GetStartDate().String(), "1991-__-__")
+	test.AssertEQ(e15.GetStartDate().String(), "1991")
 	test.AssertEQ(e15.GetEndDate().String(), "(inf)")
 
 	idx = slices.IndexFunc(file.Event, func(e fileEvent) bool { return e.Title != nil && strings.Contains(*e.Title, "Wrong infinite past") })
@@ -352,7 +352,7 @@ func TestBrokenEvent_Event(t *testing.T) {
 	t.Logf("Investigating loaded event...")
 	test.AssertWarnContains(w16, "inverted")
 	test.AssertEQ(e16.GetStartDate().String(), "(-inf)")
-	test.AssertEQ(e16.GetEndDate().String(), "1991-**-**")
+	test.AssertEQ(e16.GetEndDate().String(), "1991")
 
 	t.Log("End test.")
 }

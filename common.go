@@ -144,9 +144,15 @@ func (this Time) String() (ret string) {
 	}
 
 	if !this.IsAmount() {
-		ret += strings.Join(stime[0:3], "-")
-		if this.hour != nil || this.minute != nil || this.second != nil {
-			ret += " " + strings.Join(stime[3:6], ":")
+		ret = stime[0]
+		if this.month != nil || this.day != nil {
+			ret += "-" + stime[1]
+			if this.day != nil {
+				ret += "-" + stime[2]
+				if this.hour != nil || this.minute != nil || this.second != nil {
+					ret += " " + strings.Join(stime[3:6], ":")
+				}
+			}
 		}
 	} else {
 		stime = slices.DeleteFunc(stime, func (s string) bool { return len(s) > 0 && s[0:1] == "_" })
