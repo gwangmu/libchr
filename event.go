@@ -563,7 +563,7 @@ func (this *Event) loadEmbeddedEvent() (warns warning.Warnings) {
 			assget = this.chart.GetAssetOSFile
 		}
 
-		base := this.GetBaseLTCPath() 
+		base := this.GetBaseCHRPath() 
 		efevent, moreWarns, err := file.LoadEventFromURI(assget, base, *this.eventEmbedLink)
 
 		if err != nil {

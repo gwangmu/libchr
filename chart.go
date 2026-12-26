@@ -37,7 +37,7 @@ type Chart struct {
 	embeddingEvent *Event	// Only if this chart is embedded as a subchart. 
 	importingObj *Import	// Only if this chart is imported.
 
-	filepath string			// Backing LTC archive. This may be empty.
+	filepath string			// Backing CHR archive. This may be empty.
 	cache file.Cache 		// This exists on demand.
 	defaultTimezone *time.Location
 
@@ -125,7 +125,7 @@ func (this *Chart) changeEventCategory(eobj *Event, oldc string) {
 //-- interface IWarningObj
 
 func (this Chart) Summary() (ret string) {
-	ret = "the LTC chart"
+	ret = "the CHR chart"
 	if !this.Subject.IsUnknown() {
 		ret += " for " + this.Subject.Summary()
 	} else if this.filepath != "" {
@@ -321,7 +321,7 @@ func (this *Chart) GetAssetPaths() []string {
 	}
 	
 	if this.filepath != "" {
-		if reader, _, err := file.OpenLTCReader(nil, "", this.filepath); err == nil {
+		if reader, _, err := file.OpenCHRReader(nil, "", this.filepath); err == nil {
 			for _, f := range reader.File {
 				if strings.HasPrefix(f.Name, ".chart") || f.Name == ".meta" || f.FileInfo().IsDir() {
 					continue
@@ -1059,7 +1059,7 @@ func CreateChart(uri string, passwd string) (*Chart, warning.Warnings, error) {
 
 	// FIXME: change directory. or better: append relative path with local uri dir.
 
-	// Parse LTC file in TOML format.
+	// Parse CHR file in TOML format.
 	ltcf, warns, err := file.LoadFileFromURI(nil, uri, passwd)
 	if err != nil {
 		chart, _ := createChartFromParsed(ltcf)
@@ -1118,7 +1118,7 @@ func (this *Chart) SaveAt(filepath string) (warns warning.Warnings, err error) {
 func (this *Chart) Save() (warning.Warnings, error) {
 	if this.filepath == "" {
 		warns := warning.Warnings{}
-		warns.Add("no backing LTC. cannot save.")
+		warns.Add("no backing CHR. cannot save.")
 		return warns, errors.New("no backing file")
 	} else {
 		return this.SaveAt(this.filepath)

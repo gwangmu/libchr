@@ -9,7 +9,7 @@ import (
 )
 
 // Warning is a struct that represents a warning that occured between the
-// raw LTC file and the internal representation. It could be used for other
+// raw CHR file and the internal representation. It could be used for other
 // warnings as well (let's see).
 
 type Warning struct {
@@ -82,7 +82,7 @@ func Create(fmtstr string, args ...any) *Warning {
 	}
 }
 
-// IWarningObj is an interface that any LTC structs should implement in order
+// IWarningObj is an interface that any CHR structs should implement in order
 // to be referred by Warning.
 
 type IWarningObj interface {

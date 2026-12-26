@@ -38,9 +38,9 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 
 	// Open archive.
 	// Reference: https://golang.cafe/blog/golang-unzip-file-example
-	ltca, luri, err := OpenLTCReader(assget, "", uri)
+	ltca, luri, err := OpenCHRReader(assget, "", uri)
 	if err != nil {
-		warns.Add("cannot load LTC from '%s'.", uri)
+		warns.Add("cannot load CHR from '%s'.", uri)
 		return nil, warns, err
 	}
 	defer ltca.Close()
@@ -58,7 +58,7 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 	// Read unencrypted metadata.
 	if ltcm, err := openFileFromZipByName(ltca, ".meta", ""); err == nil {
 		if _, err := toml.NewDecoder(ltcm).Decode(&fobj.Metadata); err != nil {
-			warns.Add("cannot read LTC metadata.")
+			warns.Add("cannot read CHR metadata.")
 		} else if _, ok := fobj.Metadata["NoPassword"]; !ok {
 			if shhp, ok := fobj.Metadata["Password"]; !ok {
 				warns.Add("no password information in metadata")
@@ -70,37 +70,37 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 			}
 		}
 	} else {
-		warns.Add("cannot find LTC metadata.")
+		warns.Add("cannot find CHR metadata.")
 	}
 
-	// Warn if the LTC file was unencrypted.
+	// Warn if the CHR file was unencrypted.
 	if _, ok := fobj.Metadata["NoPassword"]; passwd == "" && !ok {
 		warns.Add("unencrypted chart. set password!")
 	}
 
-	// Read LTC objects.
+	// Read CHR objects.
 	if ltch, err := openFileFromZipByName(ltca, ".chart/header", passwd); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Header); err != nil {
-			warns.Add("cannot read LTC header.")
+			warns.Add("cannot read CHR header.")
 		} else {
 			for _, ukey := range meta.Undecoded() {
 				warns.Add("cannot decode a field '%s' in the header.", ukey)
 			}
 		}
 	} else {
-		warns.Add("cannot find LTC header.")
+		warns.Add("cannot find CHR header.")
 	}
 
 	if ltch, err := openFileFromZipByName(ltca, ".chart/subject", passwd); err == nil {
 		if meta, err := toml.NewDecoder(ltch).Decode(&fobj.Subject); err != nil {
-			warns.Add("cannot read LTC subject.")
+			warns.Add("cannot read CHR subject.")
 		} else {
 			for _, ukey := range meta.Undecoded() {
 				warns.Add("cannot decode a field '%s' in the subject.", ukey)
 			}
 		}
 	} else {
-		warns.Add("cannot find LTC subject.")
+		warns.Add("cannot find CHR subject.")
 	}
 
 	for _, f := range ltca.File {
@@ -112,9 +112,9 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 				f.SetPassword(passwd)
 			}
 			if ff, err := f.Open(); err != nil {
-				warns.Add("cannot open LTC event.")
+				warns.Add("cannot open CHR event.")
 			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
-				warns.Add("cannot read LTC event.")
+				warns.Add("cannot read CHR event.")
 			} else {
 				for _, ukey := range meta.Undecoded() {
 					warns.Add("cannot decode a field '%s' in @0@.", ukey, &fmobj)
@@ -127,9 +127,9 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 				f.SetPassword(passwd)
 			}
 			if ff, err := f.Open(); err != nil {
-				warns.Add("cannot open LTC annex.")
+				warns.Add("cannot open CHR annex.")
 			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
-				warns.Add("cannot read LTC annex.")
+				warns.Add("cannot read CHR annex.")
 			} else {
 				for _, ukey := range meta.Undecoded() {
 					warns.Add("cannot decode a field '%s' in @0@.", ukey, &fmobj)
@@ -142,9 +142,9 @@ func LoadFileFromURI(assget AssetGetter, uri string, passwd string) (fobj *File,
 				f.SetPassword(passwd)
 			}
 			if ff, err := f.Open(); err != nil {
-				warns.Add("cannot open LTC import.")
+				warns.Add("cannot open CHR import.")
 			} else if meta, err := toml.NewDecoder(ff).Decode(&fmobj); err != nil {
-				warns.Add("cannot read LTC import.")
+				warns.Add("cannot read CHR import.")
 			} else {
 				for _, ukey := range meta.Undecoded() {
 					warns.Add("cannot decode a field '%s' in @0@.", ukey, &fmobj)
@@ -170,24 +170,24 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 	// Diagnose it first.
 	warns.Concat(fobj.Diagnose())
 
-	// Open an LTC buffer.
+	// Open an CHR buffer.
 	// Reference: https://gosamples.dev/zip-file/
 	// Reference: https://go.dev/src/archive/zip/example_test.go
 	writer := zip.NewWriter(&ltcbuf)
 	if writer == nil {
 		warns.Add("cannot get a new zip archive writer.")
-		return warns, errors.New("Cannot save LTC file.")
+		return warns, errors.New("Cannot save CHR file.")
 	}
 
 	// Write unencrypted metadata.
 	_, nopasswd := fobj.Metadata["NoPassword"]
-	moreWarns = writeMetadataToLTCWriter(writer, ".meta", fobj.Metadata, fobj.NewPasswd, nopasswd)
+	moreWarns = writeMetadataToCHRWriter(writer, ".meta", fobj.Metadata, fobj.NewPasswd, nopasswd)
 	warns.Concat(moreWarns)
 
 	// Copy over non-overwritten assets (if any).
 	if fobj.Filepath != "" {
-		if reader, _, err := OpenLTCReader(nil, "", fobj.Filepath); err != nil {
-			warns.Add("cannot open existing LTC: %s", err.Error())
+		if reader, _, err := OpenCHRReader(nil, "", fobj.Filepath); err != nil {
+			warns.Add("cannot open existing CHR: %s", err.Error())
 		} else {
 			for _, f := range reader.File {
 				if strings.HasPrefix(f.Name, ".chart") || f.Name == ".meta" || f.FileInfo().IsDir() {
@@ -202,32 +202,32 @@ func SaveFileToURI(assset AssetSetter, uri string, fobj *File) (warns warning.Wa
 		}
 	}
 
-	// Synchronize LTC with the cache.
+	// Synchronize CHR with the cache.
 	fobj.Cache.removeAllWhiteouts()
-	moreWarns = applyCacheToLTCWriter(fobj.Cache, fobj.Filepath, writer, fobj.NewPasswd)
+	moreWarns = applyCacheToCHRWriter(fobj.Cache, fobj.Filepath, writer, fobj.NewPasswd)
 	warns.Concat(moreWarns)
 
-	// Write LTC chart.
-	moreWarns = writeToLTCWriter(writer, ".chart/header", &fobj.Header, fobj.NewPasswd)
+	// Write CHR chart.
+	moreWarns = writeToCHRWriter(writer, ".chart/header", &fobj.Header, fobj.NewPasswd)
 	warns.Concat(moreWarns)
 
-	moreWarns = writeToLTCWriter(writer, ".chart/subject", &fobj.Subject, fobj.NewPasswd)
+	moreWarns = writeToCHRWriter(writer, ".chart/subject", &fobj.Subject, fobj.NewPasswd)
 	warns.Concat(moreWarns)
 
-	moreWarns = writeIDObjectsToLTCWriter(writer, ".chart/events", fobj.Event, fobj.NewPasswd)
+	moreWarns = writeIDObjectsToCHRWriter(writer, ".chart/events", fobj.Event, fobj.NewPasswd)
 	warns.Concat(moreWarns)
 
-	moreWarns = writeIDObjectsToLTCWriter(writer, ".chart/annexs", fobj.Annex, fobj.NewPasswd)
+	moreWarns = writeIDObjectsToCHRWriter(writer, ".chart/annexs", fobj.Annex, fobj.NewPasswd)
 	warns.Concat(moreWarns)
 
-	moreWarns = writeIDObjectsToLTCWriter(writer, ".chart/imports", fobj.Import, fobj.NewPasswd)
+	moreWarns = writeIDObjectsToCHRWriter(writer, ".chart/imports", fobj.Import, fobj.NewPasswd)
 	warns.Concat(moreWarns)
 
 	writer.Close()
 
-	// Write the LTC buffer to URI.
+	// Write the CHR buffer to URI.
 	if err := WriteRawDataToURI(assset, uri, ltcbuf.Bytes()); err != nil {
-		warns.Add("cannot write the LTC buffer to URI.")
+		warns.Add("cannot write the CHR buffer to URI.")
 		return warns, err
 	} else if GetPathKind(uri) == PK_Local {
 		// Update 'fobj.Filepath' if 'uri' is local.
@@ -361,7 +361,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 			defer reader.Close()
 
 			// TODO: for now, EmbedEvents, EmbedCharts, and Imports are only 
-			// possible for password-less LTC files.
+			// possible for password-less CHR files.
 			if _ltcfe, err := openFileFromZipByName(reader, path, ""); err != nil {
 				return "", err
 			} else {
@@ -396,7 +396,7 @@ func LocalizeURI(assget AssetGetter, base string, uri string) (string, error) {
 // If 'uri' is a web kind, 'lpath' is a temporary zip's path on the filesystem.
 //  - The temporary zip at 'lpath' is downloaded.
 // 'uri' shouldn't have IDs.
-func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
+func OpenCHRReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser, string, error) {
 	path, ids := splitURIIntoPathAndIDs(uri)
 	if len(ids) != 0 {
 		return nil, "", errors.New("Cannot read chart object")
@@ -416,8 +416,8 @@ func OpenLTCReader(assget AssetGetter, base string, uri string) (*zip.ReadCloser
 //-- private 
 
 // This doesn't clear the cache (like 'flushing'). Instead, it writes a
-// synced-up LTC to 'writer', assuming no whiteouts.
-func applyCacheToLTCWriter(cache Cache, oltcpath string, writer *zip.Writer, passwd string) (warns warning.Warnings) {
+// synced-up CHR to 'writer', assuming no whiteouts.
+func applyCacheToCHRWriter(cache Cache, oltcpath string, writer *zip.Writer, passwd string) (warns warning.Warnings) {
 	if cache.IsValid() {
 		// Add cached assets.
 		if fs := os.DirFS(cache.GetBackingDirPath()); fs == nil {
@@ -431,7 +431,7 @@ func applyCacheToLTCWriter(cache Cache, oltcpath string, writer *zip.Writer, pas
 }
 
 // "passwd": encryption password (for writer)
-func writeToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject, passwd string) (warns warning.Warnings) {
+func writeToCHRWriter(writer *zip.Writer, apath string, fobj IFileObject, passwd string) (warns warning.Warnings) {
 	var wr io.Writer
 	var err error
 
@@ -444,15 +444,15 @@ func writeToLTCWriter(writer *zip.Writer, apath string, fobj IFileObject, passwd
 	}
 
 	if err != nil {
-		warns.Add("cannot add @0@ to LTC.", fobj)
+		warns.Add("cannot add @0@ to CHR.", fobj)
 	} else if _, err = wr.Write([]byte(data)); err != nil {
-		warns.Add("cannot write @0@ to LTC.", fobj)
+		warns.Add("cannot write @0@ to CHR.", fobj)
 	}
 	return
 }
 
 // NOTE: for now, EmbedEvents, EmbedCharts, and Imports are only possible for
-// password-less LTC files.
+// password-less CHR files.
 
 func regularizePassword(passwd string) []byte {
 	bp := []byte(passwd)
@@ -466,7 +466,7 @@ func regularizePassword(passwd string) []byte {
 }
 
 // "passwd": encryption password (for ltc file)
-func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, passwd string, nopasswd bool) (warns warning.Warnings) {
+func writeMetadataToCHRWriter(writer *zip.Writer, apath string, fobj Metadata, passwd string, nopasswd bool) (warns warning.Warnings) {
 	if fobj == nil {
 		fobj = Metadata{}
 	}
@@ -485,14 +485,14 @@ func writeMetadataToLTCWriter(writer *zip.Writer, apath string, fobj Metadata, p
 		}
 	}
 
-	moreWarns := writeToLTCWriter(writer, apath, fobj, "")
+	moreWarns := writeToCHRWriter(writer, apath, fobj, "")
 	warns.Concat(moreWarns)
 
 	return
 }
 
 // "passwd": encryption password (for writer)
-func writeIDObjectsToLTCWriter[T IIDFileObject](writer *zip.Writer, apathPrefix string, fobjs []T, passwd string) (warns warning.Warnings) {
+func writeIDObjectsToCHRWriter[T IIDFileObject](writer *zip.Writer, apathPrefix string, fobjs []T, passwd string) (warns warning.Warnings) {
 	observedApaths := map[string]any{}
 	for _, obj := range fobjs {
 		oid := obj.GetID()
@@ -509,13 +509,13 @@ func writeIDObjectsToLTCWriter[T IIDFileObject](writer *zip.Writer, apathPrefix 
 		apath = apathTest
 
 		if _, ok := observedApaths[apath]; ok {
-			warns.Add("cannot resolve file name conflict. cannot add @0@ to LTC.", &obj)
+			warns.Add("cannot resolve file name conflict. cannot add @0@ to CHR.", &obj)
 			continue
 		} else {
 			observedApaths[apath] = nil
 		}
 
-		moreWarns := writeToLTCWriter(writer, apath, obj, passwd)
+		moreWarns := writeToCHRWriter(writer, apath, obj, passwd)
 		warns.Concat(moreWarns)
 	}
 	return
@@ -582,7 +582,7 @@ func loadEventFromURIImpl(assget AssetGetter, base string, uri string) (eobj *Ev
 }
 
 func loadChartLocalObject(assget AssetGetter, base string, cpath string, id string) any {
-	reader, _, err := OpenLTCReader(assget, base, cpath)
+	reader, _, err := OpenCHRReader(assget, base, cpath)
 	if err != nil {
 		return nil
 	}
@@ -606,7 +606,7 @@ func loadChartLocalObject(assget AssetGetter, base string, cpath string, id stri
 	}
 
 	// TODO: for now, EmbedEvents, EmbedCharts, and Imports are only possible
-	// for password-less LTC files.
+	// for password-less CHR files.
 	if f, err := openFileFromZipByName(reader, inpath, ""); err == nil {
 		if _, err := toml.NewDecoder(f).Decode(buf); err == nil {
 			if eobj, ok := buf.(*Event); ok && eobj.EmbedEvent != nil {

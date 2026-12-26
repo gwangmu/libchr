@@ -30,10 +30,10 @@ import (
 // have supported forced inline table outputs (and it could be implemented
 // in the future because it's not rocket science), but right now, I'm fairly
 // lazy to place a feature request and also object-oriented (object:
-// the first LTC editor reference implementation).
+// the first CHR editor reference implementation).
 
 // A small note: internal file struct's file paths should all contain forward 
-// slashes for file seps. The main LTC struct's file paths should contain OS-
+// slashes for file seps. The main CHR struct's file paths should contain OS-
 // specific paths.
 
 type wse = warning.SummaryElement
@@ -64,9 +64,9 @@ type IExportable[T IFileObjectTypes] interface {
 //-- struct File
 
 type File struct {
-	Filepath string		// LTC archive (zip)
-	OldPasswd string	// Old LTC password TODO: in-memory protection
-	NewPasswd string	// New LTC password TODO: in-memory protection
+	Filepath string		// CHR archive (zip)
+	OldPasswd string	// Old CHR password TODO: in-memory protection
+	NewPasswd string	// New CHR password TODO: in-memory protection
 	Metadata Metadata
 
 	Cache Cache 		// Cache directory (pre-archiving)
@@ -114,7 +114,7 @@ func (this File) Equal(that File) bool {
 //-- struct File: interface IWarningObj
 
 func (this File) Summary() (ret string) {
-	ret = "the LTC file"
+	ret = "the CHR file"
 	if this.Filepath != "" {
 		ret += " at '" + this.Filepath + "'"
 	} else if !this.Subject.IsUnknown() {
@@ -156,7 +156,7 @@ func (this File) Diagnose() warning.Warnings {
 
 func (this File) getTOMLString() string {
 	// I shouldn't use it, but will just leave it here for future ref.
-	// This was written when an entire LTC chart format was planned to be TOML.
+	// This was written when an entire CHR chart format was planned to be TOML.
 
 	r := []string{}
 

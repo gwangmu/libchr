@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-// FIXME: ideally, this should have a backing LTC file so that the cache
+// FIXME: ideally, this should have a backing CHR file so that the cache
 // operations can be done silently without having to export 'cdir'.
 type Cache struct {
 	cdir string
@@ -43,7 +43,7 @@ func (this Cache) CreateWhiteout(apath string) error {
 	if err := os.MkdirAll(dirlpath, os.ModePerm); err != nil {
 		return err
 	} else {
-		return os.Symlink("LTC_WHITEOUT_FILE", lpath)
+		return os.Symlink("CHR_WHITEOUT_FILE", lpath)
 	}
 }
 
@@ -56,7 +56,7 @@ func (this Cache) IsWhiteout(apath string) bool {
 
 	if info, err := os.Lstat(lpath); err == nil {
 		if info.Mode() & os.ModeSymlink != 0 {
-			if link, err := os.Readlink(lpath); err == nil && link == "LTC_WHITEOUT_FILE" {
+			if link, err := os.Readlink(lpath); err == nil && link == "CHR_WHITEOUT_FILE" {
 				return true
 			}
 		}

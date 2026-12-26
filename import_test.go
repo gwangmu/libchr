@@ -55,7 +55,7 @@ func TestSingleImport_Import(t *testing.T) {
 	test.PrintAllWarnings(wc3)
 
 	t.Logf("Investigating loaded chart...")
-	test.AssertWarnContains(wc3, "Cannot load LTC")
+	test.AssertWarnContains(wc3, "Cannot load CHR")
 	{
 		gotIDs := []string{}
 		wantIDs := []string{ "i0" }
