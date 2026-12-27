@@ -37,7 +37,7 @@ The enclosing object can override the default values of its constituent objects.
 
 ### Structure
 
-An file is a chart object represented in zip64 format, containing the main chart in the `.chart` directory and asset files outside it. The main chart finds the constituent objects at the following paths:
+A file is a chart object represented in zip64 format, containing the main chart in the `.chart` directory and asset files outside it. The main chart finds the constituent objects at the following paths:
 
  - Metadata object: in the `.meta` file
  - Header object: in the `.chart/header` file
