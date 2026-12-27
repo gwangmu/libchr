@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The Chronical chart format is a format intended for recording a subject's lifetime history on a timeline.
+The Chronicle chart format is a format intended for recording a subject's lifetime history on a timeline.
 
 ### Versioning
 
