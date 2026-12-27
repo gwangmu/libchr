@@ -275,6 +275,6 @@ If a URL resolves to a file, it can be suffixed with `?id=<qual_id>` to referenc
 
 #### Inside Notes
 
-Embedding images directly via a path or a web address is highly discouraged (e.g., `![](/home/john/image.png)`) as they create fragile external dependencies on the file. If any such cases are discovered, the front-end tool should report them and provide an option to include such images as [annex objects](#Annex) across the file load/save boundary.
+Embedding images directly via a path or a web address is highly discouraged (e.g., `![](/home/john/image.png)`) as they create fragile external dependencies on the file. If any such cases are discovered, the front-end tool should report them and provide an option to include such images as chart assets across the file load/save boundary.
 
 By default, nested references are limited to 10 times, but the front-end tool may adjust this. If the nested reference exceeds the limit, the front-end tool should report this and treat the final referenced object as an empty object of the same type.
