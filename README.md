@@ -14,7 +14,7 @@ The format is intended to record the _whole lifetime_ of a subject, so becoming 
 
  - The format should be _easy to acces_. Even without detailed knowledge of the specification, users should be able to investigate and manipulate it under reasonable circumstances.
  - The format should be _lenient_ so that some deviations from the specification shouldn't invalidate the whole file.
- - The format should be _backward compatible_, otherwise an file may not be accessible if a tool does not support an old format.
+ - The format should be _backward compatible_; otherwise, a file may not be accessible if a tool does not support an old format.
 
 The format implements the above principles as follows:
 
@@ -46,7 +46,7 @@ A file is a chart object represented in zip64 format, containing the main chart 
  - Annex objects: files in the `.chart/annexs` subdirectory
  - Import objects: files in the `.chart/imports` subdirectory
 
-Each file representing an object is in TOML v1.1.0 format. If the corresponding file or subdirectory does not exist, the object(s) are assumed to be empty. See below for the specifications for each object type. The sample file can be found in the ["sample" directory](./sample). Below, unless specified, the "chart" refers to the _main_ chart in the file.
+Each file representing an object is in TOML v1.1.0 format. If the corresponding file or subdirectory does not exist, the object(s) are assumed to be empty. See below for the specifications for each object type. The sample file is in the ["sample" directory](./sample). Below, unless specified, the "chart" refers to the _main_ chart in the file.
 
 Asset files are the non-main-chart data files included in the file, such as images, short video clips, or even other files. Asset files are intended only for data that should be distributed with the file, and it's discouraged to include large data (e.g., long video) as an asset; for large data, it's recommended to place it in/under the directory of the file and to reference it via a [local URI](#URIs). It's illegal to have an asset named `.chart`.
 
@@ -83,7 +83,7 @@ Times have four kinds: start date, end date, general date, and amount. All date 
 The following defines addition and subtraction behavior by operand time types.
 
  - Between amount kinds: a month and a year are defined as `30` and `365` days, respectively, and zero month and year are legal. The result is an amount kind.
- - Between a date kind and an amount kind: the month and the year length of the amount kind depends on the valid calendar of the date kind. The result is a date kind.
+ - Between a date kind and an amount kind: the month and the year length of the amount kind depend on the valid calendar of the date kind. The result is a date kind.
  - Between date kinds: for addition, the right-hand-side operand is assumed to be an amount kind, but it's generally **discouraged**. For subtraction, the result is an amount kind.
 
 Note on subtracting two date kinds: since an end kind is the latest of the specified details, date subtraction may produce a confusing result with one extra spurious second. To avoid this, keep both date-kind times the same. Recognized attributes below:
@@ -218,7 +218,7 @@ An annex object represents data attached to the file: photos, text snippets, lin
 Recognized attributes below:
 
  - `AttachTo:<qual_id>`: attach this annex to the object with a qualified ID `<qual_id>`. Chained attachments (e.g., an event object `e001` attaching an annex object `a002` that attaches another annex object `a003`) are flattened to the same-level attachments at the final referenced object. This attribute is ignored if `<qual_id>` is itself.
- - `ExtraNoteOf:<qual_id>`: use `Note` of this annex object as an _extra note_ of the object with a qualified ID `<qual_id>`. This is useful if the target object is imported, so there is no direct way to add notes on it. An object can have multiple extra notes, and the front-end tool must treat each extra note (and the normal note) separately.
+ - `ExtraNoteOf:<qual_id>`: use the `Note` of this annex object as an _extra note_ of the object with a qualified ID `<qual_id>`. This is useful if the target object is imported, so there is no direct way to add notes on it. An object can have multiple extra notes, and the front-end tool must treat each extra note (and the normal note) separately.
 
 #### Import
 
@@ -240,7 +240,7 @@ An import object declares an external file to merge into the current file, addin
  - For the event objects that started between `MaskStartDate` and `MaskEndDate` (exclusive) but ended after `MaskEndDate`, their `MaskEndDate` is corrected to the import object's `MaskEndDate` with an `Untracked` attribute.
  - For the event objects that ended between `MaskStartDate` and `MaskEndDate` (exclusive) but started before `MaskStartDate`, their `MaskStartDate` is corrected to the import object's `MaskStartDate` with an `Untracked` attribute.
 
-Annex objects follow the same criteria above with `CreateDate`. Import objects are exempt from the `MaskStartDate` and `MaskEndDate` mask. The floating `MaskStartDate` or `MaskEndDate` are considered infinitely past or future, respectively. 
+Annex objects follow the same criteria above with `CreateDate`. Import objects are exempt from the `MaskStartDate` and `MaskEndDate` mask. The floating `MaskStartDate` or `MaskEndDate` is considered infinitely past or future, respectively. 
 
 `MaskCategories` also acts as a _category mask_ for imported events, meaning only the event objects in specified categories are imported. `Offset` is applied after all masking. Recognized attributes below:
 
@@ -250,7 +250,7 @@ Note: use [embedding event objects](#Event) to import individual event objects.
 
 ### Chart Object
 
-A chart object represents the entire chart described in an file. A valid file must have a file extension `chr`. An _empty_ chart is defined as a chart with empty major objects.
+A chart object represents the entire chart described in a file. A valid file must have a `chr` file extension. An _empty_ chart is defined as a chart with empty major objects.
 
 ### ID Qualification
 
@@ -271,11 +271,11 @@ A qualified ID can be _relative_ to a subchart; in this case, the ID prefix belo
 
 URIs fall into three kinds: _asset_, _local_. and _web_. The asset URI references an asset file included in the file, represented as a relative path _not trailed by `./`_. The local URI references a file in the local filesystem, represented as an absolute path or a relative path _trailed by `./`_ (relative to the directory of the file). The web URI references a web resource, represented as a web URL. Asset and local URIs use a forward slash (`/`) as the path separator, regardless of the underlying platform.
 
-If a URL resolves to an file, it can be suffixed with `?id=<qual_id>` to reference a major object inside it (`<qual_id>`: the object's qualified ID). For example, an event object `e001` in an file at `/home/john/chart.chr` has a local URI of `/home/john/chart.chr?id=e001`. As an exception, the web URI may follow a different provider-dependent rule to reference contained major objects. 
+If a URL resolves to a file, it can be suffixed with `?id=<qual_id>` to reference a major object inside it (`<qual_id>`: the object's qualified ID). For example, an event object `e001` in a file at `/home/john/chart.chr` has a local URI of `/home/john/chart.chr?id=e001`. As an exception, the web URI may follow a different provider-dependent rule to reference contained major objects. 
 
 #### Inside Notes
 
-In [event notes](#Event), if an object is specified as the source path or address, it should follow the format `@<kind>:<uri>@`, where `<kind>` is `Event`, `Annex`, `Import`, or `Chart`, and `<uri>` is either a local or a web URI of the object. For example, a Markdown note may embed an image of a chart-local annex object `a001` with `![](@Annex:a001@)`. Note that directly using the URI of an file (e.g., `[Link to chart](/home/john/chart.chr)`) may be syntactically valid to the note format, but the front-end tool doesn't have to recognize such a URI as an file.
+In [event notes](#Event), if an object is specified as the source path or address, it should follow the format `@<kind>:<uri>@`, where `<kind>` is `Event`, `Annex`, `Import`, or `Chart`, and `<uri>` is either a local or a web URI of the object. For example, a Markdown note may embed an image of a chart-local annex object `a001` with `![](@Annex:a001@)`. Note that directly using the URI of a file (e.g., `[Link to chart](/home/john/chart.chr)`) may be syntactically valid to the note format, but the front-end tool doesn't have to recognize such a URI as a file.
 
 Embedding images directly via a path or a web address is highly discouraged (e.g., `![](/home/john/image.png)`) as they create fragile external dependencies on the file. If any such cases are discovered, the front-end tool should report them and provide an option to include such images as [annex objects](#Annex) across the file load/save boundary.
 
