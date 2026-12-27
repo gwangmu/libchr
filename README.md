@@ -212,7 +212,7 @@ An annex object represents data attached to the file: photos, text snippets, lin
  - `ID`: (ID object) The ID of the annex. Must be "a[0-9]+". (default: ID object default)
  - `Title`: (string) The descriptive title of the annex. (default: empty)
  - `CreateDate`: (time object) The creation time of the annex. (default: time object default, _general date kind_)
- - `Indirect`: (string) The URI to data. (default: empty)
+ - `Links`: (array of strings) The URIs to attached data. (default: empty)
  - `Note`: (note object) The note of the annex. (default: note object default)
 
 Recognized attributes below:
