@@ -76,8 +76,8 @@ A time object consists of six optional integer-typed fields (`Year`, `Month`, `D
 
 Times have four kinds: start date, end date, general date, and amount. All date kinds indicate a date in the specified calendar system, while an amount kind specifies a length of time. The default value of the integer time components differs depending on the kind:
 
- - For the start date kind, the default value is the **latest** of the specified details. (e.g., `{ Year = 2026, Month = 1, Day = 1 }` means `01-01-2026 23:59:59` _plus a few nanoseconds_.)
- - For the end and general date kinds, the default value is the **earliest** of the specified details. (e.g., `{ Year = 2026, Month = 1, Day = 1 }` means `01-01-2026 00:00:00` _minus a few nanoseconds_.)
+ - For the start and general date kinds, the default value is the **earliest** of the specified details. (e.g., `{ Year = 2026, Month = 1, Day = 1 }` means `01-01-2026 00:00:00` _minus a few nanoseconds_.)
+ - For the end date kind, the default value is the **latest** of the specified details. (e.g., `{ Year = 2026, Month = 1, Day = 1 }` means `01-01-2026 23:59:59` _plus a few nanoseconds_.)
  - For the amount kind, the default value is `0` for all components.
 
 The following defines addition and subtraction behavior by operand time types.
