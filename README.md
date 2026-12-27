@@ -1,4 +1,4 @@
-# Chronical Chart Format Specification
+# Chronicle Chart Format Specification
 
 ## Introduction
 
