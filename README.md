@@ -146,7 +146,7 @@ The metadata object specifies the unencrypted information of the chart. Fields b
 
  - `Password`: (string) `bcrypt`-encrypted chart password.
 
-Note that the metadata object _unencrypted_ under any circulstance; other objects is encrypted with a non-empty chart password (which itself is encrypted in `Password` with `bcrypt`).
+Note that the metadata object is _unencrypted_ under any circumstance; other objects are encrypted with a non-empty chart password (which itself is encrypted in `Password` with `bcrypt`).
 
 #### Header
 
