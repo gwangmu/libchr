@@ -275,8 +275,6 @@ If a URL resolves to a file, it can be suffixed with `?id=<qual_id>` to referenc
 
 #### Inside Notes
 
-In [event notes](#Event), if an object is specified as the source path or address, it should follow the format `@<kind>:<uri>@`, where `<kind>` is `Event`, `Annex`, `Import`, or `Chart`, and `<uri>` is either a local or a web URI of the object. For example, a Markdown note may embed an image of a chart-local annex object `a001` with `![](@Annex:a001@)`. Note that directly using the URI of a file (e.g., `[Link to chart](/home/john/chart.chr)`) may be syntactically valid to the note format, but the front-end tool doesn't have to recognize such a URI as a file.
-
 Embedding images directly via a path or a web address is highly discouraged (e.g., `![](/home/john/image.png)`) as they create fragile external dependencies on the file. If any such cases are discovered, the front-end tool should report them and provide an option to include such images as [annex objects](#Annex) across the file load/save boundary.
 
 By default, nested references are limited to 10 times, but the front-end tool may adjust this. If the nested reference exceeds the limit, the front-end tool should report this and treat the final referenced object as an empty object of the same type.
