@@ -39,6 +39,7 @@ The enclosing object can override the default values of its constituent objects.
 
 An file is a chart object represented in zip64 format, containing the main chart in the `.chart` directory and asset files outside it. The main chart finds the constituent objects at the following paths:
 
+ - Metadata object: in the `.meta` file
  - Header object: in the `.chart/header` file
  - Subject object: in the `.chart/subject` file
  - Event objects: files in the `.chart/events` subdirectory
@@ -138,6 +139,14 @@ Lines don't have to be sorted by time tags in the file, but the front-end tool m
 The note object is _sliced_ along time tag boundaries, meaning any formatting elements across multiple time tags are unsupported. See [inside notes](#Inside-Notes) for referencing objects in notes. 
 
 ### Preamble Object
+
+#### Metadata
+
+The metadata object specifies the unencrypted information of the chart. Fields below:
+
+ - `Password`: (string) `bcrypt`-encrypted chart password.
+
+Note that the metadata object _unencrypted_ under any circulstance; other objects is encrypted with a non-empty chart password (which itself is encrypted in `Password` with `bcrypt`).
 
 #### Header
 
