@@ -46,7 +46,7 @@ A file is a chart object represented in zip64 format, containing the main chart 
  - Annex objects: files in the `.chart/annexs` subdirectory
  - Import objects: files in the `.chart/imports` subdirectory
 
-Each file representing an object is in TOML v1.1.0 format. If the corresponding file or subdirectory does not exist, the object(s) are assumed to be empty. See below for the specifications for each object type. The sample file is in the ["sample" directory](./sample). Below, unless specified, the "chart" refers to the _main_ chart in the file.
+Each file representing an object is in TOML v1.1.0 format. If the corresponding file or subdirectory does not exist, the object(s) are assumed to be empty. See below for the specifications for each object type. Below, unless specified, the "chart" refers to the _main_ chart in the file.
 
 Asset files are the non-main-chart data files included in the file, such as images, short video clips, or even other files. Asset files are intended only for data that should be distributed with the file, and it's discouraged to include large data (e.g., long video) as an asset; for large data, it's recommended to place it in/under the directory of the file and to reference it via a [local URI](#URIs). It's illegal to have an asset named `.chart` or `.meta`.
 
