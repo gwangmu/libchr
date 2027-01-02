@@ -453,8 +453,8 @@ func (this *Chart) SetDefaultTimezone(tz *time.Location) {
 
 func (this *Chart) SetSubject(subject Subject) {
 	this.Subject.setParent(nil)
-	this.Subject = subject
 	subject.setParent(this)
+	this.Subject = subject
 }
 
 func (this *Chart) setEmbeddingEvent(o *Event) {
