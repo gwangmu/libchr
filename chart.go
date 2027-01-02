@@ -1003,8 +1003,8 @@ func createChartFromParsed(o *file.File) (*Chart, warning.Warnings) {
 	// Load subject object.
 	subject, moreWarns := createSubjectFromParsed(o.Subject)
 	warns.Concat(moreWarns)
-	chart.Subject = subject
 	subject.setParent(chart)
+	chart.Subject = subject
 
 	// Load event objects.
 	for _, fevent := range o.Event {
